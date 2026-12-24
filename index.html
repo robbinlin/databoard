@@ -295,6 +295,21 @@ body{text-autospace:normal}
 .dv-deep thead .grp{text-align:center;border-bottom:1px solid var(--line)}.dv-deep thead .corner{vertical-align:bottom}.dv-pall{display:block;border:0;background:none;color:var(--ink2);font:inherit;font-size:12px;font-weight:400;padding:4px 0 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.dv-tw{display:inline-block;width:24px;min-height:24px;border:0;background:none;color:var(--ink2);font:inherit;padding:0;cursor:pointer;text-align:center;vertical-align:middle}span.dv-tw{cursor:default;min-height:0}.dv-deep tbody .lv0 th,.dv-deep tbody .lv0 td{font-weight:600}.dv-deep tbody th{white-space:nowrap}.dv-deep .click{cursor:pointer}.dv-deep span.click:hover{text-decoration:underline}.dv-deep span.on{background:var(--mark);color:var(--mark-ink)}
 @media (max-width:640px){.dv-param{width:100%}.dv-param label{flex:1}.dv-param input{flex:1;width:auto;min-width:80px}}
 
+/* 1.14：標亮、框選、時間播放 */
+.dv-chip.hi{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.dv-mode{display:inline-flex;align-items:center;gap:2px;margin-left:auto;font-size:13px;color:var(--ink2);border:1px solid var(--line);border-radius:10px;background:var(--card);padding:3px 3px 3px 12px;min-height:34px}
+.dv-mode>span{margin-right:8px}.dv-mode button{border:0;background:none;color:var(--ink2);font:inherit;font-weight:600;padding:4px 12px;min-height:28px;border-radius:7px;cursor:pointer}.dv-mode button:hover{color:var(--ink)}.dv-mode button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+.dv-mode button:focus-visible,.dv-tp button:focus-visible{outline:2px solid var(--lead);outline-offset:1px}
+.dv-tp{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:3px 10px 3px 3px;font-size:13px;min-height:34px}
+.dv-tp button{border:0;font:inherit;font-weight:600;cursor:pointer;border-radius:7px;min-height:28px}.dv-tp [data-tp="go"]{display:inline-flex;align-items:center;gap:7px;background:var(--ink);color:var(--card);padding:4px 12px;min-width:74px}.dv-tp svg{width:11px;height:11px}.dv-tp .x{background:none;color:var(--ink2);padding:0 6px}
+.dv-tp label{display:inline-flex;align-items:center;gap:10px;font-weight:600}.dv-tp input{width:180px;accent-color:var(--ink);cursor:pointer}.dv-tp output{min-width:66px;font-weight:700;font-variant-numeric:tabular-nums}.dv-tp .n{min-width:52px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.dv-kpi-hi b{color:var(--ink);font-weight:700}
+.dv-printing .dv-mode,.dv-printing .dv-tp,.dv-printing .dv-pnote.tp:empty{display:none!important}
+@media (max-width:640px){.dv-tp{width:100%}.dv-tp label{flex:1}.dv-tp input{flex:1;width:auto;min-width:70px}.dv-mode{margin-left:0}}
+body:not(:has(.app)) .dv-pages:not(:has(.dv-page))+.dv-filters:not(:empty){padding-right:0}
+.dv-tp .n:empty{display:none}
+@media (max-width:640px){.dv-tp{box-sizing:border-box;gap:8px}.dv-tp label{min-width:0}.dv-tp input{min-width:40px}.dv-tp output{min-width:0}.dv-tp .n{min-width:0;white-space:nowrap}}
+
 </style>
 <style id="app-css">
 /* 編輯器介面。圖表畫布（.canvas）內的顏色由主題決定，這裡的 --u-* 只管操作介面本身。 */
@@ -661,6 +676,14 @@ dialog.xwide:not(:has(.grade-wrap)):not(:has(.rows-wrap)){width:min(760px,94vw)}
 .link-btn{margin:-4px 0 10px}.linked{margin:0 0 12px;padding:9px 12px;border:1px solid var(--u-line);border-radius:10px;background:var(--u-surface);font-size:12px;color:var(--u-ink2)}.linked b{display:flex;gap:7px;align-items:center;color:var(--u-ink);font-size:13.5px;font-weight:600}.linked span{display:block;margin-top:3px}.linked .w{color:var(--u-red)}.linked .linkbtn{margin:0}
 .bin-row{display:grid;grid-template-columns:2fr 1.4fr 1fr;gap:12px}.bin-row .f[hidden],.f[hidden]{display:none}.bin-list{margin:12px -4px 4px;padding:0 4px;max-height:300px;overflow:auto}.bin-list>div{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(60px,1fr) 64px;gap:12px;align-items:center;padding:4px 0}.bin-list input{width:100%;height:34px;border:1px solid transparent;border-radius:10px;background:var(--u-field);padding:0 10px;font-size:13.5px}.bin-list .rg,.bin-list .n{font-size:12px;color:var(--u-ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bin-list .n{text-align:right;font-variant-numeric:tabular-nums}.bin-list .bk{height:8px;border-radius:6px;background:var(--u-field);overflow:hidden}.bin-list .bk i{display:block;height:100%;background:var(--u-blue)}@media (max-width:640px){.bin-row{grid-template-columns:1fr}.bin-list .rg{display:none}.bin-list>div{grid-template-columns:1.4fr 1fr 60px}}
 .bin-row.two{grid-template-columns:1fr 1fr}.bin-row.three{grid-template-columns:1fr 1fr 1fr}
+
+/* 1.14：合併類別、和同組比、自動分群 */
+.mg-list{margin:4px 0 10px;max-height:290px;overflow:auto;border:1px solid var(--u-line);border-radius:10px;padding:4px 0}.mg-list>div{display:grid;grid-template-columns:minmax(0,1.3fr) 70px minmax(0,1fr) 30px;gap:10px;align-items:center;padding:2px 12px;min-height:34px;font-size:13.5px}.mg-list>div:hover{background:var(--u-field)}.mg-list label{display:flex;align-items:center;gap:9px;min-width:0;cursor:pointer;min-height:30px}.mg-list label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mg-list .n{color:var(--u-ink2);font-size:12px;text-align:right;font-variant-numeric:tabular-nums}.mg-list .to{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mg-add{display:grid;grid-template-columns:1fr auto;gap:8px;margin:0 0 10px}.mg-add input{width:100%;height:36px;border:1px solid var(--u-line2);border-radius:8px;padding:0 10px;font:inherit;font-size:13.5px;background:var(--u-surface);color:var(--u-ink)}
+.gm-eg{margin:4px 0 8px;padding:10px 14px;border-radius:10px;background:var(--u-field);font-size:13.5px}.gm-eg:empty{display:none}.gm-eg p{margin:5px 0 0;color:var(--u-ink2)}.gm-eg p b{color:var(--u-ink)}
+.cl-top{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:16px}.cl-top .multi{max-height:150px;overflow:auto}.cl-out{overflow-x:auto;margin:6px 0}.cl-out table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}.cl-out th{font-size:12px;font-weight:600;color:var(--u-ink2);text-align:right;padding:6px 10px;border-bottom:1px solid var(--u-line2)}.cl-out th:first-child,.cl-out td:first-child{text-align:left;padding-left:0}.cl-out td{text-align:right;padding:5px 10px;border-bottom:1px solid var(--u-line)}.cl-out td.hi{font-weight:700}.cl-out td.lo{background:var(--u-field)}.cl-out td input{width:100%;min-width:120px;height:32px;border:1px solid var(--u-line2);border-radius:8px;padding:0 9px;font:inherit;background:var(--u-surface);color:var(--u-ink)}
+.cl-fit{margin:6px 0 12px;font-size:13.5px;line-height:1.6}.cl-fit.weak b{color:var(--u-red)}.cl-draw{align-self:end;margin-bottom:12px}
+.band-t{font-weight:600}
 
 </style>
 </head>
@@ -1297,8 +1320,15 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     const pool = m => { const all = []; m.forEach(a => { for (const v of a) all.push(v); }); return all; };
     const total = c => AGG[agg](pool(cell.get(c)));
 
+    // 時間播放：類別固定成和全部資料時一樣，少的補空位、多的併入「其他」
+    const fz = Array.isArray(spec.dvCats) ? spec.dvCats : null;
+    if (fz) {
+      const keep = new Set(fz), rest = cell.get(OTHER) || new Map();
+      for (const [c, m] of [...cell]) { if (keep.has(c)) continue; m.forEach((a, gk) => { let t = rest.get(gk); if (!t) rest.set(gk, t = []); for (const v of a) t.push(v); }); cell.delete(c); }
+      if (keep.has(OTHER)) cell.set(OTHER, rest); fz.forEach(c => { if (!cell.has(c)) cell.set(c, new Map()); });
+    }
     // 只保留前 N 項，其餘併入「其他」
-    const topN = +spec.topN || 0;
+    const topN = fz ? 0 : +spec.topN || 0;
     if (topN > 0 && cell.size > topN) {
       const keep = new Set([...cell.keys()].filter(k => k !== BLANK).sort((a, b) => (total(b) || 0) - (total(a) || 0)).slice(0, topN));
       const rest = new Map();
@@ -1324,10 +1354,10 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     let cats = DV.orderKeys([...cell.keys()], !!bx);
     const sort = ['line', 'area', 'step', 'stackedArea'].includes(spec.type) && ctx.type(spec.x) === 'date' ? 'auto' : spec.sort || 'auto'; // 時間軸的折線不能依數值排序，否則線會被排成一路往下
     const body = cats.filter(c => c !== BLANK && c !== OTHER), tail = cats.filter(c => c === BLANK || c === OTHER);
-    if (sort === 'value') body.sort((a, b) => (total(b) || 0) - (total(a) || 0));
+    if (fz) { /* 順序固定 */ } else if (sort === 'value') body.sort((a, b) => (total(b) || 0) - (total(a) || 0));
     else if (sort === 'valueAsc') body.sort((a, b) => (total(a) || 0) - (total(b) || 0));
     else if (sort === 'name') body.sort((a, b) => a.localeCompare(b, 'zh-Hant'));
-    cats = body.concat(tail);
+    cats = fz ? fz.slice() : body.concat(tail);
     const groups = gKeys.map(gk => ({
       name: gk,
       values: cats.map(c => { const a = cell.get(c).get(gk); return a && a.length ? AGG[agg](a) : null; })
@@ -1390,9 +1420,10 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     const ya = option.yAxis; if (ya && !Array.isArray(ya) && ya.type === 'category') { ya.axisLabel = ya.axisLabel || {}; const cap = Math.max(56, Math.round(width * 0.26)); if (!ya.axisLabel.width || ya.axisLabel.width > cap) { ya.axisLabel.width = cap; ya.axisLabel.overflow = 'truncate'; ya.axisLabel.ellipsis = '…'; } }
   }
   DV.fitCatLabels = function (option, width, height) {
+    if (option && typeof option.dvFit === 'function') { const f = option.dvFit; delete option.dvFit; f(width, height || 300); return; }
     try { fitLegend(option, width); } catch (e) { /* 圖例維持原樣 */ }
     try { fitMisc(option, width, height || 0); } catch (e) { /* 維持原樣 */ }
-    const ax = option && option.xAxis; if (!ax || Array.isArray(ax) || ax.type !== 'category' || !ax.data || ax.data.length < 2) return;
+    const main = option && option.dvMain; if (main) delete option.dvMain; const ax = option && (main ? option.xAxis[0] : option.xAxis); if (!ax || Array.isArray(ax) || ax.type !== 'category' || !ax.data || ax.data.length < 2) return;
     if (ax.data.length > 24) { const al0 = ax.axisLabel = ax.axisLabel || {}; al0.hideOverlap = true; al0.width = 84; al0.overflow = 'truncate'; al0.ellipsis = '…'; if (option.grid && !Array.isArray(option.grid) && (option.grid.left || 0) < 46) option.grid.left = 46; return; }
     const al = ax.axisLabel = ax.axisLabel || {}, g = option.grid && !Array.isArray(option.grid) ? option.grid : null;
     const fs = al.fontSize || 12, w = s => [...String(s)].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? fs : fs * 0.58), 0);
@@ -1602,7 +1633,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       label: { show: !!o.showLabel, position: 'top', color: INK, fontSize: 11 },
       data: counts.map((c, i) => ({ value: c, itemStyle: dimStyle(rg && Math.abs(rg[0] - edge(i)) > 1e-9) }))
     }];
-    return { option, click: p => p.componentType === 'series' ? [{ field: spec.x, range: [edge(p.dataIndex), edge(p.dataIndex + 1), p.dataIndex === nb - 1], label: labels[p.dataIndex] }] : null };
+    return { option, edges: [edge(0), edge(nb)], click: p => p.componentType === 'series' ? [{ field: spec.x, range: [edge(p.dataIndex), edge(p.dataIndex + 1), p.dataIndex === nb - 1], label: labels[p.dataIndex] }] : null };
   }
   function groupValues(spec, rows, ctx) {
     const bx = spec.x ? ctx.bucket(spec.x, spec.bucket) : null;
@@ -1646,12 +1677,12 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   function strip(spec, rows, ctx) {
     const o = spec.o || {};
     const bx = spec.x ? ctx.bucket(spec.x, spec.bucket) : null;
-    const pts = [], means = new Map(), seen = [];
+    const pts = [], means = new Map(), seen = [], lit = ctx.lit;
     rows.forEach((r, i) => {
       const v = r[spec.y]; if (v === null || v === undefined) return;
       const k = spec.x ? DV.dimKey(r[spec.x], bx) : '全部';
       if (!means.has(k)) { means.set(k, []); seen.push(k); }
-      means.get(k).push(v); pts.push([k, v, i]);
+      means.get(k).push(v); pts.push([k, v, i, lit ? lit(r) : true]);
     });
     const cats = DV.orderKeys(seen, !!bx);
     if (!cats.length) return empty('目前的篩選條件下沒有資料');
@@ -1664,7 +1695,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       const p = pts[i], j = ((p[2] * 2654435761) % 1000) / 1000 - 0.5;
       const st = {};
       if (byCat) st.color = ctx.color(spec.x, p[0], bx);
-      if (sel && !sel.has(p[0])) st.opacity = 0.22;
+      if (sel && !sel.has(p[0])) st.opacity = 0.22; if (lit) st.opacity = p[3] ? 0.9 : 0.1;
       data.push({ value: [idx.get(p[0]) + j * 0.5, p[1]], itemStyle: st });
     }
     const ticks = cats.map((c, i) => i);
@@ -1693,7 +1724,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     return function (spec, rows, ctx) {
       const o = spec.o || {};
       const bg = spec.group ? ctx.bucket(spec.group) : null;
-      const groups = new Map(), xs = [], ys = [];
+      const groups = new Map(), xs = [], ys = [], lit = ctx.lit; let litN = 0;
       let smin = Infinity, smax = -Infinity;
       for (const r of rows) {
         const x = r[spec.x], y = r[spec.y];
@@ -1703,7 +1734,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         if (bubble) { if (s < smin) smin = s; if (s > smax) smax = s; }
         const k = spec.group ? DV.dimKey(r[spec.group], bg) : '_';
         let a = groups.get(k); if (!a) groups.set(k, a = []);
-        a.push(bubble ? [x, y, s] : [x, y]); xs.push(x); ys.push(y);
+        const pt = bubble ? [x, y, s] : [x, y]; if (lit) { const on = lit(r); if (on) litN++; a.push({ value: pt, on, itemStyle: { opacity: on ? 0.9 : 0.1 } }); } else a.push(pt); xs.push(x); ys.push(y);
       }
       if (!xs.length) return empty('目前的篩選條件下沒有資料');
       let keys = DV.orderKeys([...groups.keys()], !!bg);
@@ -1722,7 +1753,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       option.tooltip.trigger = 'item';
       option.tooltip.formatter = p => (spec.group ? p.marker + esc(p.seriesName) + '<br>' : '') + esc(spec.x) + '：<b>' + fmt(p.value[0], o.decimals) + '</b><br>' + esc(spec.y) + '：<b>' + fmt(p.value[1], o.decimals) + '</b>' + (bubble ? '<br>' + esc(spec.size) + '：<b>' + fmt(p.value[2], o.decimals) + '</b>' : '');
       option.series = keys.map(k => ({
-        type: 'scatter', name: spec.group ? k : spec.y, data: groups.get(k).filter((p, i) => i % stepN === 0),
+        type: 'scatter', name: spec.group ? k : spec.y, data: groups.get(k).filter((p, i) => i % stepN === 0 || p.on).sort((a, b) => (a.on ? 1 : 0) - (b.on ? 1 : 0)),
         symbolSize: bubble ? v => 6 + 20 * Math.sqrt((v[2] - smin) / ((smax - smin) || 1)) : 8,
         itemStyle: { color: !spec.group ? (o.color || ctx.palette[0]) : k === OTHER ? MUTED : ctx.color(spec.group, k, bg), opacity: gsel && !gsel.has(k) ? 0.12 : (bubble ? 0.5 : 0.7), borderColor: SURF, borderWidth: 1 },
         emphasis: { focus: spec.group ? 'series' : 'none' }
@@ -1730,7 +1761,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       let note = '';
       if (o.regression) {
         let rx = xs, ry = ys;
-        if (gsel) { rx = []; ry = []; keys.forEach(k => { if (gsel.has(k)) groups.get(k).forEach(p => { rx.push(p[0]); ry.push(p[1]); }); }); }
+        if (gsel) { rx = []; ry = []; keys.forEach(k => { if (gsel.has(k)) groups.get(k).forEach(p => { const v = p.value || p; rx.push(v[0]); ry.push(v[1]); }); }); }
         const lr = DV.linreg(rx, ry);
         if (lr) {
           let x0 = Infinity, x1 = -Infinity; for (const x of rx) { if (x < x0) x0 = x; if (x > x1) x1 = x; }
@@ -1738,6 +1769,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           note = '線性迴歸：' + spec.y + ' = ' + fmt(lr.slope, 3) + ' × ' + spec.x + (lr.intercept < 0 ? ' − ' : ' + ') + fmt(Math.abs(lr.intercept), 3) + '；r = ' + lr.r.toFixed(2) + '，R² = ' + lr.r2.toFixed(2) + '，' + DV.fmtP(lr.p) + '，n = ' + lr.n + '。' + (gsel ? '只計算目前選取的分組。' : '');
         } else note = '資料不足，無法計算迴歸線。';
       }
+      if (lit) note = '深色是選到的 ' + fmt(litN) + ' 筆（共 ' + fmt(xs.length) + ' 筆）。' + note;
       if (stepN > 1) note += '資料較多，圖上只畫出部分資料點' + (o.regression ? '，迴歸以全部資料計算。' : '。');
       return { option, note, click: p => spec.group && p.seriesType === 'scatter' ? [{ field: spec.group, bucket: bg, value: p.seriesName }] : null };
     };
@@ -2277,6 +2309,229 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     return { option, note: '方格示意圖：每個縣市一格，位置對應大致的地理方位，格子大小不代表面積。灰色空格是沒有資料的縣市。' + (miss.length ? '有 ' + miss.length + ' 個名稱對不上縣市（' + miss.slice(0, 3).join('、') + (miss.length > 3 ? '…' : '') + '），沒有畫出來。' : '') + (dup.length ? '「' + dup.slice(0, 2).join('」「') + '」和其他寫法指的是同一個縣市，只畫了第一個；請先到「檢查與清理資料」把寫法統一。' : ''),
       click: p => p.data && p.data.key ? [{ field: spec.x, bucket: null, value: p.data.key }] : null };
   }
+  // ---------- 前後比較與行事曆：斜率圖、排名變化圖、啞鈴圖、行事曆熱力圖 ----------
+  const txtW = (s, fs) => [...String(s)].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? fs : fs * 0.58), 0);
+  const cutTo = (s, w, fs) => { const ch = [...String(s)]; let a = 0, i = 0; for (; i < ch.length; i++) { a += ch[i].charCodeAt(0) > 255 ? fs : fs * 0.58; if (a > w) break; } return i >= ch.length ? String(s) : ch.slice(0, Math.max(1, i - 1)).join('') + '…'; };
+  const realKey = k => k !== BLANK && k !== OTHER;
+  const autoNum = (v, o) => o.decimals === undefined || o.decimals === null || o.decimals === '' ? (Math.abs(v) >= 1e5 ? compact(v) : fmt(v, Number.isInteger(v) ? undefined : Math.abs(v) >= 10 ? 1 : 2)) : fmt(v, o.decimals);
+  const sameDec = (o, vs) => o.decimals !== undefined && o.decimals !== null && o.decimals !== '' ? o : vs.every(v => Number.isInteger(v)) || vs.some(v => Math.abs(v) >= 1e5) ? o : Object.assign({}, o, { decimals: Math.max.apply(null, vs.map(Math.abs)) >= 10 ? 1 : 2 });
+  const plainSpec = spec => Object.assign({}, spec, { topN: 0, sort: 'auto', calc: '', dvCats: null });
+  /** 同一側的標籤上下錯開：ys 是理想位置，回傳彼此至少隔 gap、盡量留在 lo～hi 之間的位置。 */
+  const spreadLabels = DV.spreadLabels = function (ys, gap, lo, hi) {
+    const ix = ys.map((y, i) => i).sort((a, b) => ys[a] - ys[b] || a - b), out = ys.slice(); let last = lo - gap;
+    ix.forEach(i => { out[i] = Math.max(ys[i], last + gap); last = out[i]; });
+    let lim = hi; for (let k = ix.length - 1; k >= 0; k--) { const i = ix[k]; if (out[i] > lim) out[i] = lim; lim = out[i] - gap; }
+    return out;
+  };
+  /** 「比較哪兩個」：使用者選過而且還在的優先，否則用預設。 */
+  function pairOf(o, keys, da, db) {
+    const a = keys.includes(o.pa) ? o.pa : keys.includes(da) && da !== o.pb ? da : keys.find(k => k !== o.pb);
+    let b = keys.includes(o.pb) && o.pb !== a ? o.pb : db; if (b === a || !keys.includes(b)) b = keys.find(k => k !== a);
+    return [a, b];
+  }
+  /** 日期沒有指定單位時，挑一個時間點不超過 15 個的單位；逐日畫名次會變成一團亂線。 */
+  function coarse(spec, rows, ctx) {
+    if (ctx.type(spec.x) !== 'date' || (spec.bucket && spec.bucket !== 'auto')) return spec;
+    for (const b of ['day', 'month', 'quarter', 'year']) { const s = new Set(); for (const r of rows) { s.add(DV.dimKey(r[spec.x], b)); if (s.size > 16) break; } s.delete(BLANK); if (s.size <= 15 || b === 'year') return Object.assign({}, spec, { bucket: b }); }
+  }
+  function slopeData(spec, rows, ctx) {
+    spec = coarse(spec, rows, ctx);
+    const o = spec.o || {}, d = catData(plainSpec(spec), rows, ctx, true, 500), cats = d.cats.filter(realKey), z = aggOf(spec) === 'count';
+    if (cats.length < 2) return { d, cats, items: [], miss: 0 };
+    const [a, b] = pairOf(o, cats, cats[0], cats[cats.length - 1]), ia = d.cats.indexOf(a), ib = d.cats.indexOf(b), items = []; let miss = 0;
+    d.groups.filter(x => realKey(x.name)).forEach(x => { let va = x.values[ia], vb = x.values[ib]; if (z) { va = va || 0; vb = vb || 0; } if (va === null || vb === null) { miss++; return; } items.push({ name: x.name, va, vb, diff: +(vb - va).toPrecision(12) }); });
+    return { d, cats, a, b, items, miss };
+  }
+  const fadeOf = ctx => ctx.theme && ctx.theme.dark ? '#4b5360' : '#cfd4dc';
+  function slope(spec, rows, ctx) {
+    const o = spec.o || {}, s = slopeData(spec, rows, ctx), MAX = 12;
+    if (!s.d.cats.length) return empty('目前的篩選條件下沒有資料');
+    if (s.cats.length < 2) return empty('斜率圖要有至少兩個時間點或階段，「' + spec.x + '」目前只有一個');
+    if (!s.items.length) return empty('沒有任何一個「' + spec.group + '」在「' + s.a + '」和「' + s.b + '」都有資料');
+    const f = o.focus && s.items.some(x => x.name === o.focus) ? o.focus : '', gsel = ctx.selected(spec.group, s.d.bg);
+    const show = s.items.slice().sort((x, y) => (y.name === f) - (x.name === f) || Math.abs(y.diff) - Math.abs(x.diff)).slice(0, MAX);
+    const all = [].concat(...show.map(x => [x.va, x.vb])), mn = Math.min.apply(null, all), mx = Math.max.apply(null, all), pad = (mx - mn) * 0.05 || Math.abs(mx) * 0.05 || 1, lo = mn - pad, hi = mx + pad;
+    const od = sameDec(o, all);
+    const colorOf = x => f ? (x.name === f ? ctx.palette[0] : fadeOf(ctx)) : x.diff > 0 ? ctx.palette[0] : x.diff < 0 ? ctx.palette[1] : MUTED;
+    const option = base(ctx, o, !f), lgd = !f && option.legend.show, top = option.legend.top === 0 && lgd ? 44 : 18, bottom = 34 + (lgd && top === 18 ? 30 : 0);
+    option.legend.selectedMode = false; option.legend.data = [['增加', 0], ['減少', 1]].map(x => ({ name: x[0], itemStyle: { color: ctx.palette[x[1]] } }));
+    option.grid = { left: 120, right: 120, top, bottom, containLabel: false };
+    option.xAxis = Object.assign(catAxis([s.a, s.b], o), { boundaryGap: false, axisLine: { show: false }, axisTick: { show: false }, splitLine: { show: true, lineStyle: { color: AXIS } } });
+    option.xAxis.axisLabel = { color: INK, fontSize: ST.fs + 1, fontWeight: 700, interval: 0, margin: 12 };
+    option.yAxis = { type: 'value', min: lo, max: hi, show: false };
+    option.tooltip.trigger = 'item';
+    option.tooltip.formatter = p => { const x = show.find(k => k.name === p.seriesName); return !x ? '' : '<b>' + esc(x.name) + '</b><br>' + esc(s.a) + '：<b>' + autoNum(x.va, o) + '</b><br>' + esc(s.b) + '：<b>' + autoNum(x.vb, o) + '</b><br>變化：<b>' + (x.diff > 0 ? '+' : '') + autoNum(x.diff, o) + '</b>'; };
+    option.series = show.map(x => {
+      const c = colorOf(x), op = gsel && !gsel.has(x.name) ? 0.18 : 1, hot = x.name === f, lab = side => ({ show: true, position: side, distance: 8, color: f && !hot ? INK2 : INK, fontWeight: hot ? 700 : 500, fontSize: ST.fs, opacity: op });
+      return { type: 'line', name: x.name, data: [{ value: x.va, label: lab('left') }, { value: x.vb, label: lab('right') }], symbol: 'circle', symbolSize: Math.max(8, (ST.sym || 6) + 1), itemStyle: { color: c, borderColor: SURF, borderWidth: 1.5, opacity: op }, lineStyle: { color: c, width: hot ? ST.lineW * 1.5 : ST.lineW, opacity: op }, emphasis: { focus: 'series' }, z: hot ? 5 : 2 };
+    }).concat(lgd ? ['增加', '減少'].map((n, i) => ({ type: 'line', name: n, data: [], itemStyle: { color: ctx.palette[i] }, lineStyle: { color: ctx.palette[i] } })) : []);
+    option.dvFit = (w, h) => {
+      const fs = ST.fs, cap = Math.max(64, w * 0.32), txt = (x, k) => { const v = autoNum(x[k], od), tail = k === 'vb' && x.name === f && o.focusNote ? '　' + String(o.focusNote).slice(0, 40) : ''; return k === 'va' ? cutTo(x.name, cap - txtW(v, fs) - 8, fs) + '  ' + v : v + '  ' + cutTo(x.name + tail, cap - txtW(v, fs) - 8, fs); };
+      const L = show.map(x => txt(x, 'va')), R = show.map(x => txt(x, 'vb')), wide = a => Math.round(Math.max.apply(null, a.map(t => txtW(t, fs))) + 20);
+      option.grid.left = Math.max(30, wide(L)); option.grid.right = Math.max(30, wide(R));
+      const y = v => top + (hi - v) / (hi - lo) * (h - top - bottom), gap = fs + 5, yl = show.map(x => y(x.va)), yr = show.map(x => y(x.vb)), al = spreadLabels(yl, gap, top, h - bottom), ar = spreadLabels(yr, gap, top, h - bottom);
+      show.forEach((x, i) => { const d = option.series[i].data; d[0].label.formatter = () => L[i]; d[0].label.offset = [0, al[i] - yl[i]]; d[1].label.formatter = () => R[i]; d[1].label.offset = [0, ar[i] - yr[i]]; });
+    };
+    return { option, minH: Math.min(420, show.length * (ST.fs + 7) + 90), flat: { head: [spec.group, s.a, s.b, '變化'], rows: s.items.map(x => [x.name, x.va, x.vb, x.diff]) },
+      note: (s.items.length > MAX ? '只畫出變化最大的 ' + MAX + ' 個（共 ' + s.items.length + ' 個）。' : '') + (s.miss ? '有 ' + s.miss + ' 個只有其中一邊有資料，沒有畫出來。' : '') + (s.cats.length > 2 ? '中間還有 ' + (s.cats.length - 2) + ' 個時間點或階段沒有畫，兩點之間的直線不代表實際走勢。' : ''),
+      click: p => p.componentType === 'series' ? [{ field: spec.group, bucket: s.d.bg, value: p.seriesName }] : null };
+  }
+  function bumpData(spec, rows, ctx) {
+    spec = coarse(spec, rows, ctx);
+    const o = spec.o || {}, d = catData(plainSpec(spec), rows, ctx, true, 500), ix = d.cats.map((c, i) => i).filter(i => realKey(d.cats[i])), cats = ix.map(i => d.cats[i]), z = aggOf(spec) === 'count';
+    const items = d.groups.filter(x => realKey(x.name)).map(x => ({ name: x.name, v: ix.map(i => z ? x.values[i] || 0 : x.values[i]), r: [] }));
+    cats.forEach((c, k) => { const vs = items.map(x => x.v[k]).filter(v => v !== null); items.forEach(x => { x.r[k] = x.v[k] === null ? null : 1 + vs.filter(v => o.rankLow ? v < x.v[k] : v > x.v[k]).length; }); });
+    items.forEach(x => { const has = x.r.map((r, k) => r === null ? -1 : k).filter(k => k >= 0); x.i0 = has.length ? has[0] : -1; x.i1 = has.length ? has[has.length - 1] : -1; x.up = has.length > 1 ? x.r[x.i0] - x.r[x.i1] : 0; });
+    return { d, cats, items: items.filter(x => x.i1 >= 0) };
+  }
+  function bump(spec, rows, ctx) {
+    const o = spec.o || {}, s = bumpData(spec, rows, ctx), MAX = 10, n = s.cats.length;
+    if (!s.d.cats.length) return empty('目前的篩選條件下沒有資料');
+    if (n < 2) return empty('排名變化圖要有至少兩個時間點或階段，「' + spec.x + '」目前只有一個');
+    if (s.items.length < 2) return empty('要有至少兩個「' + spec.group + '」才能排名');
+    const f = o.focus && s.items.some(x => x.name === o.focus) ? o.focus : '', gsel = ctx.selected(spec.group, s.d.bg), late = x => x.i1 === n - 1 ? 0 : 1;
+    const show = s.items.slice().sort((x, y) => (y.name === f) - (x.name === f) || late(x) - late(y) || x.r[x.i1] - y.r[y.i1]).slice(0, MAX), maxR = Math.max.apply(null, [].concat(...show.map(x => x.r.filter(r => r !== null))));
+    const option = base(ctx, o, false), fs = ST.fs, dot = fs + 12, all = n <= 12, top = 18, bottom = 34;
+    option.grid = { left: 30, right: 110, top, bottom, containLabel: false };
+    option.xAxis = Object.assign(catAxis(s.cats, o), { boundaryGap: false, axisLine: { show: false }, axisTick: { show: false }, splitLine: { show: n <= 24, lineStyle: { color: GRID } } });
+    option.yAxis = { type: 'value', inverse: true, min: 0.5, max: maxR + 0.5, show: false };
+    option.tooltip.trigger = 'item';
+    option.tooltip.formatter = p => { const x = show.find(k => k.name === p.seriesName), k = Array.isArray(p.value) ? p.value[0] : p.dataIndex; return !x || x.r[k] === null ? '' : '<b>' + esc(x.name) + '</b><br>' + esc(s.cats[k]) + '：第 <b>' + x.r[k] + '</b> 名<br>' + esc(measureLabel(spec)) + '：<b>' + autoNum(x.v[k], o) + '</b>'; };
+    const col = x => f ? (x.name === f ? ctx.palette[0] : fadeOf(ctx)) : ctx.color(spec.group, x.name, s.d.bg);
+    option.series = show.map(x => { const c = col(x), op = gsel && !gsel.has(x.name) ? 0.18 : 1, hot = x.name === f;
+      return { type: 'line', name: x.name, connectNulls: false, z: hot ? 6 : 3, symbol: 'circle', symbolSize: all ? dot : 8, showAllSymbol: true, lineStyle: { color: c, width: hot ? ST.lineW * 1.6 : ST.lineW, opacity: op }, itemStyle: { color: c, opacity: op, borderColor: SURF, borderWidth: 1.5 }, emphasis: { focus: 'series' },
+        data: x.r.map((r, k) => ({ value: r === null ? '-' : r, symbolSize: all || k === x.i0 || k === x.i1 ? dot : 8, label: { show: r !== null && (all || k === x.i0 || k === x.i1), position: 'inside', formatter: () => String(r), color: f && !hot ? INK : '#fff', fontWeight: 700, fontSize: fs, opacity: op } })) }; })
+      .concat(show.map(x => ({ type: 'scatter', name: x.name, silent: true, symbolSize: 0.1, z: 7, tooltip: { show: false }, data: [{ value: [x.i1, x.r[x.i1]], label: { show: true, position: 'right', distance: dot / 2 + 6, color: f && x.name !== f ? INK2 : INK, fontWeight: x.name === f ? 700 : 500, fontSize: fs, opacity: gsel && !gsel.has(x.name) ? 0.3 : 1, formatter: () => x.name } }] })));
+    option.dvFit = (w, h) => {
+      const cap = Math.max(60, w * 0.3), T = show.map(x => cutTo(x.name + (x.name === f && o.focusNote ? '　' + String(o.focusNote).slice(0, 40) : ''), cap, fs));
+      option.grid.right = Math.round(Math.max.apply(null, T.map(t => txtW(t, fs))) + dot / 2 + 18); option.grid.left = Math.max(dot / 2 + 8, Math.min(60, txtW(s.cats[0], fs) / 2 + 4));
+      const y = r => top + (r - 0.5) / maxR * (h - top - bottom), ys = show.map(x => y(x.r[x.i1])), at = ys.slice();
+      // 只有停在同一個時間點的標籤才需要互相錯開
+      [...new Set(show.map(x => x.i1))].forEach(k => { const id = show.map((x, i) => i).filter(i => show[i].i1 === k), a = spreadLabels(id.map(i => ys[i]), fs + 5, top, h - bottom); id.forEach((i, q) => { at[i] = a[q]; }); });
+      show.forEach((x, i) => { const l = option.series[show.length + i].data[0].label; l.formatter = () => T[i]; l.offset = [0, at[i] - ys[i]]; });
+    };
+    return { option, minH: Math.min(420, Math.min(maxR, 14) * (dot + 5) + 60), flat: { head: [spec.x].concat(s.items.map(x => x.name)), rows: s.cats.map((c, k) => [c].concat(s.items.map(x => x.r[k]))) },
+      note: '圓圈裡的數字是名次，' + (o.rankLow ? '數值越小名次越前面' : '數值越大名次越前面') + '，同分並列。' + (s.items.length > MAX ? '只畫出最後名次最前面的 ' + MAX + ' 個（共 ' + s.items.length + ' 個），名次仍以全部計算。' : ''),
+      click: p => p.componentType === 'series' ? [{ field: spec.group, bucket: s.d.bg, value: p.seriesName }] : null };
+  }
+  function dumbbellData(spec, rows, ctx) {
+    const o = spec.o || {}, d = catData(plainSpec(spec), rows, ctx, true, 500), gs = d.groups.map(x => x.name).filter(realKey), z = aggOf(spec) === 'count';
+    if (gs.length < 2) return { d, gs, items: [] };
+    const [a, b] = pairOf(o, gs, gs[0], gs[1]), ga = d.groups.find(x => x.name === a), gb = d.groups.find(x => x.name === b); let miss = 0;
+    const items = []; d.cats.forEach((c, i) => { if (!realKey(c)) return; let va = ga.values[i], vb = gb.values[i]; if (z) { va = va || 0; vb = vb || 0; } if (va === null || vb === null) { miss++; return; } items.push({ name: c, va, vb, diff: +(vb - va).toPrecision(12) }); });
+    const s = spec.sort || 'gap', mid = x => (x.va + x.vb) / 2;
+    if (s === 'gap') items.sort((x, y) => Math.abs(y.diff) - Math.abs(x.diff)); else if (s === 'value') items.sort((x, y) => mid(y) - mid(x)); else if (s === 'valueAsc') items.sort((x, y) => mid(x) - mid(y)); else if (s === 'name') items.sort((x, y) => x.name.localeCompare(y.name, 'zh-Hant'));
+    return { d, gs, a, b, items, miss };
+  }
+  function dumbbell(spec, rows, ctx) {
+    const o = spec.o || {}, s = dumbbellData(spec, rows, ctx);
+    if (!s.d.cats.length) return empty('目前的篩選條件下沒有資料');
+    if (s.gs.length < 2) return empty('啞鈴圖要比較兩組，「' + spec.group + '」目前只有一組');
+    if (!s.items.length) return empty('沒有任何一個「' + spec.x + '」同時有「' + s.a + '」和「' + s.b + '」的資料');
+    const lim = +spec.topN > 0 ? +spec.topN : 20, show = s.items.slice(0, lim), sel = ctx.selected(spec.x, s.d.bx), gsel = ctx.selected(spec.group, s.d.bg), c = [ctx.color(spec.group, s.a, s.d.bg), ctx.color(spec.group, s.b, s.d.bg)]; if (c[0] === c[1]) c[1] = ctx.palette.find(x => x !== c[0]);
+    const option = base(ctx, o, true), lab = o.showLabel === undefined || o.showLabel === null ? show.length <= 14 : !!o.showLabel, faint = x => sel && !sel.has(x.name), od = sameDec(o, [].concat(...show.map(x => [x.va, x.vb])));
+    option.legend.data = [s.a, s.b];
+    option.yAxis = Object.assign(catAxis(show.map(x => x.name), o, o.xName), { inverse: true, nameLocation: 'end' }); option.yAxis.axisLabel = Object.assign({}, option.yAxis.axisLabel, { width: 138, overflow: 'truncate', ellipsis: '…' });
+    const dv = [].concat(...show.map(x => [x.va, x.vb])), d0 = Math.min.apply(null, dv), d1 = Math.max.apply(null, dv), dg = (d1 - d0 || Math.abs(d1) || 1) * (lab ? 0.14 : 0.04), nr = niceRange(d0 >= 0 ? Math.max(0, d0 - dg) : d0 - dg, d1 + dg), um = numOrU(o.yMin), ux = numOrU(o.yMax);
+    option.xAxis = Object.assign(valAxis(o, o.yName, um === undefined ? nr.min : um, ux === undefined ? nr.max : ux), { nameLocation: 'middle', nameGap: 26 }, um === undefined && ux === undefined ? { interval: nr.step } : {}); if (o.yName) option.grid.bottom += 22;
+    option.tooltip.trigger = 'item';
+    option.tooltip.formatter = p => { const x = show[p.dataIndex]; return !x ? '' : '<b>' + esc(x.name) + '</b><br>' + esc(s.a) + '：<b>' + autoNum(x.va, o) + '</b><br>' + esc(s.b) + '：<b>' + autoNum(x.vb, o) + '</b><br>相差：<b>' + autoNum(Math.abs(x.diff), o) + '</b>'; };
+    const dots = (k, i) => ({ type: 'scatter', name: i ? s.b : s.a, symbolSize: Math.max(13, ST.fs + 2), z: 4, itemStyle: { color: c[i], borderColor: SURF, borderWidth: 1.5, opacity: gsel && !gsel.has(i ? s.b : s.a) ? 0.2 : 1 },
+      data: show.map((x, j) => ({ value: [x[k], j], itemStyle: dimStyle(faint(x)), label: { show: lab, position: (i ? x.vb >= x.va : x.va > x.vb) ? 'right' : 'left', distance: 7, color: INK, fontSize: Math.max(11, ST.fs - 1), formatter: () => autoNum(x[k], od) } })) });
+    option.series = [{ type: 'custom', name: '', silent: true, z: 2, tooltip: { show: false }, encode: { x: [0, 1], y: 2 }, data: show.map((x, j) => [x.va, x.vb, j]), renderItem: (pr, api) => { const p = api.coord([api.value(0), api.value(2)]), q2 = api.coord([api.value(1), api.value(2)]); return { type: 'line', shape: { x1: p[0], y1: p[1], x2: q2[0], y2: q2[1] }, style: { stroke: AXIS, lineWidth: 4, lineCap: 'round', opacity: faint(show[pr.dataIndex] || {}) ? 0.25 : 1 } }; } }, dots('va', 0), dots('vb', 1)];
+    return { option, minH: Math.min(420, show.length * 27 + 80), flat: { head: [spec.x, s.a, s.b, '相差'], rows: s.items.map(x => [x.name, x.va, x.vb, x.diff]) },
+      note: (s.gs.length > 2 ? '「' + spec.group + '」有 ' + s.gs.length + ' 組，目前比較「' + s.a + '」和「' + s.b + '」，可以在右側換。' : '') + (s.items.length > show.length ? '只列出前 ' + show.length + ' 個（共 ' + s.items.length + ' 個）。' : '') + (s.miss ? '有 ' + s.miss + ' 個只有其中一組有資料，沒有畫出來。' : ''),
+      click: p => p.seriesType === 'scatter' && show[p.dataIndex] ? [{ field: spec.x, bucket: s.d.bx, value: show[p.dataIndex].name }] : null };
+  }
+  const WEEK = ['日', '一', '二', '三', '四', '五', '六'], wdOf = iso => new Date(iso + 'T00:00:00Z').getUTCDay();
+  function dayValues(spec, rows, ctx) {
+    const d = catData(Object.assign(plainSpec(spec), { bucket: 'day', o: Object.assign({}, spec.o, { multi: false }) }), rows, ctx, false), v = d.groups[0] ? d.groups[0].values : [];
+    return d.cats.map((c, i) => [c, v[i]]).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x[0]) && x[1] !== null && x[1] !== undefined).sort((a, b) => a[0] < b[0] ? -1 : 1);
+  }
+  function calendar(spec, rows, ctx) {
+    const o = spec.o || {}; let pts = dayValues(spec, rows, ctx); if (!pts.length) return empty('目前的篩選條件下沒有資料');
+    const total = pts.length, yrs = [...new Set(pts.map(p => p[0].slice(0, 4)))], keep = yrs.slice(-3); pts = pts.filter(p => keep.includes(p[0].slice(0, 4)));
+    const a = pts[0][0], b = pts[pts.length - 1][0], days = (Date.parse(b) - Date.parse(a)) / 864e5, short = days <= 190, ranges = short ? [[a.slice(0, 7), b.slice(0, 7)]] : keep.map(y => y);
+    let mn = Infinity, mx = -Infinity; pts.forEach(p => { if (p[1] < mn) mn = p[1]; if (p[1] > mx) mx = p[1]; });
+    const sel = ctx.selected(spec.x, 'day'), option = base(ctx, o, false), ml = measureLabel(spec), cross = mn < 0 && mx > 0, lim = Math.max(Math.abs(mn), Math.abs(mx)); delete option.grid;
+    const mon = Array.from({ length: 12 }, (_, i) => i + 1 + '月');
+    option.calendar = ranges.map((r, i) => ({ range: r, left: 56, right: 12, top: 30 + i * 130, cellSize: ['auto', 14], orient: 'horizontal', itemStyle: { color: 'transparent', borderColor: GRID, borderWidth: 1 }, splitLine: { show: true, lineStyle: { color: AXIS, width: 1 } }, dayLabel: { firstDay: 1, nameMap: WEEK, color: INK2, fontSize: 11 }, monthLabel: { nameMap: mon, color: INK2, fontSize: 11.5 }, yearLabel: { show: !short, position: 'left', margin: 30, color: INK, fontSize: 13, fontWeight: 700, formatter: String(short ? '' : r) } }));
+    option.visualMap = { min: cross ? -lim : mn, max: cross ? lim : mx === mn ? mn + 1 : mx, dimension: 1, orient: 'horizontal', left: 'center', bottom: 0, itemWidth: 10, itemHeight: 140, textStyle: { color: INK2, fontSize: 11 }, text: [autoNum(cross ? lim : mx, o), autoNum(cross ? -lim : mn, o)], inRange: { color: cross ? DIV : SEQ }, calculable: false };
+    option.tooltip.formatter = p => esc(p.value[0]) + '（星期' + WEEK[wdOf(p.value[0])] + '）<br>' + esc(ml) + '：<b>' + autoNum(p.value[1], o) + '</b>';
+    option.series = ranges.map((r, i) => ({ type: 'heatmap', coordinateSystem: 'calendar', calendarIndex: i, name: ml, itemStyle: { borderColor: SURF, borderWidth: 1 }, data: pts.filter(p => short || p[0].slice(0, 4) === r).map(p => ({ value: p, itemStyle: dimStyle(sel && !sel.has(p[0])) })) }));
+    option.dvFit = (w, h) => {
+      const n = ranges.length, cell = Math.max(9, Math.min(26, Math.floor((h - 44 - n * 34) / (n * 7))));
+      option.calendar.forEach((c, i) => { c.top = 26 + i * (cell * 7 + 34); if (short) { const span = Math.ceil(((new Date(Date.UTC(+b.slice(0, 4), +b.slice(5, 7), 0))) - Date.parse(a.slice(0, 7) + '-01')) / 864e5 / 7) + 1; c.cellSize = [Math.max(9, Math.min(cell * 1.7, (w - 60) / span)), cell]; delete c.right; c.left = 34; } else c.cellSize = ['auto', cell]; });
+    };
+    return { option, minH: Math.min(560, ranges.length * (7 * 13 + 34) + 50), flat: { head: [spec.x, ml], rows: pts.slice() }, note: '一格是一天，由上到下是星期一到星期日。空白的格子是沒有資料的日子，不是 0。' + (yrs.length > 3 ? '資料有 ' + yrs.length + ' 年，只畫出最近 3 年（' + pts.length + ' / ' + total + ' 天）。' : ''),
+      click: p => p.componentType === 'series' ? [{ field: spec.x, bucket: 'day', value: p.value[0] }] : null };
+  }
+
+  // ---------- 參考區間 ----------
+  DV.BAND_TYPES = ['bar', 'hbar', 'lollipop', 'grouped', 'line', 'area', 'step', 'scatter', 'bubble', 'boxplot', 'violin', 'strip', 'histogram', 'dumbbell'];
+  function bandOf(spec) {
+    const o = spec.o || {}; if (!DV.BAND_TYPES.includes(spec.type)) return null; let lo = numOrU(o.bandLo), hi = numOrU(o.bandHi);
+    if ((lo === undefined && hi === undefined) || lo === hi) return null; if (lo !== undefined && hi !== undefined && lo > hi) { const t = lo; lo = hi; hi = t; }
+    return { lo, hi, name: String(o.bandName || '參考區間').slice(0, 20), text: lo === undefined ? fmt(hi) + ' 以下' : hi === undefined ? fmt(lo) + ' 以上' : fmt(lo) + '–' + fmt(hi) };
+  }
+  function addBand(spec, res, rows) {
+    const b = bandOf(spec), op = res && res.option; if (!b || !op || !op.series) return;
+    const hist = spec.type === 'histogram', key = hist || (op.yAxis && op.yAxis.type === 'category') ? 'xAxis' : 'yAxis', mk = { type: 'scatter', data: [], silent: true, z: 1, markArea: { silent: true, animation: false, itemStyle: { color: 'rgba(0,163,131,0.13)' }, label: { show: true, position: key === 'xAxis' ? 'insideTop' : 'insideTopRight', color: INK2, fontSize: Math.max(11, ST.fs - 1), formatter: () => b.name + ' ' + b.text } } };
+    let lo = b.lo === undefined ? -Infinity : b.lo, hi = b.hi === undefined ? Infinity : b.hi, out = false;
+    if (hist) { const e = res.edges; if (!e) return; out = hi <= e[0] || lo >= e[1]; lo = Math.max(lo, e[0]); hi = Math.min(hi, e[1]); op.xAxis = [op.xAxis, { type: 'value', min: e[0], max: e[1], show: false }]; op.dvMain = true; mk.xAxisIndex = 1; op.grid.top += 6; }
+    else { const ax = op[key]; if (!ax || Array.isArray(ax)) return;
+      // 區間超出資料範圍時把座標軸延長到看得見，刻度仍取整齊的數字
+      const nice = (v, up, r) => { const st = niceStep((Math.max(r.max, v) - Math.min(r.min, v)) / 4 || 1); return +((up ? Math.ceil(v / st - 1e-9) : Math.floor(v / st + 1e-9)) * st).toPrecision(12); };
+      if (b.hi !== undefined || b.lo !== undefined) { const h0 = b.hi === undefined ? b.lo : b.hi, l0 = b.lo === undefined ? b.hi : b.lo; if (ax.max === undefined) ax.max = v => h0 > v.max ? nice(h0, true, v) : null; else if (numOrU((spec.o || {}).yMax) === undefined && ax.max < h0) ax.max = h0; if (ax.min === undefined) ax.min = v => l0 < v.min && (ax.scale || l0 < 0) ? nice(l0, false, v) : null; else if (numOrU((spec.o || {}).yMin) === undefined && ax.min > l0) ax.min = l0; }
+      const um = numOrU((spec.o || {}).yMin), ux = numOrU((spec.o || {}).yMax); if (um !== undefined) lo = Math.max(lo, um); if (ux !== undefined) hi = Math.min(hi, ux); out = lo >= hi; }
+    if (!out) { mk.markArea.data = [[{ [key]: lo }, { [key]: hi }]]; op.series.push(mk); }
+    const f = hist ? spec.x : /^(scatter|bubble|boxplot|violin|strip)$/.test(spec.type) ? spec.y : null;
+    if (f) { let n = 0, k = 0; for (const r of rows) { const v = r[f]; if (typeof v !== 'number') continue; n++; if ((b.lo === undefined || v >= b.lo) && (b.hi === undefined || v <= b.hi)) k++; } if (n) res.note = b.name + '（' + b.text + '）：' + fmt(n) + ' 筆裡有 ' + fmt(k) + ' 筆在範圍內（' + fmt(k / n * 100, 1) + '%）。' + (res.note || ''); }
+    else if (out) res.note = b.name + '（' + b.text + '）不在座標軸的範圍內，沒有畫出來。' + (res.note || '');
+  }
+
+  // ---------- 標亮：淡色是全部，深色是被標亮的那一群 ----------
+  /** 這張圖本身沒有被標亮的欄位時，把那一群的數字疊在原圖上。回傳有沒有疊上去。 */
+  DV.overlay = function (spec, res, sub, ctx, label) {
+    const t = spec.type, o = spec.o || {}, op = res && res.option;
+    if (t === 'kpi' && res && res.html) { const v = measure(spec, sub); res.html = res.html.replace('<div class="dv-kpi-label">', '<div class="dv-kpi-cmp dv-kpi-hi">標亮的部分 <b>' + (v === null || v === undefined ? '沒有資料' : esc(autoNum(v, o)) + (o.unit ? ' ' + esc(o.unit) : '')) + '</b></div><div class="dv-kpi-label">'); return true; }
+    if (!op || !Array.isArray(op.series) || !op.series.length) return false;
+    const color = o.color || ctx.palette[0], fade = s => { s.itemStyle = Object.assign({}, s.itemStyle, { opacity: 0.26 }); if (s.lineStyle) s.lineStyle = Object.assign({}, s.lineStyle, { opacity: 0.35 }); if (s.areaStyle) s.areaStyle = { color, opacity: 0.1 }; if (Array.isArray(s.data)) s.data = s.data.map(d => d && typeof d === 'object' && !Array.isArray(d) && d.itemStyle ? Object.assign({}, d, { itemStyle: Object.assign({}, d.itemStyle, { opacity: 0.26 }) }) : d); }, HI = '標亮的部分', s0 = op.series[0];
+    const say = () => { res.note = '淡色是全部，深色是標亮的部分（' + label + '）。' + (res.note || ''); return true; };
+    if (t === 'histogram') { const r2 = histogram(spec, sub, ctx), v = r2.option ? r2.option.series[0].data.map(d => d.value) : s0.data.map(() => 0); fade(s0); s0.name = '全部'; s0.barGap = '-100%'; op.series.splice(1, 0, { type: 'bar', name: HI, data: v, barGap: '-100%', barCategoryGap: '4%', z: 3, itemStyle: { color, borderRadius: s0.itemStyle.borderRadius } }); return say(); }
+    if (!['bar', 'hbar', 'lollipop', 'line', 'area', 'step'].includes(t) || calcOf(spec) || (spec.group && /^(line|step)$/.test(t))) return false;
+    const horiz = op.yAxis && op.yAxis.type === 'category', cats = ((horiz ? op.yAxis : op.xAxis).data || []).map(String), bx = ctx.bucket(spec.x, spec.bucket); let rs = sub;
+    if (cats.includes(OTHER)) { if (o.multi) return false; const known = new Set(cats); rs = sub.map(r => known.has(DV.dimKey(r[spec.x], bx)) ? r : Object.assign({}, r, { [spec.x]: OTHER })); }
+    const d = catData(plainSpec(spec), rs, ctx, false), at = new Map(d.cats.map((c, i) => [c, d.groups[0] ? d.groups[0].values[i] : null])), vals = cats.map(c => at.has(c) ? at.get(c) : null);
+    op.series.forEach(fade); op.series.forEach(s => { if (s.type !== 'scatter' || t === 'lollipop') s.name = '全部'; });
+    if (/^(line|area|step)$/.test(t)) op.series.push({ type: 'line', name: HI, data: vals.map(v => v === null ? '-' : v), smooth: s0.smooth, step: s0.step, symbol: 'circle', symbolSize: s0.symbolSize, showSymbol: cats.length <= 40, z: 5, lineStyle: { color, width: ST.lineW * 1.3 }, itemStyle: { color, borderColor: SURF, borderWidth: 1.5 } });
+    else if (/^(count|sum)$/.test(aggOf(spec)) && t !== 'lollipop') { s0.barGap = '-100%'; op.series.push({ type: 'bar', name: HI, data: vals, barGap: '-100%', barMaxWidth: s0.barMaxWidth, barCategoryGap: s0.barCategoryGap, z: 4, itemStyle: { color, borderRadius: s0.itemStyle.borderRadius } }); }
+    else op.series.push({ type: 'scatter', name: HI, z: 6, symbolSize: 14, itemStyle: { color, borderColor: SURF, borderWidth: 2 }, data: vals.map((v, i) => v === null ? null : horiz ? [v, i] : [i, v]).filter(Boolean), tooltip: { valueFormatter: v => autoNum(Array.isArray(v) ? v[horiz ? 0 : 1] : v, o) } });
+    return say();
+  };
+
+  // ---------- 時間播放：每一步都用同樣的類別與座標範圍，才看得出誰變多變少 ----------
+  const FREEZE = ['bar', 'hbar', 'lollipop', 'grouped', 'stacked', 'percent', 'line', 'area', 'step', 'stackedArea'];
+  const niceRange = (lo, hi) => { if (!(hi >= lo)) return null; const st = niceStep((hi - lo) / 4 || Math.abs(hi) / 4 || 1); return { min: +(Math.floor(lo / st + 1e-9) * st).toPrecision(12), max: +(Math.ceil(hi / st - 1e-9) * st).toPrecision(12), step: st }; };
+  DV.playLock = function (spec, all, parts, ctx) {
+    const t = spec.type, def = DV.CHARTS[t], out = {}, b = bandOf(spec); useTheme(ctx.theme); ST = ctx.style || DV.STYLES.clean; FONT = ST.font;
+    if (/^(scatter|bubble)$/.test(t)) { const ex = ctx.extent(spec.x), ey = ctx.extent(spec.y); return ex.n && ey.n ? { x: niceRange(ex.min, ex.max), v: niceRange(Math.min(ey.min, b && b.lo !== undefined ? b.lo : Infinity), Math.max(ey.max, b && b.hi !== undefined ? b.hi : -Infinity)) } : out; }
+    if (/^(boxplot|violin|strip)$/.test(t)) { const e = ctx.extent(spec.y); if (e.n) out.v = niceRange(e.min, e.max); return out; }
+    if (!FREEZE.includes(t) && !/^(histogram|dumbbell)$/.test(t)) return out;
+    let sp = spec; const catOf = op => op.yAxis && op.yAxis.type === 'category' ? op.yAxis : op.xAxis;
+    if (FREEZE.includes(t)) { const r = def.build(spec, all, ctx); if (!r.option) return out; out.cats = catOf(r.option).data.map(String); sp = Object.assign({}, spec, { dvCats: out.cats }); }
+    if (t === 'percent') return out;
+    let lo = Infinity, hi = -Infinity; const see = v => { if (typeof v === 'number' && Number.isFinite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; } }, val = d => d && typeof d === 'object' && !Array.isArray(d) ? d.value : d;
+    for (const rs of parts) { if (!rs.length) continue; const r = def.build(sp, rs, ctx), op = r.option; if (!op) continue; const horiz = op.yAxis && op.yAxis.type === 'category', sum = [];
+      op.series.forEach(s => { if (s.type === 'custom' || !Array.isArray(s.data)) return; s.data.forEach((d, i) => { let v = val(d); if (Array.isArray(v)) v = v[horiz ? 0 : 1]; if (s.stack && typeof v === 'number') { sum[i] = (sum[i] || 0) + Math.max(0, v); if (v < 0) see(v); } else see(v); }); }); sum.forEach(see); }
+    if (b) { if (b.lo !== undefined) see(b.lo); if (b.hi !== undefined) see(b.hi); }
+    if (hi === -Infinity) return out; if (!/^(line|step|dumbbell)$/.test(t)) { lo = Math.min(0, lo); hi = Math.max(0, hi); }
+    out.v = niceRange(lo, hi); return out;
+  };
+  DV.lockAxes = function (spec, op, L) {
+    if (!op || !L) return; const o = spec.o || {}, set = (ax, r, user) => { if (!ax || Array.isArray(ax) || ax.type !== 'value' || !r) return; if (!user || numOrU(o.yMin) === undefined) ax.min = r.min; if (!user || numOrU(o.yMax) === undefined) ax.max = r.max; if (ax.min === r.min && ax.max === r.max) ax.interval = r.step; };
+    if (L.x) set(op.xAxis, L.x, false); set(op.yAxis && op.yAxis.type === 'category' ? op.xAxis : op.yAxis, L.v, true);
+  };
   const capCats = (build, lim) => (spec, rows, ctx) => {
     const notes = []; let rs = rows;
     for (const [k, n] of lim) { const f = spec[k]; if (!f || ctx.type(f) !== 'category' || (spec.o && spec.o.multi) || +spec.topN > 0) continue; const cnt = new Map(); for (const r of rs) { const v = r[f]; if (v === null || v === undefined || v === '') continue; cnt.set(v, (cnt.get(v) || 0) + 1); } if (cnt.size <= n) continue; const keep = new Set([...cnt].sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0])); rs = rs.filter(r => keep.has(r[f])); notes.push('「' + f + '」有 ' + cnt.size + ' 個類別，只畫筆數最多的 ' + n + ' 個'); }
@@ -2288,12 +2543,16 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     grouped: { label: '群組長條圖', cat: '比較', slots: [sx(), sy, sg('分組', true)], own: ['x', 'group'], opts: STYLE_CAT, build: capCats(cartesian('grouped'), [['x', 10], ['group', 6]]), sortable: true },
     stacked: { label: '堆疊長條圖', cat: '比較', slots: [sx(), sy, sg('堆疊分組', true)], own: ['x', 'group'], opts: ['label', 'legend', 'axes', 'decimals'], build: capCats(cartesian('stacked'), [['x', 15], ['group', 8]]), sortable: true },
     percent: { label: '百分比堆疊圖', cat: '比較', slots: [sx(), sy, sg('堆疊分組', true)], own: ['x', 'group'], opts: ['label', 'legend'], build: capCats(cartesian('percent'), [['x', 15], ['group', 8]]), sortable: true },
+    dumbbell: { label: '啞鈴圖（兩組差距）', cat: '比較', slots: [sx(), sg('要比較的兩組', true), sy], own: ['x', 'group'], opts: ['label', 'legend', 'axes', 'decimals'], build: dumbbell, sortable: true, init: { sort: 'gap' } },
     waterfall: { label: '瀑布圖', cat: '比較', slots: [sx(), sy], own: ['x'], opts: ['axes', 'decimals'], build: waterfall, sortable: true, init: { agg: 'sum' } },
     funnel: { label: '漏斗圖', cat: '比較', slots: [sx(), sy], own: ['x'], opts: ['color', 'decimals'], build: funnel, byCat: true },
     lollipop: { label: '棒棒糖圖', cat: '比較', slots: [sx(), sy], own: ['x'], opts: ['label', 'ext', 'color', 'axes', 'ref', 'decimals'], build: cartesian('lollipop'), byCat: true, sortable: true, init: { sort: 'value' } },
     line: { label: '折線圖', cat: '趨勢', slots: [sx('橫軸', TIME), sy, sg('分組（多條線）')], own: ['x', 'group'], opts: STYLE_CAT.concat('smooth'), build: cartesian('line') },
     area: { label: '面積圖', cat: '趨勢', slots: [sx('橫軸', TIME), sy], own: ['x'], opts: ['label', 'ext', 'color', 'axes', 'ref', 'decimals', 'smooth'], build: cartesian('area') },
     stackedArea: { label: '堆疊面積圖', cat: '趨勢', slots: [sx('橫軸', TIME), sy, sg('堆疊分組', true)], own: ['x', 'group'], opts: ['legend', 'axes', 'decimals', 'smooth'], build: cartesian('stackedArea') },
+    slope: { label: '斜率圖（前後比較）', cat: '趨勢', slots: [sx('時間或階段', ['date', 'category', 'number']), sg('比較的對象（每個一條線）', true), sy], own: ['group'], opts: ['legend', 'decimals'], build: slope },
+    bump: { label: '排名變化圖', cat: '趨勢', slots: [sx('時間或階段', ['date', 'category', 'number']), sg('排名的對象（每個一條線）', true), sy], own: ['group'], opts: ['decimals', 'rank'], build: bump, init: { gw: 6, gh: 12 } },
+    calendar: { label: '行事曆熱力圖', cat: '趨勢', slots: [sx('日期', ['date']), sy], own: ['x'], opts: ['decimals'], build: calendar, init: { gw: 8, gh: 9 } },
     step: { label: '階梯圖', cat: '趨勢', slots: [sx('橫軸', TIME), sy, sg('分組（多條線）')], own: ['x', 'group'], opts: STYLE_CAT, build: cartesian('step') },
     pie: { label: '圓餅圖', cat: '占比', slots: [sx(), sy], own: ['x'], opts: ['label', 'legend', 'decimals'], build: pie(false), sortable: true, init: { sort: 'value', topN: 8, agg: 'sum' } },
     donut: { label: '環圈圖', cat: '占比', slots: [sx(), sy], own: ['x'], opts: ['label', 'legend', 'decimals'], build: pie(true), sortable: true, init: { sort: 'value', topN: 8, agg: 'sum' } },
@@ -2342,6 +2601,10 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       case 'sunburst': return x + '與' + gname + '的' + (spec.y ? spec.y + '加總' : '筆數') + '占比';
       case 'facet': return each(gname) + '的' + ml + '（依' + x + '）';
       case 'waterfall': return each(x) + '的' + ml + '累計';
+      case 'slope': return each(gname) + '的' + ml + '前後變化';
+      case 'bump': return each(gname) + '的' + ml + '排名變化';
+      case 'dumbbell': return each(x) + '的' + ml + '差距（依' + gname + '）';
+      case 'calendar': return '每天的' + ml;
       case 'note': return '';
       case 'pie': case 'donut': case 'treemap': return each(x) + '的' + ml + '占比';
       default: return each(x) + '的' + ml + (gname && DV.CHARTS[t].slots.some(s => s.key === 'group') ? '（依' + gname + '）' : '');
@@ -2353,14 +2616,14 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     const N = cols.filter(c => c.type === 'number').length, C = cols.filter(c => c.type === 'category').length, D = cols.filter(c => c.type === 'date').length;
     if (!cols.length) return [];
     if (D >= 1) {
-      if (N >= 1 && C >= 1) return ['line', 'facet', 'stackedArea', 'grouped'];
-      if (N >= 1) return ['line', 'area', 'bar'];
+      if (N >= 1 && C >= 1) return ['line', 'bump', 'slope', 'facet', 'stackedArea', 'grouped'];
+      if (N >= 1) return ['line', 'area', 'calendar', 'bar'];
       if (C >= 1) return ['line', 'stacked', 'heatmap'];
       return ['line', 'bar'];
     }
     if (C === 0) return N === 1 ? ['histogram', 'boxplot', 'kpi'] : N === 2 ? ['scatter', 'corr'] : ['corr', 'radar', 'scatter', 'table'];
     if (N === 0) return C === 1 ? ['bar', 'hbar', 'donut'] : ['pivot', 'stacked', 'sankey', 'heatmap'];
-    if (N === 1) return C === 1 ? ['bar', 'boxplot', 'violin', 'hbar'] : ['grouped', 'facet', 'heatmap', 'pivot'];
+    if (N === 1) return C === 1 ? ['bar', 'boxplot', 'violin', 'hbar'] : ['grouped', 'dumbbell', 'heatmap', 'pivot', 'facet'];
     if (N === 2) return C === 1 ? ['scatter', 'boxplot'] : ['scatter', 'table'];
     return C === 1 ? ['radar', 'scatter', 'table'] : ['table', 'radar'];
   };
@@ -2373,6 +2636,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     if (kind === 'rows') { const f = (spec.type === 'table' ? (spec.fields && spec.fields.length ? spec.fields : ctx.columns().slice(0, 12).map(c => c.name)) : ['x', 'y', 'size', 'group'].filter(k => DV.CHARTS[spec.type].slots.some(s => s.key === k)).map(k => spec[k])).filter((x, i, a) => x && a.indexOf(x) === i && ctx.type(x)); return f.length ? { kind, head: f, rows: rows.map(r => f.map(k => r[k])) } : null; }
     const s = spec.type === 'twmap' ? Object.assign({}, spec, { type: 'hbar', topN: 0, sort: '', o: Object.assign({}, spec.o, { focus: null }) }) : spec, res = DV.buildChart(s, rows, ctx), o = res.option, X = spec.x || '類別', G = spec.group || '分組', M = /^(corr|radar|histogram)$/.test(s.type) ? '' : DV.measureLabel(/^(sunburst|sankey)$/.test(s.type) && spec.y ? Object.assign({}, spec, { agg: 'sum' }) : spec); // 旭日圖與桑基圖一律畫總和
     const num = v => typeof v === 'number' && Number.isFinite(v) ? +v.toPrecision(12) : v === undefined || v === '-' ? null : v, val = d => num(d && typeof d === 'object' && !Array.isArray(d) ? d.value : d), arr = v => [].concat(v || []);
+    if (o && res.flat) return { kind, head: res.flat.head.map(String), rows: res.flat.rows.map(r => r.map(num)) };
     if (!o) {
       if (res.flat) return { kind, head: res.flat.head, rows: res.flat.rows.map(r => r.map(num)) };
       if (s.type !== 'pivot' || !res.html || !/<table/.test(res.html)) return null;
@@ -2492,6 +2756,16 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       if (sr.length >= 2 && n && sr[0].val === sr[sr.length - 1].val) return { head: '各選項的人數一樣多', stats: '', text: '這是複選題，一個人可以選好幾項。' + n + ' 位填答者裡，每個選項都是 ' + fmt(sr[0].val) + ' 人選。' };
       if (sr.length >= 2 && n) return { head: '最多人選「' + sr[0].key + '」', stats: '', text: '這是複選題，一個人可以選好幾項。' + n + ' 位填答者裡，最多人選「' + sr[0].key + '」（' + fmt(sr[0].val) + ' 人，' + fmt(sr[0].val / n * 100, 0) + '%），最少人選「' + sr[sr.length - 1].key + '」（' + fmt(sr[sr.length - 1].val) + ' 人，' + fmt(sr[sr.length - 1].val / n * 100, 0) + '%）。各選項的百分比加起來會超過 100%。' };
     }
+    if (t === 'slope') { const s = slopeData(spec, rows, ctx); if (!s.items.length) return null; const n = s.items.length, up = s.items.filter(x => x.diff > 0).length, dn = s.items.filter(x => x.diff < 0).length, m = s.items.find(x => x.name === o.focus) || s.items.slice().sort((x, y) => Math.abs(y.diff) - Math.abs(x.diff))[0], sg0 = v => (v > 0 ? '+' : '') + autoNum(v, o);
+      if (!up && !dn) return { head: '從' + s.a + '到' + s.b + '都沒有變', stats: '', text: '從「' + s.a + '」到「' + s.b + '」，' + n + ' 個' + spec.group + '的' + measureLabel(spec) + '都沒有變。' };
+      return { head: '「' + m.name + '」從' + s.a + '到' + s.b + (m.diff === 0 ? '沒有變' : (m.diff > 0 ? '增加' : '減少') + (o.focus === m.name ? ' ' + autoNum(Math.abs(m.diff), o) : '最多')), stats: '', text: '從「' + s.a + '」到「' + s.b + '」，' + n + ' 個' + spec.group + '裡有 ' + up + ' 個增加、' + dn + ' 個減少。' + (o.focus === m.name ? '' : '變化最大的是') + '「' + m.name + '」：' + autoNum(m.va, o) + ' → ' + autoNum(m.vb, o) + '（' + sg0(m.diff) + '）。' }; }
+    if (t === 'bump') { const s = bumpData(spec, rows, ctx); if (s.items.length < 2 || s.cats.length < 2) return null; const last = s.cats.length - 1, one = s.items.filter(x => x.r[last] === 1).map(x => '「' + x.name + '」'), m = s.items.find(x => x.name === o.focus) || s.items.slice().sort((x, y) => Math.abs(y.up) - Math.abs(x.up) || x.r[x.i1] - y.r[y.i1])[0], mv = x => '從第 ' + x.r[x.i0] + ' 名' + (x.up > 0 ? '升到' : '降到') + '第 ' + x.r[x.i1] + ' 名', lead = one.length ? '到「' + s.cats[last] + '」時，第 1 名是' + one.slice(0, 3).join('、') + '。' : '';
+      return m.up === 0 ? { head: o.focus === m.name ? '「' + m.name + '」的名次前後相同' : '各' + spec.group + '的名次前後相同', stats: '', text: lead + (o.focus === m.name ? '「' + m.name + '」開頭和結尾都是第 ' + m.r[m.i1] + ' 名。' : '每一個的開頭和結尾名次都一樣。') } : { head: '「' + m.name + '」' + mv(m), stats: '', text: lead + (o.focus === m.name ? '' : '名次變動最大的是') + '「' + m.name + '」，' + mv(m) + '（' + s.cats[m.i0] + ' → ' + s.cats[m.i1] + '）。' }; }
+    if (t === 'dumbbell') { const s = dumbbellData(spec, rows, ctx); if (!s.items.length) return null; const by = s.items.slice().sort((x, y) => Math.abs(y.diff) - Math.abs(x.diff)), m = by[0], e = by[by.length - 1], hiA = s.items.filter(x => x.va > x.vb).length, hiB = s.items.filter(x => x.vb > x.va).length, w = hiA >= hiB ? [s.a, hiA] : [s.b, hiB];
+      if (m.diff === 0) return { head: s.a + '和' + s.b + '沒有差距', stats: '', text: '每一個' + spec.x + '的「' + s.a + '」和「' + s.b + '」都一樣。' };
+      return { head: s.a + '和' + s.b + '差最多的是「' + m.name + '」', stats: '', text: s.items.length + ' 個' + spec.x + '裡，有 ' + w[1] + ' 個是「' + w[0] + '」的數字比較高。差距最大的是「' + m.name + '」：' + s.a + ' ' + autoNum(m.va, o) + '、' + s.b + ' ' + autoNum(m.vb, o) + '，相差 ' + autoNum(Math.abs(m.diff), o) + (by.length > 2 ? '；最小的是「' + e.name + '」，相差 ' + autoNum(Math.abs(e.diff), o) : '') + '。' }; }
+    if (t === 'calendar') { const p = dayValues(spec, rows, ctx); if (!p.length) return null; const m = p.slice().sort((x, y) => y[1] - x[1])[0], W = WEEK.map(() => []), ml = measureLabel(spec); p.forEach(x => W[wdOf(x[0])].push(x[1])); const w = W.map((v, i) => ({ i, n: v.length, m: v.length ? v.reduce((a, c) => a + c, 0) / v.length : null })).filter(x => x.n >= 3).sort((x, y) => y.m - x.m), wk = p.length >= 28 && w.length >= 5 && w[0].m !== w[w.length - 1].m;
+      return { head: wk ? '星期' + WEEK[w[0].i] + '的' + ml + '最高' : ml + '最高的一天是 ' + m[0], stats: '', text: '共 ' + fmt(p.length) + ' 天有資料，最高的是 ' + m[0] + '（星期' + WEEK[wdOf(m[0])] + '），' + autoNum(m[1], o) + '。' + (wk ? '只看有資料的日子，星期' + WEEK[w[0].i] + '平均每天 ' + autoNum(w[0].m, o) + ' 最高，星期' + WEEK[w[w.length - 1].i] + ' ' + autoNum(w[w.length - 1].m, o) + ' 最低。' : '') }; }
     const isCat = f => f && ctx.type(f) === 'category', isNum = f => f && ctx.type(f) === 'number', isDate = f => f && ctx.type(f) === 'date';
     if (['boxplot', 'violin', 'strip'].includes(t)) return spec.x ? compareMeans(groupsOf(rows, spec.x, spec.y, ctx.bucket(spec.x)), q(spec.y), dec, U(spec.y), spec.x) : describe(rows.map(r => r[spec.y]).filter(v => typeof v === 'number'), q(spec.y), dec);
     if (t === 'histogram') return describe(rows.map(r => r[spec.x]).filter(v => typeof v === 'number'), q(spec.x), dec);
@@ -2551,15 +2825,17 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     const st = story(spec, rows, ctx); if (!st) return '';
     return st.text + (o.stats && st.stats ? '（' + st.stats + '）' : '');
   };
+  /** 右側「比較哪兩個」的選項與目前的選擇。 */
+  DV.pairKeys = function (spec, rows, ctx) { try { const s = spec.type === 'slope' ? slopeData(spec, rows, ctx) : dumbbellData(spec, rows, ctx); return { keys: spec.type === 'slope' ? s.cats : s.gs, a: s.a, b: s.b }; } catch (e) { return { keys: [] }; } };
   /** 結論式標題：把重點濃縮成一句，可直接當圖表標題。 */
   DV.headline = function (spec, rows, ctx) { try { const st = story(spec, rows, ctx); return st ? st.head : ''; } catch (e) { return ''; } };
-  DV.hasInsight = t => ['boxplot', 'violin', 'strip', 'histogram', 'scatter', 'bubble', 'corr', 'pivot', 'pie', 'donut', 'funnel', 'treemap', 'line', 'area', 'step', 'bar', 'hbar', 'lollipop'].includes(t);
+  DV.hasInsight = t => ['boxplot', 'violin', 'strip', 'histogram', 'scatter', 'bubble', 'corr', 'pivot', 'pie', 'donut', 'funnel', 'treemap', 'line', 'area', 'step', 'bar', 'hbar', 'lollipop', 'slope', 'bump', 'dumbbell', 'calendar'].includes(t);
   DV.canFocus = t => ['bar', 'hbar', 'lollipop', 'pie', 'donut', 'funnel', 'treemap', 'boxplot', 'violin', 'strip'].includes(t);
   /** 強調焦點：只有被選中的類別保留顏色，其餘變灰，讓讀者一眼看到重點。 */
   /** 這張圖能強調什麼：cat＝一個類別、series＝多條線裡的一條、point＝單一條線上的一個時間點。 */
-  DV.focusKind = spec => DV.canFocus(spec.type) ? 'cat' : ['line', 'step'].includes(spec.type) && spec.group ? 'series' : ['line', 'area', 'step'].includes(spec.type) ? 'point' : '';
+  DV.focusKind = spec => DV.canFocus(spec.type) ? 'cat' : ['slope', 'bump'].includes(spec.type) || (['line', 'step'].includes(spec.type) && spec.group) ? 'series' : ['line', 'area', 'step'].includes(spec.type) ? 'point' : '';
   DV.focusKeys = function (spec, rows, ctx) {
-    try { const k = DV.focusKind(spec); if (k !== 'series' && k !== 'point') return []; const d = catData(spec, rows, ctx, k === 'series'); return k === 'series' ? d.groups.map(x => x.name) : d.cats.slice(); } catch (e) { return []; }
+    try { const k = DV.focusKind(spec); if (k !== 'series' && k !== 'point') return []; if (/^(slope|bump)$/.test(spec.type)) return (spec.type === 'slope' ? slopeData : bumpData)(spec, rows, ctx).items.map(x => x.name); const d = catData(spec, rows, ctx, k === 'series'); return k === 'series' ? d.groups.map(x => x.name) : d.cats.slice(); } catch (e) { return []; }
   };
   DV.canAnnotate = t => !!DV.CHARTS[t] && !DV.CHARTS[t].layout && !['kpi', 'table', 'pivot'].includes(t);
   function focusCtx(spec, ctx) {
@@ -2738,7 +3014,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     const idCol = columns.find(c => c.type === 'category' && rows.length >= 5 && c.card >= rows.length * 0.9);
     const want = hasCmd(/趨勢|變化|走勢|隨時間|每個?月|逐月|每個?年|歷年|每一?[週周季天日]|逐年|成長/) ? 'trend' : has(/關係|相關|關聯|影響|有沒有關/) ? 'relate' : has(/交叉|列聯/) ? 'cross' : hasCmd(/占比|佔比|比例|比重|百分比|組成/) ? 'share' : has(/分布|分佈|集中|離散/) ? 'dist' : has(/排名|排行|最高|最低|最多|最少|前\s*(\d|[一二兩三四五六七八九十])/) ? 'rank' : 'compare';
     const low = has(/最低|最少|最小|最差|最慢|最輕|最短|倒數|墊底/) && !has(/最高|最多|最大|最好|最快/);
-    const anyDate = columns.find(c => c.type === 'date');
+    const anyDate = columns.find(c => c.type === 'date'), isT = c => c.type === 'category' && /年|月|季|期|次|階段|測|週|周|梯/.test(c.name) && c.card >= 2 && c.card <= 40, timeCol = D[0] || C.find(isT) || (C.length >= 2 ? C[1] : null) || columns.find(isT) || anyDate;
     const A = DV.AGG_NAME, nm = c => q(c.name);
     let s = null, say = '', lowSay = '';
     const when = t.match(/(?:19|20)\d{2}\s*年(?!資|級|齡|紀)|\d{1,2}\s*月(?:份)?(?!經)|上半年|下半年|第[一二三四1-4]季|去年|今年|上個月/);
@@ -2747,6 +3023,10 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     // 要算平均、總和，但句子裡提到的都是文字欄位：明說，不要改畫列聯表
     if (has(/平均|總和|合計|加總|中位數|標準差/) && !Nn.length && C.length >= 2) { const bad = C[C.length - 1]; return { spec: null, say: '', why: '「' + bad.name + '」目前是文字欄位，沒辦法算' + (has(/總和|合計|加總/) ? '總和' : has(/中位數/) ? '中位數' : has(/標準差/) ? '標準差' : '平均') + '。如果它的內容其實是數字（例如帶了單位），點左側欄位旁的「文」標籤可以轉成數值', full: true }; }
     if (has(/地圖/)) { const tc = C.find(c => DV.twLike(rows || [], c.name)); if (!tc) return { spec: null, say: '', why: '畫台灣縣市地圖需要一欄縣市名稱（例如「台北市」「高雄市」），句子裡沒有提到這樣的欄位。' }; s = { type: 'twmap', x: tc.name, y: Nn.length ? Nn[0].name : null, agg: Nn.length ? (has(/總和|合計|加總|總共/) ? 'sum' : 'mean') : 'count', o: {} }; say = '台灣縣市地圖：各' + nm(tc) + '的' + (Nn.length ? nm(Nn[0]) : '筆數'); }
+    else if (has(/行事曆|日曆|哪一?天|哪幾天/) && (D[0] || anyDate)) { const d = D[0] || anyDate, y = agg === 'count' || !Nn[0] ? null : Nn[0].name; s = { type: 'calendar', x: d.name, y, agg, o: {} }; say = '行事曆熱力圖：每天的' + (y ? nm(Nn[0]) + (A[agg] || '') : '筆數'); }
+    else if (has(/排名.{0,4}(變化|變動|升降|消長)|名次.{0,4}(變化|變動|升降)/) && C.some(c => c !== timeCol) && timeCol) { const t2 = timeCol, w = C.find(c => c !== t2); s = { type: 'bump', x: t2.name, group: w.name, y: Nn.length && agg !== 'count' ? Nn[0].name : null, agg, o: { rankLow: low ? '1' : undefined } }; say = '排名變化圖：各' + nm(w) + '依' + (s.y ? nm(Nn[0]) + (A[agg] || '') : '筆數') + '的名次，隨' + nm(t2) + '的變化'; }
+    else if (has(/差距|相差|落差/) && C.length >= 2 && C.some(c => c.card >= 2)) { const w = C.find(c => c.card === 2) || C[1], x = C.find(c => c !== w); s = { type: 'dumbbell', x: x.name, group: w.name, y: Nn.length && agg !== 'count' ? Nn[0].name : null, agg, sort: 'gap', o: {} }; say = '啞鈴圖：各' + nm(x) + '裡，不同' + nm(w) + '的' + (s.y ? nm(Nn[0]) + (A[agg] || '') : '筆數') + '差距'; }
+    else if (has(/斜率圖|前後(比較|變化|對照)|前測.{0,4}後測/) && C.some(c => c !== timeCol) && timeCol) { const t2 = timeCol, w = C.find(c => c !== t2); s = { type: 'slope', x: t2.name, group: w.name, y: Nn.length && agg !== 'count' ? Nn[0].name : null, agg, o: {} }; say = '斜率圖：各' + nm(w) + '的' + (s.y ? nm(Nn[0]) + (A[agg] || '') : '筆數') + '，從第一個' + nm(t2) + '到最後一個的變化'; }
     else if (has(/箱形圖|盒鬚圖|盒狀圖|分散程度|離散程度|分[布佈].{0,6}(一樣|相同|差)/) && C.length && Nn.length) { s = { type: 'boxplot', x: C[0].name, y: Nn[0].name, o: {} }; say = '箱形圖：比較各' + nm(C[0]) + '的' + nm(Nn[0]) + '分布與分散程度'; }
     else if (want === 'relate' && Nn.length >= 2) { s = { type: 'scatter', x: Nn[0].name, y: Nn[1].name, group: C[0] && C[0].card <= 6 ? C[0].name : null, o: { regression: true } }; say = '散佈圖：' + nm(Nn[0]) + '和' + nm(Nn[1]) + '的關係'; }
     else if ((want === 'trend' || D.length) && (D[0] || anyDate) && (Nn.length || agg === 'count' || (D.length && !C.length))) { const d = D[0] || anyDate; s = { type: 'line', x: d.name, y: agg === 'count' || !Nn[0] ? null : Nn[0].name, agg, group: C[0] && C[0].card <= 8 ? C[0].name : null, o: {} }; if (focus && s.group === focus.c.name) s.o.focus = focus.v; say = '折線圖：' + (s.y ? nm(Nn[0]) + '的' + (A[agg] || '') : '筆數') + '隨' + nm(d) + '的變化' + (s.group ? '，依' + nm(C[0]) + '分線' : ''); }
@@ -2781,8 +3061,16 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       if (f && !s.types.includes(ctx.type(f))) return empty('「' + f + '」目前不是' + (s.types.length === 1 ? '數值' : '可用的') + '欄位，請在右側換一個欄位，或在左側切換它的型態');
     }
     useTheme(ctx.theme || DV.THEMES.classic); ST = ctx.style || DV.STYLES.clean; FONT = ST.font;
-    try { const res = def.build(spec, rows, focusCtx(spec, ctx)); if (res) { try { res.insight = res.html && /class="dv-empty"/.test(res.html) ? '' : DV.insight(spec, rows, ctx); callout(spec, res); } catch (e) { res.insight = ''; } } return res; }
+    try { const res = def.build(spec, rows, focusCtx(spec, ctx)); if (res) { try { res.insight = res.html && /class="dv-empty"/.test(res.html) ? '' : DV.insight(spec, rows, ctx); callout(spec, res); } catch (e) { res.insight = ''; } try { addBand(spec, res, rows); } catch (e) { if (g.console) console.error(e); } } return res; }
     catch (e) { if (g.console) console.error(e); return empty('這張圖畫不出來：' + e.message); }
+  };
+  const assign0 = DV.autoAssign;
+  DV.autoAssign = function (type, spec, picked, all) {
+    const had = { x: spec.x, group: spec.group }, r = assign0.apply(this, arguments);
+    if (type === 'dumbbell') { const two = c => c && c.type === 'category' && c.card === 2, by = n => all.find(c => c.name === n);
+      if (!two(by(spec.group)) && two(by(spec.x))) { const t = spec.x; spec.x = spec.group; spec.group = t; }
+      else if (!had.group && !two(by(spec.group)) && !picked.some(c => c.name === spec.group)) { const c = all.find(c => two(c) && c.name !== spec.x); if (c) spec.group = c.name; } }
+    return r;
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -2849,7 +3137,9 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   DV.Dashboard = function (root, state, hooks) {
     hooks = hooks || {};
     const inst = new Map();
-    let filters = [], cache = {}, sig = null, muted = false;
+    // filters：篩選（只留下符合的）；hl：標亮（全部都在，符合的變深）；pi：時間播放目前在第幾步，0 是全部
+    let filters = [], hl = [], cache = {}, sig = null, muted = false, lit = null, pi = 0, ticking = false, pTimer = 0;
+    const hiMode = () => state.click === 'highlight', matchAll = fs => { const m = new Set(DV.filterRows(state.rows, fs)); return r => m.has(r); };
     let page = 0;
     const pageNames = () => Array.isArray(state.pages) && state.pages.length > 1 ? state.pages : null;
     // 分頁編號超出範圍（例如刪掉分頁或套用範本之後）時收回來，避免圖表消失
@@ -2901,42 +3191,85 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       extent,
       bucket(field, mode) { if (colType(field) !== 'date') return null; return mode && mode !== 'auto' ? mode : autoBucket(field); },
       color(field, key, bucket) { const i = keyOrder(field, bucket).indexOf(key); return key === DV.OTHER ? '#9aa3ad' : ctx.palette[(i < 0 ? 0 : i) % ctx.palette.length]; },
-      selected(field, bucket) { if (muted) return null; const f = filters.find(f => !f.range && f.field === field && (f.bucket || null) === (bucket || null)); return f ? new Set(f.values) : null; },
-      range(field) { if (muted) return null; const f = filters.find(f => f.range && !f.manual && f.field === field); return f ? f.range : null; }
+      get lit() { return lit; },
+      selected(field, bucket) { if (muted) return null; const b = bucket || null, is = f => !f.range && f.field === field && (f.bucket || null) === b, f = filters.find(is) || hl.find(is); if (f) return new Set(f.values); const q = playOf(); return q && pi && q.field === field && q.b === b ? new Set(playPick(q)) : null; },
+      range(field) { if (muted) return null; const is = f => f.range && !f.manual && f.field === field, f = filters.find(is) || hl.find(is); return f ? f.range : null; }
     };
     let stage = false;
     const api = { redraw: id => { const s = state.charts.find(c => c.id === id); if (s) draw(s); }, toggle };
 
     const listens = spec => !(spec.link && spec.link.listen === false), emits = spec => !(spec.link && spec.link.emit === false);
-    function rowsFor(spec) {
+    // ---------- 時間播放 ----------
+    const playOf = () => { const q = state.play; if (!q || !colType(q.field)) return null; return { field: q.field, mode: q.mode, b: colType(q.field) === 'date' ? ctx.bucket(q.field, q.bucket) : null }; };
+    const playKeys = q => keyOrder(q.field, q.b).filter(k => k !== DV.BLANK).slice(0, 120);
+    const playPick = q => { const ks = playKeys(q); return q.mode === 'upto' ? ks.slice(0, pi) : ks.slice(pi - 1, pi); };
+    const playSkips = (spec, q) => ['x', 'group'].some(k => spec[k] === q.field);
+    function playLock(spec, q) {
+      const k = 'pl|' + q.field + q.b + q.mode + '|' + JSON.stringify([spec.type, spec.x, spec.y, spec.group, spec.size, spec.agg, spec.sort, spec.topN, spec.bucket, spec.calc, spec.o, state.style]) + JSON.stringify(packFilters());
+      if (!cache[k]) { const all = filterFor(spec), ks = playKeys(q), at = new Map(ks.map((x, i) => [x, i])), parts = ks.map(() => []); for (const r of all) { const i = at.get(DV.dimKey(r[q.field], q.b)); if (i !== undefined) parts[i].push(r); } if (q.mode === 'upto') for (let i = 1; i < parts.length; i++) parts[i] = parts[i - 1].concat(parts[i]); const was = muted; muted = true; try { cache[k] = DV.playLock(spec, all, parts, ctx); } catch (e) { cache[k] = {}; } muted = was; }
+      return cache[k];
+    }
+    function rowsFor(spec) { const rs = filterFor(spec), q = playOf(); if (!q || !pi || !listens(spec) || playSkips(spec, q)) return rs; const on = new Set(playPick(q)); return rs.filter(r => on.has(DV.dimKey(r[q.field], q.b))); }
+    const isBoxOf = (spec, f) => !!f.box && /^(scatter|bubble)$/.test(spec.type) && (f.field === spec.x || f.field === spec.y);
+    const ownBucket = (spec, k) => spec.type === 'calendar' && k === 'x' ? 'day' : k === 'x' ? spec.bucket : undefined;
+    const isOwn = (spec, f) => { const def = DV.CHARTS[spec.type], own = (def && def.own) || []; return f.range ? isBoxOf(spec, f) || (!f.manual && spec.type === 'histogram' && f.field === spec.x) : own.some(k => spec[k] === f.field && (f.bucket || null) === (ctx.bucket(f.field, ownBucket(spec, k)) || null)); };
+    function filterFor(spec) {
       if (!listens(spec)) return state.rows;
-      const def = DV.CHARTS[spec.type], own = (def && def.own) || [];
-      return DV.filterRows(state.rows, filters, f => {
-        if (f.range) return !f.manual && spec.type === 'histogram' && f.field === spec.x;
-        return own.some(k => spec[k] === f.field && (f.bucket || null) === (ctx.bucket(f.field, k === 'x' ? spec.bucket : undefined) || null));
-      });
+      return DV.filterRows(state.rows, filters, f => isOwn(spec, f));
     }
 
     let locked = false;
     function toggle(items) {
-      if (locked) return;
+      if (locked) return; const L0 = hiMode() ? hl : filters;
       for (const it of items) {
         if (!it || !it.field) continue;
         if (it.range) {
-          const i = filters.findIndex(f => f.range && f.field === it.field);
-          const same = i >= 0 && Math.abs(filters[i].range[0] - it.range[0]) < 1e-9;
-          if (i >= 0) filters.splice(i, 1);
-          if (!same) filters.push({ field: it.field, range: it.range, label: it.label });
+          const i = L0.findIndex(f => f.range && f.field === it.field);
+          const same = i >= 0 && Math.abs(L0[i].range[0] - it.range[0]) < 1e-9;
+          if (i >= 0) L0.splice(i, 1);
+          if (!same) L0.push({ field: it.field, range: it.range, label: it.label });
           continue;
         }
-        let f = filters.find(f => !f.range && f.field === it.field && (f.bucket || null) === (it.bucket || null));
-        if (!f) filters.push(f = { field: it.field, bucket: it.bucket || null, values: [] });
+        let f = L0.find(f => !f.range && f.field === it.field && (f.bucket || null) === (it.bucket || null));
+        if (!f) L0.push(f = { field: it.field, bucket: it.bucket || null, values: [] });
         const j = f.values.indexOf(it.value);
         if (j >= 0) f.values.splice(j, 1); else f.values.push(it.value);
-        if (!f.values.length) filters.splice(filters.indexOf(f), 1);
+        if (!f.values.length) L0.splice(L0.indexOf(f), 1);
       }
       refresh();
     }
+    /** 切換「點圖表時要篩選還是標亮」：已經點選的內容跟著換過去，上方篩選器選的不動。 */
+    function setMode(m) {
+      m = m === 'highlight' ? m : 'filter'; if ((state.click || 'filter') === m) return; state.click = m; const ctl = f => (state.filterFields || []).includes(f.field) && !f.box;
+      if (m === 'highlight') { hl = filters.filter(f => !ctl(f)); filters = filters.filter(ctl); } else { filters = filters.filter(f => !hl.some(h => h.field === f.field && (h.bucket || null) === (f.bucket || null) && !!h.range === !!f.range)).concat(hl); hl = []; }
+      if (hooks.onMode) hooks.onMode(m); refresh();
+    }
+    // ---------- 框選：在散佈圖上按住拖曳，圈出一群點 ----------
+    function boxSelect(e) {
+      const zr = e.chart.getZr(); let s = null; const rect = (q, gone) => e.chart.setOption({ graphic: [gone ? { id: 'dvbox', $action: 'remove' } : { id: 'dvbox', type: 'rect', z: 200, silent: true, shape: q, style: { fill: 'rgba(37,125,224,0.14)', stroke: '#257de0', lineWidth: 1.5 } }] });
+      const inside = (x, y) => { try { return e.chart.containPixel({ gridIndex: 0 }, [x, y]); } catch (er) { return false; } };
+      zr.on('mousedown', ev => { const n = ev.event || {}; if (locked || !e.spec || !/^(scatter|bubble)$/.test(e.spec.type) || !emits(e.spec) || n.zrByTouch || n.button || (ev.target && ev.target.draggable) || !inside(ev.offsetX, ev.offsetY)) return; s = { x: ev.offsetX, y: ev.offsetY, on: false }; });
+      const at = ev => ({ x: Math.min(s.x, ev.offsetX), y: Math.min(s.y, ev.offsetY), width: Math.abs(ev.offsetX - s.x), height: Math.abs(ev.offsetY - s.y) });
+      zr.on('mousemove', ev => { if (!s) return; const q = at(ev); if (!s.on && q.width + q.height < 8) return; if (!s.on) { s.on = true; e.chart.dispatchAction({ type: 'hideTip' }); } rect(q); });
+      zr.on('mouseup', ev => { if (!s) return; const q = at(ev), on = s.on; s = null; if (!on) return; rect(null, true); if (q.width < 6 || q.height < 6) return; boxed(e, q); });
+    }
+    function boxed(e, q) {
+      const sp = e.spec, a = e.chart.convertFromPixel({ gridIndex: 0 }, [q.x, q.y + q.height]), b = e.chart.convertFromPixel({ gridIndex: 0 }, [q.x + q.width, q.y]); if (!a || !b) return;
+      const mk = (field, lo, hi) => { const ex = extent(field), dec = Math.max(0, Math.min(6, Math.ceil(-Math.log10((ex.max - ex.min) / 200 || 1)))), rd = v => +v.toFixed(dec); lo = rd(lo); hi = rd(hi); return { field, range: [lo, hi, true], manual: true, box: sp.x + '|' + sp.y, label: fmt(lo) + ' ～ ' + fmt(hi) }; };
+      const add = sp.x === sp.y ? [mk(sp.x, a[0], b[0])] : [mk(sp.x, a[0], b[0]), mk(sp.y, a[1], b[1])];
+      if (!DV.filterRows(filterFor(sp), add).length) { if (hooks.say) hooks.say('框起來的範圍裡沒有資料點'); return; }
+      const keep = f => !(f.range && add.some(x => x.field === f.field)) && f.box !== add[0].box; if (hiMode()) hl = hl.filter(keep).concat(add); else filters = filters.filter(keep).concat(add); refresh();
+    }
+    // 時間播放的控制列：每一步只重畫圖表、更新這一列的文字
+    const playText = (q, ks) => !pi ? '全部' : (q.mode === 'upto' && pi > 1 ? '到 ' : '') + ks[pi - 1];
+    function playTo(i, auto) {
+      const q = playOf(); if (!q) { pi = 0; return; } const ks = playKeys(q); pi = Math.max(0, Math.min(ks.length, i | 0)); if (!auto) playStop();
+      const box = bar.querySelector('.dv-tp'); if (box) { const t = playText(q, ks), r = box.querySelector('input'); r.value = pi; r.setAttribute('aria-valuetext', t); box.querySelector('output').textContent = t; box.querySelector('.n').textContent = pi ? fmt(DV.filterRows(state.rows, filters.concat({ field: q.field, bucket: q.b, values: playPick(q) })).length) + ' 筆' : ''; const pn = bar.querySelector('.dv-pnote.tp'); if (pn) pn.textContent = pi ? q.field + '：' + t : ''; }
+      ticking = true; try { state.charts.forEach(draw); } finally { ticking = false; }
+    }
+    function playStop() { if (pTimer) { clearInterval(pTimer); pTimer = 0; } const b = bar.querySelector('[data-tp="go"]'); if (b) { b.setAttribute('aria-pressed', 'false'); b.innerHTML = PLAY_IC + '播放'; } }
+    function playGo() { const q = playOf(); if (!q) return; const n = playKeys(q).length; if (pi >= n) pi = 0; const b = bar.querySelector('[data-tp="go"]'); if (b) { b.setAttribute('aria-pressed', 'true'); b.innerHTML = PAUSE_IC + '暫停'; } playTo(pi + 1, true); pTimer = setInterval(() => { if (!root.isConnected) return playStop(); if (pi >= n) return playStop(); playTo(pi + 1, true); if (pi >= n) playStop(); }, 1600); }
+    const PLAY_IC = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.8l7 4.2-7 4.2z" fill="currentColor"/></svg>', PAUSE_IC = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 2h2.200v8H3zM6.800 2H9v8H6.800z" fill="currentColor"/></svg>';
 
     // 假設分析：拖動時只重畫圖表（不重畫滑桿本身，否則拖到一半會斷掉），放開後才整個更新
     const parText = q => (q.min < 0 && q.value > 0 ? '+' : '') + fmt(q.value) + q.unit; let parTimer = 0;
@@ -2949,10 +3282,11 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     bar.addEventListener('change', e => { const b = e.target.closest('.dv-param'); if (!b || e.target.type !== 'range') return; const i = b.dataset.p; setParam(+i, +e.target.value, true); const n = bar.querySelector('.dv-param[data-p="' + i + '"] input'); if (n) n.focus(); });
     bar.addEventListener('click', e => { const a = e.target.closest('[data-pact2]'); if (!a) return; const i = +a.closest('.dv-param').dataset.p; if (a.dataset.pact2 === 'reset') setParam(i, state.params[i].base, true); else if (hooks.paramEdit) hooks.paramEdit('del', i); });
     // 書籤：記住一組篩選與分頁。無限大不能存進 JSON，所以沒填的上下限記成 null
-    const packFilters = () => filters.map(f => f.range ? { field: f.field, range: f.range.slice(0, 2).map(v => Number.isFinite(v) ? v : null), last: f.range.length > 2 ? !!f.range[2] : undefined, manual: f.manual || undefined, label: f.label } : { field: f.field, bucket: f.bucket || null, values: f.values.slice() });
-    const sigOf = fs => JSON.stringify((fs || []).map(f => f.range ? [f.field, f.range] : [f.field, f.bucket || null, f.values.slice().sort()]).sort((a, b) => a[0] < b[0] ? -1 : 1));
+    const packFilters = () => filters.concat(hl.map(f => Object.assign({}, f, { hi: true }))).map(f => Object.assign(f.range ? { field: f.field, range: f.range.slice(0, 2).map(v => Number.isFinite(v) ? v : null), last: f.range.length > 2 ? !!f.range[2] : undefined, manual: f.manual || undefined, label: f.label } : { field: f.field, bucket: f.bucket || null, values: f.values.slice() }, f.hi ? { hi: true } : {}, f.box ? { box: f.box } : {}));
+    const sigOf = fs => JSON.stringify((fs || []).map(f => (f.range ? [f.field, f.range] : [f.field, f.bucket || null, f.values.slice().sort()]).concat(f.hi ? 'hi' : [])).sort((a, b) => a[0] < b[0] ? -1 : 1));
     function applyMark(m) {
-      filters = DV.cleanMarks([m], state.columns).reduce((a, x) => a.concat(x.filters), []).map(f => f.range ? { field: f.field, range: [f.range[0] === null ? -Infinity : f.range[0], f.range[1] === null ? Infinity : f.range[1]].concat(f.last === undefined ? [] : [f.last]), manual: f.manual, label: f.label } : { field: f.field, bucket: f.bucket, values: f.values.slice() });
+      const got = DV.cleanMarks([m], state.columns).reduce((a, x) => a.concat(x.filters), []), un = f => Object.assign(f.range ? { field: f.field, range: [f.range[0] === null ? -Infinity : f.range[0], f.range[1] === null ? Infinity : f.range[1]].concat(f.last === undefined ? [] : [f.last]), manual: f.manual, label: f.label } : { field: f.field, bucket: f.bucket, values: f.values.slice() }, f.box ? { box: f.box } : {});
+      filters = got.filter(f => !f.hi).map(un); hl = got.filter(f => f.hi).map(un); if (hl.length && !hiMode()) { state.click = 'highlight'; if (hooks.onMode) hooks.onMode('highlight'); }
       if (pageNames() && m.page < state.pages.length && m.page !== page) { page = m.page; if (hooks.onPage) hooks.onPage(page); } refresh();
     }
     function renderBar() {
@@ -2966,15 +3300,19 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           (cur && cur.values.length > 1 ? '<option value="__multi__" selected>已選 ' + cur.values.length + ' 項</option>' : '') +
           keys.map(k => '<option' + (cur && cur.values.length === 1 && cur.values[0] === k ? ' selected' : '') + '>' + esc(k) + '</option>').join('') + '</select></label>';
       });
-      filters.forEach((f, i) => { h += '<button class="dv-chip" data-i="' + i + '" title="移除這個篩選">' + esc(f.field) + '：' + esc(f.range ? f.label : f.values.join('、')) + '<span aria-hidden="true"> ×</span></button>'; });
+      const chips = (list, hi) => list.forEach((f, i) => { if (f.box && list.findIndex(x => x.box === f.box) !== i) return; const t = f.box ? '框選：' + list.filter(x => x.box === f.box).map(x => x.field + ' ' + x.label).join('、') : f.field + '：' + (f.range ? f.label : f.values.join('、')); h += '<button class="dv-chip' + (hi ? ' hi' : '') + '" data-' + (hi ? 'h' : 'i') + '="' + i + '" title="' + (hi ? '取消這個標亮' : '移除這個篩選') + '">' + (hi ? '標亮　' : '') + esc(t) + '<span aria-hidden="true"> ×</span></button>'; }); chips(filters, false); chips(hl, true);
       (state.params || []).forEach(q => { if (q.value !== q.base) h += '<span class="dv-pnote">假設：' + esc(q.name) + ' ' + esc(parText(q)) + '</span>'; });
-      if (filters.length) {
+      const real = state.charts.filter(c => !(DV.CHARTS[c.type] || {}).layout), dots = real.some(c => /^(scatter|bubble)$/.test(c.type) && emits(c));
+      if (filters.length || hl.length) {
         const n = DV.filterRows(state.rows, filters).length;
-        h += '<button class="dv-clear">清除篩選</button><span class="dv-count">符合 ' + fmt(n) + ' / ' + fmt(state.rows.length) + ' 筆</span>';
-      } else if (state.charts.length) h += '<span class="dv-hint">點圖表上的長條、扇形或資料點，可以篩選其他圖表</span>';
+        h += '<button class="dv-clear">' + (!hl.length ? '清除篩選' : !filters.length ? '清除標亮' : '全部清除') + '</button><span class="dv-count">' + (filters.length ? '符合 ' + fmt(n) + ' / ' + fmt(state.rows.length) + ' 筆' : '') + (hl.length ? (filters.length ? '，其中標亮 ' : '標亮 ') + fmt(DV.filterRows(state.rows, filters.concat(hl)).length) + ' / ' + fmt(n) + ' 筆' : '') + '</span>';
+      } else if (state.charts.length) h += '<span class="dv-hint">' + (hiMode() ? '點圖表上的長條、扇形或資料點，會把同一群標亮，其餘變淡' : '點圖表上的長條、扇形或資料點，可以篩選其他圖表') + (dots ? '；散佈圖可以按住拖曳，框選一群點' : '') + '</span>';
+      if (real.length > 1) h += '<span class="dv-mode" role="group" aria-label="點圖表時"><span>點圖表時</span>' + [['filter', '篩選', '其他圖表只留下點到的那一群'], ['highlight', '標亮', '全部都留著，點到的那一群變深、其餘變淡']].map(x => '<button type="button" data-mode="' + x[0] + '" aria-pressed="' + (hiMode() === (x[0] === 'highlight')) + '" title="' + x[2] + '">' + x[1] + '</button>').join('') + '</span>';
+      { const q = playOf(), ks = q ? playKeys(q) : []; if (!q || ks.length < 2) { pi = 0; playStop(); } else { pi = Math.min(pi, ks.length); const t = playText(q, ks), un = pi ? fmt(DV.filterRows(state.rows, filters.concat({ field: q.field, bucket: q.b, values: playPick(q) })).length) + ' 筆' : '';
+        h = '<span class="dv-tp" role="group" aria-label="時間播放：' + esc(q.field) + '"><button type="button" data-tp="go" aria-pressed="' + !!pTimer + '">' + (pTimer ? PAUSE_IC + '暫停' : PLAY_IC + '播放') + '</button><label><span>' + esc(q.field) + '</span><input type="range" min="0" max="' + ks.length + '" step="1" value="' + pi + '" aria-valuetext="' + esc(t) + '"></label><output>' + esc(t) + '</output><span class="n">' + un + '</span>' + (hooks.playEdit ? '<button type="button" class="x" data-tp="edit" title="修改或拿掉時間播放" aria-label="修改或拿掉時間播放">⋯</button>' : '') + '</span><span class="dv-pnote tp">' + (pi ? esc(q.field + '：' + t) : '') + '</span>' + h; } }
       (state.params || []).forEach((q, i) => { h = '<span class="dv-param" data-p="' + i + '"><label><span>' + esc(q.name) + '</span><input type="range" min="' + q.min + '" max="' + q.max + '" step="' + q.step + '" value="' + q.value + '" aria-valuetext="' + esc(parText(q)) + '"></label><output>' + esc(parText(q)) + '</output><button type="button" data-pact2="reset"' + (q.value === q.base ? ' disabled' : '') + ' title="回到原本的數值">還原</button>' + (hooks.paramEdit ? '<button type="button" data-pact2="del" title="拿掉這個滑桿" aria-label="拿掉滑桿 ' + esc(q.name) + '">×</button>' : '') + '</span>' + h; });
-      const marks = state.marks || [], now = filters.length ? sigOf(packFilters()) : '';
-      if (marks.length || (hooks.markEdit && filters.length)) h = '<span class="dv-marks" role="group" aria-label="書籤">' + marks.map((m, i) => { const on = !!now && sigOf(m.filters) === now; return '<span class="dv-mark' + (on ? ' on' : '') + '"><button type="button" data-mark="' + i + '" aria-pressed="' + on + '" title="套用這組篩選' + (hooks.markEdit ? '；點兩下可以改名' : '') + '">' + esc(m.name) + '</button>' + (hooks.markEdit ? '<button type="button" class="x" data-markdel="' + i + '" title="刪除這個書籤" aria-label="刪除書籤 ' + esc(m.name) + '">×</button>' : '') + '</span>'; }).join('') + (hooks.markEdit && filters.length && marks.length < 20 && !marks.some(m => sigOf(m.filters) === now) ? '<button type="button" class="dv-markadd" title="把目前這組篩選存成按鈕，之後按一下就能切回來">＋ 存成書籤</button>' : '') + '</span>' + h;
+      const marks = state.marks || [], now = filters.length || hl.length ? sigOf(packFilters()) : '';
+      if (marks.length || (hooks.markEdit && (filters.length || hl.length))) h = '<span class="dv-marks" role="group" aria-label="書籤">' + marks.map((m, i) => { const on = !!now && sigOf(m.filters) === now; return '<span class="dv-mark' + (on ? ' on' : '') + '"><button type="button" data-mark="' + i + '" aria-pressed="' + on + '" title="套用這組篩選' + (hooks.markEdit ? '；點兩下可以改名' : '') + '">' + esc(m.name) + '</button>' + (hooks.markEdit ? '<button type="button" class="x" data-markdel="' + i + '" title="刪除這個書籤" aria-label="刪除書籤 ' + esc(m.name) + '">×</button>' : '') + '</span>'; }).join('') + (hooks.markEdit && (filters.length || hl.length) && marks.length < 20 && !marks.some(m => sigOf(m.filters) === now) ? '<button type="button" class="dv-markadd" title="把目前這組篩選存成按鈕，之後按一下就能切回來">＋ 存成書籤</button>' : '') + '</span>' + h;
       bar.innerHTML = h;
       bar.hidden = !h;
     }
@@ -2987,16 +3325,19 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       if (s.value) filters.push({ field: f, bucket: b || null, values: [s.value] });
       refresh();
     });
+    bar.addEventListener('input', e => { if (e.target.type === 'range' && e.target.closest('.dv-tp')) playTo(+e.target.value); });
     bar.addEventListener('dblclick', e => { const b = e.target.closest('[data-mark]'); if (b && hooks.markEdit) hooks.markEdit('rename', +b.dataset.mark); });
     bar.addEventListener('click', e => {
       const mk = e.target.closest('[data-mark]'), md = e.target.closest('[data-markdel]');
       // 點兩下是改名：第二下不要重畫，否則按鈕被換掉就收不到
-      if (mk) { if (e.detail > 1) return; const m = (state.marks || [])[+mk.dataset.mark]; if (m) { if (mk.getAttribute('aria-pressed') !== 'true') applyMark(m); else if (!hooks.markEdit) { filters = []; refresh(); } } return; }
+      if (mk) { if (e.detail > 1) return; const m = (state.marks || [])[+mk.dataset.mark]; if (m) { if (mk.getAttribute('aria-pressed') !== 'true') applyMark(m); else if (!hooks.markEdit) { filters = []; hl = []; refresh(); } } return; }
       if (md && hooks.markEdit) return hooks.markEdit('del', +md.dataset.markdel);
       if (e.target.closest('.dv-markadd') && hooks.markEdit) return hooks.markEdit('add', -1, { filters: packFilters(), page });
       const chip = e.target.closest('.dv-chip');
-      if (chip) { filters.splice(+chip.dataset.i, 1); refresh(); }
-      else if (e.target.closest('.dv-clear')) { filters = []; refresh(); }
+      if (chip) { const L0 = chip.dataset.h !== undefined ? hl : filters, f = L0[+(chip.dataset.h !== undefined ? chip.dataset.h : chip.dataset.i)], left = L0.filter(x => x !== f && !(f && f.box && x.box === f.box)); if (L0 === hl) hl = left; else filters = left; refresh(); }
+      else if (e.target.closest('.dv-clear')) { filters = []; hl = []; refresh(); }
+      const md2 = e.target.closest('[data-mode]'); if (md2) { setMode(md2.dataset.mode); const n = bar.querySelector('[data-mode="' + md2.dataset.mode + '"]'); if (n) n.focus(); }
+      const tp = e.target.closest('[data-tp]'); if (tp) { if (tp.dataset.tp === 'edit') { playStop(); hooks.playEdit(); } else if (pTimer) playStop(); else playGo(); }
     });
 
     function merge(a, b) {
@@ -3087,14 +3428,19 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       card.setAttribute('aria-label', (def.label || '圖表') + '：' + text);
       if (title.textContent !== text && document.activeElement !== title) DV.setText(title, text);
       muted = !listens(spec);
-      const res = DV.buildChart(spec, rowsOf(spec), ctx);
+      const q = playOf(), P = q && listens(spec) && !playSkips(spec, q) && (pi || ticking) ? playLock(spec, q) : null, mine = muted ? [] : filters.filter(f => isBoxOf(spec, f)).concat(hl), rs0 = rowsOf(spec);
+      lit = mine.length && /^(scatter|bubble|strip)$/.test(spec.type) ? matchAll(mine) : null;
+      const bs = P && P.cats ? Object.assign({}, spec, { dvCats: P.cats }) : spec, res = DV.buildChart(bs, rs0, ctx);
+      lit = null;
+      if (!muted && hl.length && !hl.every(f => isOwn(spec, f)) && !(res.html && /class="dv-empty"/.test(res.html))) { try { DV.overlay(bs, res, DV.filterRows(rs0, hl), ctx, hl.map(f => f.range ? f.field + ' ' + f.label : f.values.join('、')).join('，')); } catch (err) { if (g.console) console.error(err); } }
+      if (P && res.option) DV.lockAxes(spec, res.option, P);
       muted = false;
       let crumb = card.querySelector('.dv-drill');
       if (dVal !== undefined) { if (!crumb) { crumb = document.createElement('button'); crumb.type = 'button'; crumb.className = 'dv-drill'; body.parentNode.insertBefore(crumb, body); crumb.addEventListener('click', () => { drill.delete(spec0.id); const cur = state.charts.find(c => c.id === spec0.id); if (cur) draw(cur); }); } crumb.textContent = '← 回到全部' + spec0.x + '　目前展開：' + dVal; }
       else if (crumb) crumb.remove();
       let e = inst.get(spec.id);
       if (res.option) {
-        if (!e) { body.innerHTML = ''; e = { chart: g.echarts.init(body), click: null }; inst.set(spec.id, e); if (RO) RO.observe(body); e.chart.on('click', p => { const it = e.click && e.click(p); if (it) toggle(it); }); }
+        if (!e) { body.innerHTML = ''; e = { chart: g.echarts.init(body), click: null }; inst.set(spec.id, e); boxSelect(e); if (RO) RO.observe(body); e.chart.on('click', p => { const it = e.click && e.click(p); if (it) toggle(it); }); }
         if (spec.advanced && typeof spec.advanced === 'object') { try { merge(res.option, clean(JSON.parse(JSON.stringify(spec.advanced)))); guardAxes(res.option); } catch (err) { /* 進階設定格式有誤時略過 */ } }
         e.click = emits(spec) && !(spec.o && spec.o.multi) ? res.click || null : null;
         if (dField && dVal === undefined && res.click) { const rc = res.click; e.click = p => { const it = rc(p); const hit = it && it.find(x => x && x.field === spec0.x && x.value !== undefined); if (hit) { drill.set(spec0.id, hit.value); const cur = state.charts.find(c => c.id === spec0.id); if (cur) draw(cur); } return null; }; }
@@ -3103,7 +3449,9 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         e.minH = res.minH || 0;
         e.w = e.chart.getWidth(); e.h = e.chart.getHeight(); e.spec0 = spec0;
         try { DV.fitCatLabels(res.option, e.w, e.h); } catch (err) { /* 標籤排版失敗時用原本的設定 */ }
-        e.chart.setOption(res.option, true);
+        // 時間播放時沿用同一組圖形，長條與線會從上一步平滑變到下一步；系列不同時才整張重畫
+        const sg = (res.option.series || []).map(s => s.type + ':' + (s.name || '')).join('|'), morph = ticking && P && P.cats && e.sg === sg; e.sg = sg; if (ticking) { res.option.animationDurationUpdate = morph ? 800 : 0; if (!morph) res.option.animation = false; }
+        e.chart.setOption(res.option, !morph);
         e.spec = spec; applyNotes(e);
         card.classList.remove('is-custom');
       } else {
@@ -3225,12 +3573,15 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       /** 清掉再畫一次，讓圖表重新「長出來」。 */
       replay(id) { const e = inst.get(id); if (e) e.chart.clear(); api.redraw(id); },
       filters: () => filters,
-      clearFilters() { filters = []; refresh(); },
-      dataChanged() { cache = {}; filters = []; drill.clear(); },
+      highlights: () => hl,
+      setMode,
+      playTo, playStop, playAt: () => pi, playKeys: () => { const q = playOf(); return q ? playKeys(q) : []; },
+      clearFilters() { filters = []; hl = []; pi = 0; playStop(); refresh(); },
+      dataChanged() { cache = {}; filters = []; hl = []; pi = 0; playStop(); drill.clear(); },
       drilled: id => drill.get(id),
       page: () => page,
       setPage(i) { page = Math.max(0, i | 0); refresh(); },
-      setState(s) { state = s; cache = {}; filters = []; sig = null; drill.clear(); page = 0; }
+      setState(s) { state = s; cache = {}; filters = []; hl = []; pi = 0; playStop(); sig = null; drill.clear(); page = 0; }
     };
   };
 
@@ -3255,15 +3606,16 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       if (!m || typeof m !== 'object' || typeof m.name !== 'string' || !Array.isArray(m.filters)) return null;
       const ok = v => v === null || (typeof v === 'number' && Number.isFinite(v));
       const fs = m.filters.slice(0, 30).map(f => { if (!f || typeof f !== 'object' || typeof f.field !== 'string' || !type(f.field)) return null;
-        if (f.range) return type(f.field) === 'number' && Array.isArray(f.range) && f.range.length >= 2 && ok(f.range[0]) && ok(f.range[1]) ? { field: f.field, range: [f.range[0], f.range[1]], last: f.last === undefined ? undefined : !!f.last, manual: f.manual ? true : undefined, label: String(f.label || '').slice(0, 60) } : null;
-        const vs = Array.isArray(f.values) ? f.values.filter(v => typeof v === 'string').slice(0, 500) : []; return vs.length ? { field: f.field, bucket: /^(year|quarter|month|week|day)$/.test(f.bucket) ? f.bucket : null, values: vs } : null; }).filter(Boolean);
+        if (f.range) return type(f.field) === 'number' && Array.isArray(f.range) && f.range.length >= 2 && ok(f.range[0]) && ok(f.range[1]) ? { field: f.field, range: [f.range[0], f.range[1]], last: f.last === undefined ? undefined : !!f.last, manual: f.manual ? true : undefined, label: String(f.label || '').slice(0, 60), hi: f.hi ? true : undefined, box: typeof f.box === 'string' ? f.box.slice(0, 200) : undefined } : null;
+        const vs = Array.isArray(f.values) ? f.values.filter(v => typeof v === 'string').slice(0, 500) : []; return vs.length ? { field: f.field, bucket: /^(year|quarter|month|week|day)$/.test(f.bucket) ? f.bucket : null, values: vs, hi: f.hi ? true : undefined } : null; }).filter(Boolean);
       return fs.length ? { name: m.name.slice(0, 30), page: Number.isInteger(m.page) && m.page > 0 && m.page < 12 ? m.page : 0, filters: fs } : null;
     }).filter(Boolean);
   };
+  DV.cleanPlay = function (p, columns) { return p && typeof p === 'object' && typeof p.field === 'string' && columns.some(c => c.name === p.field) ? { field: p.field, bucket: /^(year|quarter|month|day)$/.test(p.bucket) ? p.bucket : 'auto', mode: p.mode === 'upto' ? 'upto' : 'only' } : null; };
   DV.mount = function (el, packed) {
     const names = packed.columns.map(c => c.name);
     const rows = packed.data.map(a => { const r = {}; for (let i = 0; i < names.length; i++) r[names[i]] = a[i]; return r; });
-    const state = { title: packed.title, pages: Array.isArray(packed.pages) ? packed.pages.filter(n => typeof n === 'string').slice(0, 12) : null, columns: packed.columns, rows, charts: packed.charts, filterFields: packed.filterFields || [], marks: DV.cleanMarks(packed.marks, packed.columns), params: DV.cleanParams(packed.params), live: Array.isArray(packed.live) ? packed.live : [], theme: packed.theme, style: packed.style, brand: packed.brand || {} };
+    const state = { title: packed.title, pages: Array.isArray(packed.pages) ? packed.pages.filter(n => typeof n === 'string').slice(0, 12) : null, columns: packed.columns, rows, charts: packed.charts, filterFields: packed.filterFields || [], marks: DV.cleanMarks(packed.marks, packed.columns), params: DV.cleanParams(packed.params), click: packed.click === 'highlight' ? 'highlight' : 'filter', play: DV.cleanPlay(packed.play, packed.columns), live: Array.isArray(packed.live) ? packed.live : [], theme: packed.theme, style: packed.style, brand: packed.brand || {} };
     const brand = packed.brand || {}, logo = DV.safeLogo(brand), org = String(brand.org || '');
     el.innerHTML = '<header class="dv-view-head"><div class="dv-view-in"><div class="dv-brand"' + (logo || org ? '' : ' hidden') + '>' + (logo ? '<img alt="" src="' + logo + '">' : '') + '<span></span></div><h1></h1><p class="dv-view-sub"></p><p class="dv-view-meta"></p>' +
       '<button type="button" class="dv-play" title="一次只看一張圖，用方向鍵換頁">逐張播放</button><button type="button" class="dv-scrollbtn" title="像讀一篇報導：往下捲，圖表跟著文字變化">捲動閱讀</button><button type="button" class="dv-print" title="用瀏覽器的列印功能，目的地選「另存為 PDF」">列印或存成 PDF</button></div></header><div class="dv-view-body"></div>';
@@ -3573,6 +3925,27 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         for (const r of rows) { const v = r[col]; if (typeof v !== 'number') r[nm] = null; else { r[nm] = lb[C.binOf(v, cuts)]; n++; } }
         st.columns.push(Object.assign({ name: nm, type: 'category', card: 0, order: lb.filter((v, i, a) => a.indexOf(v) === i) }, c.hypo ? { hypo: true } : {})); break;
       }
+      // 手動合併類別：map 是「原本的內容 → 新名稱」，沒列到的照原樣，或全部歸到 rest
+      case 'group': {
+        const nm = newName(st, step.name), m = step.map; if (!nm || !c || c.type !== 'category' || c.hypo || !m || typeof m !== 'object') break;
+        const has = k => Object.prototype.hasOwnProperty.call(m, k) && typeof m[k] === 'string' && m[k].trim(), rest = typeof step.rest === 'string' && step.rest.trim() ? step.rest.trim() : null, to = v => has(v) ? m[v].trim() : rest !== null ? rest : v;
+        for (const r of rows) { const v = r[col]; if (isNull(v)) r[nm] = null; else { r[nm] = to(String(v)); n++; } }
+        const ord = Array.isArray(c.order) ? c.order.map(to).filter((v, i, a) => a.indexOf(v) === i) : null; st.columns.push(Object.assign({ name: nm, type: 'category', card: 0 }, ord && ord.length > 1 ? { order: ord } : {})); break;
+      }
+      // 組平均：先依 by 分組算出每組的平均（或總和…），再放回每一筆；out 為 diff 時存「自己減掉組平均」
+      case 'groupAgg': {
+        const nm = newName(st, step.name), by = (Array.isArray(step.by) ? step.by : []).slice(0, 3); if (!nm || !c || c.type !== 'number' || c.hypo || !by.length || !by.every(b => st.columns.some(x => x.name === b && !x.hypo)) || !/^(mean|median|sum|max|min)$/.test(step.agg)) break;
+        const key = r => { const k = by.map(b => r[b]); return k.some(isNull) ? null : JSON.stringify(k); }, m = new Map(); for (const r of rows) { const v = r[col], k = key(r); if (typeof v !== 'number' || k === null) continue; let a = m.get(k); if (!a) m.set(k, a = []); a.push(v); }
+        const g2 = new Map([...m].map(x => [x[0], DV.AGG[step.agg](x[1])]));
+        for (const r of rows) { const k = key(r), t = k !== null && g2.has(k) ? g2.get(k) : null, v = r[col], x = t === null ? null : step.out === 'diff' ? (typeof v === 'number' ? v - t : null) : t; r[nm] = x === null ? null : +x.toFixed(6); if (x !== null) n++; }
+        st.columns.push({ name: nm, type: 'number', card: 0, derived: true }); break;
+      }
+      case 'cluster': {
+        const nm = newName(st, step.name), cols = (Array.isArray(step.cols) ? step.cols : []).filter(x => st.columns.some(k => k.name === x && k.type === 'number' && !k.hypo)), lb = Array.isArray(step.labels) ? step.labels : [];
+        if (!nm || cols.length < 1 || cols.length !== (step.cols || []).length || cols.length > 8 || !(step.k >= 2 && step.k <= 8) || lb.length !== step.k || lb.some(v => typeof v !== 'string' || !v.trim())) break;
+        const f = C.cluster(rows, cols, step.k); if (!f) break; rows.forEach((r, i) => { const a = f.assign[i]; r[nm] = a < 0 ? null : lb[a].trim(); if (a >= 0) n++; });
+        st.columns.push({ name: nm, type: 'category', card: 0, order: lb.map(v => v.trim()).filter((v, i, a) => a.indexOf(v) === i), derived: true }); break;
+      }
       case 'fill': {
         const have = rows.filter(r => !isNull(r[col])).map(r => r[col]);
         let v = step.value;
@@ -3608,7 +3981,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     for (const s of st.steps || []) {
       if (s.op === 'formula') { const f = C.fieldsOf(s.expr); if (/[{｛]/.test(s.expr) || f.some(x => own.has(x))) { own.add(s.name); f.forEach(x => deps.add(x)); live.push({ op: 'formula', name: s.name, expr: s.expr }); } }
       else if (s.op === 'bin') { if (own.has(s.col)) { own.add(s.name); live.push({ op: 'bin', name: s.name, col: s.col, cuts: s.cuts, labels: s.labels }); } }
-      else if (own.size && (s.op === 'dedupe' || s.op === 'unpivot' || (s.col !== undefined && (own.has(s.col) || (deps.has(s.col) && !/^(dropNull|dedupeBy|join)$/.test(s.op)))))) ok = false;
+      else if (own.size && (s.op === 'dedupe' || s.op === 'unpivot' || (s.col !== undefined && (own.has(s.col) || (deps.has(s.col) && !/^(dropNull|dedupeBy|join|group|groupAgg|cluster)$/.test(s.op)))))) ok = false;
     }
     return { ok, live, names: own };
   };
@@ -3619,6 +3992,34 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     return ['未滿 ' + n(cuts[0])].concat(cuts.slice(0, -1).map((c, i) => whole ? (cuts[i + 1] - 1 === c ? n(c) : n(c) + '–' + n(cuts[i + 1] - 1)) : n(c) + '～未滿 ' + n(cuts[i + 1])), [n(cuts[k - 1]) + ' 以上']);
   };
   C.binOf = DV.binOf;
+  const newName = (st, name) => { const nm = String(name || '').trim(); return !nm || /^(__proto__|constructor|prototype)$/.test(nm) || st.columns.some(x => x.name === nm) ? null : nm; };
+  /** k-means 分群：各欄先標準化（不受單位影響），亂數固定種子、重複 10 次取最好的一次，所以同一份資料每次結果都一樣。
+   *  回傳 assign（每一筆屬於哪一群，缺值為 -1）、centers（各群原始單位的平均）、sizes、sil（輪廓係數，越接近 1 分得越開）。 */
+  C.cluster = function (rows, cols, k) {
+    const idx = []; rows.forEach((r, i) => { if (cols.every(c => typeof r[c] === 'number')) idx.push(i); }); const n = idx.length, D = cols.length; if (n < k * 2 || n < 6) return null;
+    const mu = cols.map(c => idx.reduce((a, i) => a + rows[i][c], 0) / n), sd = cols.map((c, j) => Math.sqrt(idx.reduce((a, i) => a + (rows[i][c] - mu[j]) ** 2, 0) / n)); if (sd.every(s => !(s > 1e-12))) return null;
+    const X = idx.map(i => cols.map((c, j) => sd[j] > 1e-12 ? (rows[i][c] - mu[j]) / sd[j] : 0)), d2 = (a, b) => { let s = 0; for (let j = 0; j < D; j++) { const t = a[j] - b[j]; s += t * t; } return s; };
+    if (new Set(X.map(x => x.join('|'))).size < k) return null;
+    const step = Math.max(1, Math.ceil(n / 4000)), T = X.filter((_, i) => i % step === 0), near = (x, C0) => { let b = 0, bd = Infinity; for (let c = 0; c < C0.length; c++) { const d = d2(x, C0[c]); if (d < bd) { bd = d; b = c; } } return [b, bd]; };
+    let seed = 20261224; const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    let best = null;
+    for (let run = 0; run < 10; run++) {
+      let C0 = [T[Math.floor(rnd() * T.length)].slice()];
+      while (C0.length < k) { const w = T.map(x => near(x, C0)[1]), sum = w.reduce((a, b) => a + b, 0); if (!(sum > 0)) break; let u = rnd() * sum, i = 0; while (i < w.length - 1 && (u -= w[i]) > 0) i++; C0.push(T[i].slice()); }
+      if (C0.length < k) continue; let cost = Infinity;
+      for (let it = 0; it < 60; it++) { const S0 = C0.map(() => new Array(D).fill(0)), N0 = C0.map(() => 0); let c1 = 0; for (const x of T) { const [b, d] = near(x, C0); c1 += d; N0[b]++; for (let j = 0; j < D; j++) S0[b][j] += x[j]; } C0 = C0.map((c, q) => N0[q] ? S0[q].map(v => v / N0[q]) : c); if (cost - c1 < 1e-9 * (1 + c1)) { cost = c1; break; } cost = c1; }
+      if (!best || cost < best.cost - 1e-9) best = { cost, C0 };
+    }
+    if (!best) return null;
+    // 群的編號依第一個欄位由小到大，順序固定
+    const cs = best.C0.slice().sort((a, b) => { for (let j = 0; j < D; j++) if (Math.abs(a[j] - b[j]) > 1e-9) return a[j] - b[j]; return 0; }), lab = X.map(x => near(x, cs)[0]), assign = new Array(rows.length).fill(-1); idx.forEach((i, q) => { assign[i] = lab[q]; });
+    const sizes = cs.map((_, c) => lab.filter(l => l === c).length); if (sizes.some(s => !s)) return null; const centers = cs.map((_, c) => cols.map(cn => { let a = 0; idx.forEach((i, q) => { if (lab[q] === c) a += rows[i][cn]; }); return a / sizes[c]; }));
+    const ps = Math.max(1, Math.ceil(n / 500)), P = X.map((x, i) => i).filter(i => i % ps === 0); let sil = 0, m = 0;
+    for (const i of P) { const S0 = cs.map(() => 0), N0 = cs.map(() => 0); for (const j of P) { if (i === j) continue; S0[lab[j]] += Math.sqrt(d2(X[i], X[j])); N0[lab[j]]++; } if (!N0[lab[i]]) { m++; continue; } const a = S0[lab[i]] / N0[lab[i]]; let b = Infinity; cs.forEach((_, c) => { if (c !== lab[i] && N0[c]) b = Math.min(b, S0[c] / N0[c]); }); if (b === Infinity) continue; sil += Math.max(a, b) > 0 ? (b - a) / Math.max(a, b) : 0; m++; }
+    return { assign, centers, sizes, sil: m ? sil / m : 0, used: n, miss: rows.length - n };
+  };
+  /** 2 到 6 群各試一次，輪廓係數最高的那個。 */
+  C.bestK = function (rows, cols) { let b = null; for (let k = 2; k <= 6; k++) { const f = C.cluster(rows, cols, k); if (f && (!b || f.sil > b.sil + 0.01)) b = { k, sil: f.sil }; } return b; };
   /** 建議切點。width：等寬，取整齊的間距；even：每組人數相近。 */
   C.binCuts = function (vals, method, k) {
     const s = vals.slice().sort((a, b) => a - b), lo = s[0], hi = s[s.length - 1]; k = Math.max(2, Math.min(12, k | 0)); if (!s.length || lo === hi) return [];
@@ -3648,6 +4049,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       if (s.op === 'renameCol') { if (map.has(s.col)) { map.set(s.to, map.get(s.col)); map.delete(s.col); } else if (derived.has(s.col)) { derived.set(s.to, derived.get(s.col)); derived.delete(s.col); } }
       else if (s.op === 'formula') { const set = new Set(); (String(s.expr).match(/[\[［]([^\]］]+)[\]］]/g) || []).forEach(t => { const n = t.slice(1, -1).trim(), o = map.get(n); if (o) set.add(o); else if (derived.has(n)) derived.get(n).forEach(x => set.add(x)); }); derived.set(s.name, set); set.forEach(x => deps.add(x)); }
       else if (s.op === 'bin') { need(s.col); derived.set(s.name, new Set(map.get(s.col) ? [map.get(s.col)] : derived.get(s.col) || [])); }
+      else if (s.op === 'group' || s.op === 'groupAgg' || s.op === 'cluster') { const set = new Set(); (s.op === 'cluster' ? s.cols || [] : [s.col].concat(s.op === 'groupAgg' ? s.by || [] : [])).forEach(n => { need(n); if (map.get(n)) set.add(map.get(n)); else (derived.get(n) || []).forEach(x => set.add(x)); }); derived.set(s.name, set); }
       else if (s.op === 'dropCol') { if (map.has(s.col)) { drops.push({ orig: map.get(s.col), shown: s.col }); map.delete(s.col); } else derived.delete(s.col); }
       else if (s.op === 'fill' && s.by) need(s.by);
       else if (s.op === 'dropNull' || s.op === 'join' || s.op === 'dedupeBy') need(s.col);
@@ -3691,6 +4093,9 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       case 'dropCol': return '刪除欄位' + q(s.col);
       case 'renameCol': return '欄位' + q(s.col) + '改名為' + q(s.to);
       case 'formula': return '新增計算欄位' + q(s.name) + ' = ' + s.expr;
+      case 'group': { const t = {}; Object.keys(s.map).forEach(k => { (t[s.map[k]] = t[s.map[k]] || []).push(k); }); return '合併' + q(s.col) + '的類別：' + Object.keys(t).slice(0, 4).map(k => t[k].slice(0, 5).join('、') + (t[k].length > 5 ? '…' : '') + ' → ' + q(k)).join('；') + (s.rest ? '；其餘 → ' + q(s.rest) : '') + '，存成新欄位' + q(s.name); }
+      case 'groupAgg': return '依' + s.by.map(q).join('和') + '分組，算出' + q(s.col) + '的' + ({ mean: '平均', median: '中位數', sum: '總和', max: '最大值', min: '最小值' })[s.agg] + (s.out === 'diff' ? '，再算每一筆和它的差距' : '') + '，存成新欄位' + q(s.name);
+      case 'cluster': return '用' + s.cols.map(q).join('、') + '自動分成 ' + s.k + ' 群，存成新欄位' + q(s.name);
       case 'bin': return '把' + q(s.col) + '分成 ' + s.labels.length + ' 組（' + s.labels.slice(0, 4).join('、') + (s.labels.length > 4 ? '…' : '') + '），存成新欄位' + q(s.name);
       case 'fill': return q(s.col) + '的遺漏值：' + ({ mean: '用平均數補', median: '用中位數補', mode: '用最常見的值補', groupMean: '用同一個' + q(s.by) + '的平均數補', value: '補上 ' + q(s.value) })[s.method];
     }
@@ -3866,12 +4271,12 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   const GLYPH = { number: '數值', category: '文字', date: '日期' };
   const rail = $('#rail'), insp = $('#inspector'), dashEl = $('#dash'), welcome = $('#welcome'), dlg = $('#dlg'), titleIn = $('#dashTitle');
 
-  const state = { title: '未命名儀表板', subtitle: '', theme: 'classic', style: 'clean', brand: { org: '', logo: '', color: '' }, source: '', columns: [], rows: [], charts: [], filterFields: [], marks: [], params: [], raw: null, baseColumns: null, steps: [] };
+  const state = { title: '未命名儀表板', subtitle: '', theme: 'classic', style: 'clean', brand: { org: '', logo: '', color: '' }, source: '', columns: [], rows: [], charts: [], filterFields: [], marks: [], params: [], click: 'filter', play: null, raw: null, baseColumns: null, steps: [] };
   let selId = null, picked = [], hist = [], redo = [], last = '', dirty = false, pending = false;
   const uid = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const cur = () => state.charts.find(c => c.id === selId);
   const col = name => state.columns.find(c => c.name === name);
-  const snap = () => JSON.stringify({ title: state.title, subtitle: state.subtitle, theme: state.theme, style: state.style, brand: state.brand, charts: state.charts, filterFields: state.filterFields, pages: state.pages || null, marks: state.marks || [] });
+  const snap = () => JSON.stringify({ title: state.title, subtitle: state.subtitle, theme: state.theme, style: state.style, brand: state.brand, charts: state.charts, filterFields: state.filterFields, pages: state.pages || null, marks: state.marks || [], click: state.click || 'filter', play: state.play || null });
 
   const dash = DV.Dashboard(dashEl, state, {
     isSelected: id => id === selId,
@@ -3882,12 +4287,13 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     markEdit: (act, i, d) => markEdit(act, i, d),
     onParam: final => { if (state.raw && state.steps.length) DV.clean.rebuild(state); sumKey = null; if (final) { dirty = true; autosave(); } },
     paramEdit: (act, i) => paramDel(i),
+    onMode: () => commit(), playEdit: () => playDialog(),
     tools: () => '<button class="dv-tool" data-act="png" title="下載這張圖的 PNG 圖片">下載圖片</button><button class="dv-tool" data-act="csv" title="下載這張圖背後的數字（CSV，可用 Excel 開啟）">下載資料</button><button class="dv-tool" data-act="del" title="刪除這張圖表" aria-label="刪除這張圖表">刪除</button>'
   });
 
   // ---------- 歷史紀錄與自動暫存 ----------
   function commit() { hist.push(last); if (hist.length > 100) hist.shift(); redo = []; last = snap(); dirty = true; autosave(); buttons(); }
-  function restore(s) { const o = JSON.parse(s); state.title = o.title; state.subtitle = o.subtitle || ''; state.theme = o.theme || 'classic'; state.style = o.style || 'clean'; state.brand = o.brand || { org: '', logo: '', color: '' }; state.charts = o.charts; state.filterFields = o.filterFields; state.pages = Array.isArray(o.pages) ? o.pages : null; state.marks = o.marks || []; if (!cur()) selId = null; dirty = true; autosave(); renderAll(); }
+  function restore(s) { const o = JSON.parse(s); state.title = o.title; state.subtitle = o.subtitle || ''; state.theme = o.theme || 'classic'; state.style = o.style || 'clean'; state.brand = o.brand || { org: '', logo: '', color: '' }; state.charts = o.charts; state.filterFields = o.filterFields; state.pages = Array.isArray(o.pages) ? o.pages : null; state.marks = o.marks || []; state.click = o.click || 'filter'; state.play = o.play || null; if (!cur()) selId = null; dirty = true; autosave(); renderAll(); }
   function undo() { if (!hist.length) return; redo.push(last); last = hist.pop(); restore(last); }
   function redoIt() { if (!redo.length) return; hist.push(last); last = redo.pop(); restore(last); }
   function resetHistory() { hist = []; redo = []; last = snap(); }
@@ -3944,6 +4350,10 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     area: P('M5 34V24l10-8 9 5 10-13 13 6v20z', 'c') + P('M5 24l10-8 9 5 10-13 13 6', 's'),
     stackedArea: P('M5 34V26l10-4 9 3 10-7 13 2v14z', 'a') + P('M5 26l10-4 9 3 10-7 13 2V10l-13-4-10 8-9-3-10 6z', 'b'),
     step: P('M5 28h9v-8h9v5h9V10h9v6h6', 's'),
+    slope: P('M12 27L40 9', 's') + P('M12 13L40 21', 'l') + P('M12 20L40 28', 'l') + Ci(12, 27, 3, 'a') + Ci(40, 9, 3, 'a') + Ci(12, 13, 2.6, 'd') + Ci(40, 21, 2.6, 'd') + Ci(12, 20, 2.6, 'c') + Ci(40, 28, 2.6, 'c'),
+    bump: P('M8 29C16 29 18 19 26 19S36 8 44 8', 's') + P('M8 8C16 8 18 8 26 8S36 19 44 19', 'l') + P('M8 19C16 19 18 29 26 29H44', 'l') + Ci(8, 29, 3.6, 'a') + Ci(26, 19, 3.6, 'a') + Ci(44, 8, 3.6, 'a') + Ci(8, 8, 3, 'd') + Ci(26, 8, 3, 'd') + Ci(44, 19, 3, 'd') + Ci(8, 19, 3, 'c') + Ci(26, 29, 3, 'c') + Ci(44, 29, 3, 'c'),
+    calendar: [0, 1, 2, 3].map(r => [0, 1, 2, 3, 4, 5].map(c => R(5 + c * 7.2, 4 + r * 7.6, 6, 6.4, ['c', 'a', 'c', 'c', 'd', 'a', 'c'][(r * 5 + c * 3) % 7], 1)).join('')).join(''),
+    dumbbell: [[9, 10, 34], [19, 16, 42], [29, 20, 30]].map(d => R(d[1], d[0] - 1.2, d[2] - d[1], 2.4, 'c', 1) + Ci(d[1], d[0], 3.6, 'a') + Ci(d[2], d[0], 3.6, 'b')).join(''),
     pie: Ci(26, 19, 15, 'a') + P('M26 19V4a15 15 0 0114.3 19.6z', 'b') + P('M26 19l14.3 4.6A15 15 0 0126 34z', 'c'),
     donut: '<circle cx="26" cy="19" r="12" fill="none" stroke="#257de0" stroke-width="7"/><circle cx="26" cy="19" r="12" fill="none" stroke="#ffd84d" stroke-width="7" stroke-dasharray="24 76"/>',
     sunburst: '<circle cx="26" cy="19" r="7" fill="none" stroke="#12161d" stroke-width="5"/><circle cx="26" cy="19" r="14" fill="none" stroke="#257de0" stroke-width="6" stroke-dasharray="30 4 18 4 22 10"/>',
@@ -3997,7 +4407,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         '<button class="type" data-type="' + esc(c.name) + '" data-t="' + c.type + '" title="型態：' + GLYPH[c.type] + '。按一下更改" aria-label="' + esc(c.name) + ' 的型態：' + GLYPH[c.type] + '，按一下更改" aria-haspopup="menu">' + TG[c.type] + '</button>' +
         '<button class="more" data-col="' + esc(c.name) + '" title="改名或刪除這個欄位" aria-label="管理欄位 ' + esc(c.name) + '">⋯</button></li>';
     });
-    h += '</ul><div class="tools"><button class="linkbtn fx-add" data-act="formula" title="用現有欄位算出新欄位，例如 BMI，或用 IF 分成及格、不及格">' + IC('<path d="M8 3.5v9M3.5 8h9"/>') + '計算欄位</button><button class="linkbtn fx-add" data-act="bin" title="把數字切成幾段，例如年齡分成 18–25、26–35">' + IC('<path d="M2.5 13V9.5h3.5V13M6 13V6h4v7M10 13V3h3.5v10z"/>') + '數值分組</button><button class="linkbtn fx-add" data-act="whatif" title="加一支滑桿，看某個數字變了之後結果是多少">' + IC('<path d="M2.5 5h11M2.5 11h11"/><circle cx="6" cy="5" r="1.6" fill="var(--u-surface)"/><circle cx="10.5" cy="11" r="1.6" fill="var(--u-surface)"/>') + '假設分析</button><button class="linkbtn fx-add" data-act="join" title="例如把前測和後測、問卷和名冊，依學號接成一張表">' + IC('<rect x="2.5" y="3" width="5" height="10" rx="1"/><rect x="8.5" y="3" width="5" height="10" rx="1"/>') + '合併另一張表</button><button class="linkbtn fx-add" data-act="rows" title="看逐筆資料，直接改一格的內容或刪掉一筆">' + IC('<rect x="2.5" y="3" width="11" height="10" rx="1"/><path d="M2.5 6.5h11M2.5 9.8h11M6.5 3v10"/>') + '看資料、改資料</button><button class="linkbtn fx-add" data-act="unpivot" title="例如把 2021、2022、2023 三個欄位，轉成「年度」和「數值」兩欄">' + IC('<path d="M5 3v10M3 11l2 2 2-2M11 13V3M9 5l2-2 2 2"/>') + '寬表轉長表</button></div>';
+    h += '</ul><div class="tools"><button class="linkbtn fx-add" data-act="formula" title="用現有欄位算出新欄位，例如 BMI，或用 IF 分成及格、不及格">' + IC('<path d="M8 3.5v9M3.5 8h9"/>') + '計算欄位</button><button class="linkbtn fx-add" data-act="bin" title="把數字切成幾段，例如年齡分成 18–25、26–35">' + IC('<path d="M2.5 13V9.5h3.5V13M6 13V6h4v7M10 13V3h3.5v10z"/>') + '數值分組</button><button class="linkbtn fx-add" data-act="whatif" title="加一支滑桿，看某個數字變了之後結果是多少">' + IC('<path d="M2.5 5h11M2.5 11h11"/><circle cx="6" cy="5" r="1.6" fill="var(--u-surface)"/><circle cx="10.5" cy="11" r="1.6" fill="var(--u-surface)"/>') + '假設分析</button><button class="linkbtn fx-add" data-act="join" title="例如把前測和後測、問卷和名冊，依學號接成一張表">' + IC('<rect x="2.5" y="3" width="5" height="10" rx="1"/><rect x="8.5" y="3" width="5" height="10" rx="1"/>') + '合併另一張表</button><button class="linkbtn fx-add" data-act="rows" title="看逐筆資料，直接改一格的內容或刪掉一筆">' + IC('<rect x="2.5" y="3" width="11" height="10" rx="1"/><path d="M2.5 6.5h11M2.5 9.8h11M6.5 3v10"/>') + '看資料、改資料</button><button class="linkbtn fx-add" data-act="unpivot" title="例如把 2021、2022、2023 三個欄位，轉成「年度」和「數值」兩欄">' + IC('<path d="M5 3v10M3 11l2 2 2-2M11 13V3M9 5l2-2 2 2"/>') + '寬表轉長表</button><button class="linkbtn fx-add" data-act="merge" title="把幾個類別合成一組，例如籃球、排球、足球合成球類">' + IC('<path d="M2.5 3.5h3.500l3 4.500h4.500M2.500 12.500h3.500l3-4.500M11.500 6l2 2-2 2"/>') + '合併類別</button><button class="linkbtn fx-add" data-act="gmean" title="算出每一筆和自己那一組的平均差多少">' + IC('<path d="M2.500 8h11" stroke-dasharray="2 1.500"/><path d="M5 8V4M11 8v4.500"/><circle cx="5" cy="3.500" r="1.400"/><circle cx="11" cy="12.500" r="1.400"/>') + '和同組比</button><button class="linkbtn fx-add" data-act="cluster" title="把數字相近的資料自動歸成幾群">' + IC('<circle cx="4.500" cy="5" r="2.300"/><circle cx="11" cy="4.500" r="2.300"/><circle cx="8" cy="11.500" r="2.300"/>') + '自動分群</button><button class="linkbtn fx-add" data-act="timeplay" title="按播放，看圖表逐年或逐月變化">' + IC('<circle cx="8" cy="8" r="5.500"/><path d="M6.800 5.800l3.600 2.200-3.600 2.200z"/>') + '時間播放</button></div>';
     const cols = picked.map(col).filter(Boolean);
     if (cols.length) {
       const rec = DV.recommend(cols);
@@ -4022,7 +4432,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 
   const INSP_X = '<button type="button" class="insp-x" data-insp-x="1" aria-label="關閉設定面板" title="關閉（Esc）">' + IC('<path d="M4 4l8 8M12 4l-8 8"/>') + '</button>';
   let inspTab = 1;
-  const GLOSS = { '快速計算': '把算好的數字再算一次：累計、占總計的百分比、排名、和前一期相比', '下鑽': '點圖上的一個類別，展開成下一層的欄位，例如從運動項目點進年級', '連動': '這張圖要不要跟著其他圖表的點選一起篩選，以及點它會不會篩選別人', '參考線': '在圖上畫一條固定數值的線，例如及格分數或全體平均' };
+  const GLOSS = { '快速計算': '把算好的數字再算一次：累計、占總計的百分比、排名、和前一期相比', '下鑽': '點圖上的一個類別，展開成下一層的欄位，例如從運動項目點進年級', '連動': '這張圖要不要跟著其他圖表的點選一起篩選，以及點它會不會篩選別人', '參考線': '在圖上畫一條固定數值的線，例如及格分數或全體平均', '參考區間': '在圖上標出一段範圍，例如正常值或目標範圍' };
   function renderInspector() {
     const spec = cur();
     insp.classList.toggle('closed', !spec && !lookOpen);
@@ -4059,7 +4469,9 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     if (['bar', 'hbar', 'lollipop', 'grouped', 'line', 'area', 'step'].includes(spec.type) && spec.x) h += sel('快速計算', 'data-k="calc" data-struct="1"', spec.calc || '', [['', '不使用']].concat(Object.keys(DV.CALCS).map(k => [k, DV.CALCS[k]])));
     if (spec.x && col(spec.x) && col(spec.x).type === 'date' && spec.type !== 'histogram') h += sel('日期單位', 'data-k="bucket"', spec.bucket || 'auto', [['auto', '自動'], ['year', '年'], ['quarter', '季'], ['month', '月'], ['day', '日']]);
     if (spec.x && col(spec.x) && col(spec.x).type === 'category' && spec.type !== 'twmap' && def.slots.some(s => s.key === 'x') && ((spec.o || {}).multi || DV.looksMulti(state.rows, spec.x))) h += chk('這一欄是複選題：把每個選項分開計算', 'data-o="multi" data-struct="1"', !!(spec.o || {}).multi) + '<p class="help">勾選後，「跑步、游泳」會各算一次。複選題的圖表不會篩選其他圖表。</p>';
-    if (def.sortable) h += '<div class="f2">' + sel('排序', 'data-k="sort"', spec.sort || 'auto', [['auto', '原始順序'], ['value', '數值由大到小'], ['valueAsc', '數值由小到大'], ['name', '名稱']]) + txt('只顯示前幾項', 'data-k="topN" data-t="num" min="0"', spec.topN || '', '全部', 'number') + '</div>';
+    if (/^(slope|dumbbell)$/.test(spec.type) && spec.x && spec.group) { const pk = DV.pairKeys(spec, state.rows, dash.ctx), ks = pk.keys.slice(0, 200).map(k => [esc(k), esc(k)]); if (ks.length > 2 || (ks.length === 2 && spec.type === 'dumbbell')) h += '<div class="f2">' + sel(spec.type === 'slope' ? '起點' : '第一組', 'data-o="pa" data-struct="1"', esc(pk.a), ks) + sel(spec.type === 'slope' ? '終點' : '第二組', 'data-o="pb" data-struct="1"', esc(pk.b), ks) + '</div>'; }
+    if (has('rank')) h += sel('誰排第 1 名', 'data-o="rankLow" data-struct="1"', o.rankLow ? '1' : '', [['', '數值最大的'], ['1', '數值最小的（例如秒數）']]);
+    if (def.sortable) h += '<div class="f2">' + sel('排序', 'data-k="sort"', spec.sort || 'auto', (spec.type === 'dumbbell' ? [['gap', '差距由大到小']] : []).concat([['auto', '原始順序'], ['value', '數值由大到小'], ['valueAsc', '數值由小到大'], ['name', '名稱']])) + txt('只顯示前幾項', 'data-k="topN" data-t="num" min="0"', spec.topN || '', '全部', 'number') + '</div>';
 
     h += '<div class="insp-sec"><h2 class="sec-title">' + (def.layout ? '內容' : '外觀') + '</h2>' + txt(def.layout && spec.type === 'note' ? '小標題（可留空）' : '標題', 'data-k="title"', spec.title, DV.autoTitle(spec));
     if (has('text')) h += '<label class="f"><span>' + (spec.type === 'heading' ? '標題下方的說明（可留空）' : '說明文字') + '</span><textarea data-k="text" style="min-height:120px;font-family:inherit">' + esc(spec.text || '') + '</textarea></label>';
@@ -4106,6 +4518,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       h += sel('參考線', 'data-o="refLine" data-struct="1"', o.refLine || 'none', [['none', '無'], ['mean', '平均'], ['median', '中位數'], ['value', '自訂數值']]);
       if (o.refLine === 'value') h += '<div class="f2">' + txt('數值', 'data-o="refValue" data-t="num"', o.refValue, '', 'number') + txt('名稱', 'data-o="refName"', o.refName, '參考值') + '</div>';
     }
+    if (DV.BAND_TYPES.includes(spec.type)) h += '<div class="f"><span class="band-t">參考區間（例如 BMI 正常範圍 18.5 到 24）</span></div><div class="f2">' + txt('從', 'data-o="bandLo" data-t="num"', o.bandLo, '不填就是沒有下限', 'number') + txt('到', 'data-o="bandHi" data-t="num"', o.bandHi, '不填就是沒有上限', 'number') + '</div>' + ((o.bandLo !== undefined && o.bandLo !== '' && o.bandLo !== null) || (o.bandHi !== undefined && o.bandHi !== '' && o.bandHi !== null) ? txt('區間的名稱', 'data-o="bandName" maxlength="20"', o.bandName, '參考區間') : '');
     if (has('decimals')) h += txt('小數位數', 'data-o="decimals" data-t="num" min="0" max="6"', o.decimals, '自動', 'number');
     if (has('unit')) h += txt('單位', 'data-o="unit"', o.unit, '例如 公分');
     if (['bar', 'hbar', 'lollipop', 'pie', 'donut', 'treemap', 'funnel', 'twmap'].includes(spec.type) && spec.x) { const dc = state.columns.filter(c => c.type === 'category' && c.name !== spec.x); if (dc.length) h += sel('點一下展開的下一層（下鑽）', 'data-o="drill" data-struct="1"', o.drill || '', [['', '不展開']].concat(dc.map(c => [esc(c.name), esc(c.name)]))) + (o.drill ? '<p class="help">設定後，點這張圖的某一項會展開它底下的「' + esc(o.drill) + '」，不再篩選其他圖表；展開後左上角有按鈕可以回到上一層。</p>' : ''); }
@@ -4254,7 +4667,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   const specFrom = (f, title) => { const sp = makeSpec(f.type, [], Object.assign({ x: null, y: null, group: null }, JSON.parse(JSON.stringify(f)))); if (title) { sp.o = sp.o || {}; sp.o.autoHead = true; } return sp; };
   function discoverDialog() {
     if (!state.columns.length) return toast('先匯入資料或載入範例資料');
-    finds = DV.discover(state.rows, state.columns.filter(c => !c.hypo), dash.ctx);
+    finds = DV.discover(state.rows, state.columns.filter(c => !c.hypo && !c.derived), dash.ctx);
     const r = roles(), nc = r.cats.length, nn = r.nums.length, nd = state.columns.filter(c => c.type === 'date').length, combos = nc * nn + nn * (nn - 1) / 2 + nd * nn + nc * (nc - 1) / 2 + nn + nc;
     dlg.classList.add('wide');
     dlg.innerHTML = '<h2>自動找重點</h2>' + (finds.length
@@ -4479,6 +4892,10 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     if (t.dataset.act === 'formula') return formulaDialog();
     if (t.dataset.act === 'bin') return binDialog();
     if (t.dataset.act === 'whatif') return whatifDialog();
+    if (t.dataset.act === 'merge') return mergeDialog();
+    if (t.dataset.act === 'gmean') return groupMeanDialog();
+    if (t.dataset.act === 'cluster') return clusterDialog();
+    if (t.dataset.act === 'timeplay') return playDialog();
     if (t.dataset.act === 'unpivot') return unpivotDialog();
     if (t.dataset.act === 'join') return joinStart();
     if (t.dataset.act === 'rows') return rowsDialog();
@@ -4495,7 +4912,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   });
   let sumKey = null, sumVal = null;
   function cleanSummary() { const k = state.rows; if (sumKey !== k) { sumKey = k; sumVal = DV.clean.summary(state.rows, state.columns); } return sumVal; }
-  const APP_VERSION = '1.13.0', APP_DATE = '2026-12-24';
+  const APP_VERSION = '1.14.0', APP_DATE = '2026-12-24';
   /** 使用說明、限制、版本與第三方授權。 */
   function about() {
     dlg.classList.add('wide');
@@ -4575,7 +4992,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   }
   /** 匯出要帶的欄位：圖表、篩選器與書籤用到的。 */
   const usedFields = () => {
-    const s = new Set(chartFields().concat(...(state.marks || []).map(m => m.filters.map(f => f.field)))), lv = DV.clean.liveSteps(state);
+    const s = new Set(chartFields().concat(...(state.marks || []).map(m => m.filters.map(f => f.field)), state.play ? [state.play.field] : [])), lv = DV.clean.liveSteps(state);
     if (lv.ok) lv.live.slice().reverse().forEach(x => { if (s.has(x.name)) (x.op === 'bin' ? [x.col] : DV.clean.fieldsOf(x.expr)).forEach(f => s.add(f)); }); // 滑桿要能在網頁裡重算，算式用到的欄位也要帶著
     return [...s].filter(f => col(f));
   };
@@ -4599,8 +5016,9 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     dlg.onclose = null; dlg.showModal();
   }
   // ---------- 欄位管理：改名、刪除、計算欄位（都記在清理紀錄裡，可以逐步復原） ----------
-  const dataChanged = () => { sumKey = null; picked = picked.filter(n => col(n)); state.filterFields = state.filterFields.filter(f => col(f)); dash.dataChanged(); dirty = true; autosave(); renderAll(); };
-  const refs = fn => state.charts.forEach(c => { ['x', 'y', 'group', 'size'].forEach(k => { if (c[k]) c[k] = fn(c[k]); }); if (c.o) ['drill', 'row2', 'row3', 'col2'].forEach(k => { if (c.o[k]) c.o[k] = fn(c.o[k]) || ''; }); if (Array.isArray(c.fields)) c.fields = c.fields.map(fn).filter(Boolean); }) || (state.marks = (state.marks || []).map(m => Object.assign({}, m, { filters: m.filters.map(f => { const n = fn(f.field); return n ? Object.assign({}, f, { field: n }) : null; }).filter(Boolean) })).filter(m => m.filters.length));
+  const dataChanged = () => { sumKey = null; picked = picked.filter(n => col(n)); state.filterFields = state.filterFields.filter(f => col(f)); if (state.play && !col(state.play.field)) state.play = null; dash.dataChanged(); dirty = true; autosave(); renderAll(); };
+  const refs = fn => { if (state.play) { const n = fn(state.play.field); state.play = n ? Object.assign({}, state.play, { field: n }) : null; } refs0(fn); };
+  const refs0 = fn => state.charts.forEach(c => { ['x', 'y', 'group', 'size'].forEach(k => { if (c[k]) c[k] = fn(c[k]); }); if (c.o) ['drill', 'row2', 'row3', 'col2'].forEach(k => { if (c.o[k]) c.o[k] = fn(c.o[k]) || ''; }); if (Array.isArray(c.fields)) c.fields = c.fields.map(fn).filter(Boolean); }) || (state.marks = (state.marks || []).map(m => Object.assign({}, m, { filters: m.filters.map(f => { const n = fn(f.field); return n ? Object.assign({}, f, { field: n }) : null; }).filter(Boolean) })).filter(m => m.filters.length));
   // 文字欄位的「整理內容」：列出每一種寫法，直接改成想要的值；改成一樣的值就是合併，清空就是設為遺漏值
   function recodeHtml(c) {
     if (c.type !== 'category') return '';
@@ -4784,6 +5202,85 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     };
     F('bnName').addEventListener('input', () => { named = true; ready(); }); F('bnList').addEventListener('input', ready); ['bnCol', 'bnHow'].forEach(k => F(k).addEventListener('change', calc)); ['bnK', 'bnOwn'].forEach(k => F(k).addEventListener('input', calc));
     dlg.onclose = () => { dlg.onclose = null; if (dlg.returnValue !== 'ok' || !ready()) return; const nm = F('bnName').value.trim(), n = DV.clean.run(state, { op: 'bin', col: F('bnCol').value, name: nm, cuts, labels: [...F('bnList').querySelectorAll('input')].map(i => i.value.trim()) }); dataChanged(); toast('已新增欄位「' + nm + '」，' + fmt(n) + ' 筆分好組了。可以拿它當圖表的類別或篩選'); };
+    dlg.returnValue = ''; dlg.showModal(); calc();
+  }
+  // ---------- 合併類別、組平均、自動分群、時間播放 ----------
+  const dlgFail = nm => !nm ? '請填新欄位的名稱' : col(nm) || /^(__proto__|constructor|prototype)$/.test(nm) ? '已經有一個欄位叫「' + nm + '」，請換一個名稱' : '';
+  const freeName = b => { let n = b, i = 2; while (col(n)) n = b + i++; return n; };
+  /** 勾幾個類別、取一個新名字，合成一組；存成新欄位，原本的欄位不動。 */
+  function mergeDialog() {
+    const cnt = new Map(), cs = state.columns.filter(c => { if (c.type !== 'category' || c.derived || c.hypo) return false; const m = new Map(); for (const r of state.rows) { const v = r[c.name]; if (v === null || v === undefined || v === '') continue; m.set(String(v), (m.get(String(v)) || 0) + 1); if (m.size > 80) return false; } cnt.set(c.name, m); return m.size >= 3; });
+    if (!cs.length) return toast('要有至少三種內容的文字欄位，才需要合併類別');
+    const first = cs.find(c => picked.includes(c.name)) || cs[0];
+    dlg.innerHTML = '<form method="dialog"><h2>合併類別</h2><p class="help">把幾個類別合成一組，例如把「籃球、排球、足球」合成「球類」。存成新的欄位，原本的欄位會保留。</p>' +
+      '<div class="bin-row two"><label class="f"><span>要合併的欄位</span><select id="mgCol">' + cs.map(c => '<option' + (c === first ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select></label><label class="f"><span>新欄位的名稱</span><input type="text" id="mgName" maxlength="60"></label></div>' +
+      '<div class="mg-list" id="mgList" role="group" aria-label="勾選要合成一組的類別"></div><div class="mg-add"><input type="text" id="mgTo" maxlength="40" placeholder="合併後的名稱，例如：球類" aria-label="合併後的名稱"><button type="button" class="btn" id="mgGo" disabled>合併勾選的項目</button></div>' +
+      '<label class="chk"><input type="checkbox" id="mgRest">沒有合併到的，全部歸為「其他」</label><p class="help" id="mgMsg" role="status">&nbsp;</p>' +
+      '<div class="dlg-actions"><button class="btn" value="cancel">取消</button><button class="btn primary" value="ok" id="mgOk">新增欄位</button></div></form>';
+    const F = id => $('#' + id); let map = Object.create(null), named = false;
+    const picks = () => [...F('mgList').querySelectorAll('input:checked')].map(i => i.value), rest = () => F('mgRest').checked ? '其他' : null;
+    const ready = () => { const nm = F('mgName').value.trim(), n = Object.keys(map).length, keys = [...cnt.get(F('mgCol').value).keys()], left = new Set(keys.map(k => k in map ? map[k] : rest() || k)), m = !n ? '勾選幾個類別、填一個新名稱，再按「合併勾選的項目」' : dlgFail(nm); F('mgMsg').textContent = m || '原本 ' + keys.length + ' 類，合併後剩 ' + left.size + ' 類：' + [...left].slice(0, 8).join('、') + (left.size > 8 ? '…' : ''); F('mgMsg').classList.toggle('warn', !!m && !!n); F('mgOk').disabled = !!m; F('mgGo').disabled = !picks().length || !F('mgTo').value.trim(); return !m; };
+    const draw = () => { F('mgList').innerHTML = [...cnt.get(F('mgCol').value)].sort((a, b) => ((map[a[0]] || '~') < (map[b[0]] || '~') ? -1 : (map[a[0]] || '~') > (map[b[0]] || '~') ? 1 : b[1] - a[1])).map(x => '<div' + (x[0] in map ? ' class="done"' : '') + '><label><input type="checkbox" value="' + esc(x[0]) + '"><span>' + esc(x[0]) + '</span></label><span class="n">' + fmt(x[1]) + ' 筆</span>' + (x[0] in map ? '<span class="to">→ ' + esc(map[x[0]]) + '</span><button type="button" class="btn icon ghost" data-un="' + esc(x[0]) + '" title="不要合併這一項" aria-label="不要合併 ' + esc(x[0]) + '">×</button>' : '<span class="to"></span><span></span>') + '</div>').join(''); ready(); };
+    const start = () => { map = Object.create(null); if (!named) F('mgName').value = freeName(bare(F('mgCol').value) + '（合併）'); draw(); };
+    const go = () => { const to = F('mgTo').value.trim(), p = picks(); if (!to || !p.length) return; p.forEach(k => { map[k] = to; }); F('mgTo').value = ''; draw(); };
+    F('mgList').addEventListener('change', ready); F('mgList').addEventListener('click', e => { const b = e.target.closest('[data-un]'); if (b) { delete map[b.dataset.un]; draw(); } });
+    F('mgGo').addEventListener('click', go); F('mgTo').addEventListener('input', ready); F('mgTo').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+    F('mgName').addEventListener('input', () => { named = true; ready(); }); F('mgCol').addEventListener('change', start); F('mgRest').addEventListener('change', ready);
+    dlg.onclose = () => { dlg.onclose = null; if (dlg.returnValue !== 'ok' || !ready()) return; const nm = F('mgName').value.trim(); DV.clean.run(state, { op: 'group', col: F('mgCol').value, name: nm, map: Object.assign({}, map), rest: rest() }); dataChanged(); toast('已新增欄位「' + nm + '」，可以拿它當圖表的類別或篩選'); };
+    dlg.returnValue = ''; dlg.showModal(); start();
+  }
+  /** 組平均：每一筆旁邊放上「自己那一組的平均」，或和它的差距。 */
+  function groupMeanDialog() {
+    const nums = state.columns.filter(c => c.type === 'number' && !c.hypo && !c.derived), cats = state.columns.filter(c => c.type === 'category' && !c.hypo && c.card >= 2 && c.card <= Math.max(60, state.rows.length / 3)); if (!nums.length || !cats.length) return toast('要有一個數值欄位和一個文字欄位，才能算組平均');
+    const n0 = nums.find(c => picked.includes(c.name)) || nums.find(c => !DV.idLike(c, state.rows)) || nums[0], c0 = cats.find(c => picked.includes(c.name)) || cats.slice().sort((a, b) => Math.abs(a.card - 6) - Math.abs(b.card - 6))[0], O = (list, v) => list.map(c => '<option' + (c === v ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('');
+    const AG = { mean: '平均', median: '中位數', max: '最大值', min: '最小值', sum: '總和' };
+    dlg.innerHTML = '<form method="dialog"><h2>和自己那一組比</h2><p class="help">算出每一筆所屬那一組的平均，再放回每一筆，就能看「我和自己系的平均差多少」。這和圖表上的平均不同：結果是一個新欄位，每一筆都有值。</p>' +
+      '<div class="bin-row two"><label class="f"><span>數值欄位</span><select id="gmCol">' + O(nums, n0) + '</select></label><label class="f"><span>依什麼分組</span><select id="gmBy">' + O(cats, c0) + '</select></label><label class="f"><span>再細分（可不選）</span><select id="gmBy2"><option value="">不細分</option>' + O(cats) + '</select></label><label class="f"><span>每一組算什麼</span><select id="gmAgg">' + Object.keys(AG).map(k => '<option value="' + k + '">' + AG[k] + '</option>').join('') + '</select></label></div>' +
+      '<label class="f"><span>新欄位要放</span><select id="gmOut"><option value="diff">每一筆和自己那一組的差距（正數代表比較高）</option><option value="value">自己那一組的數字</option></select></label><label class="f"><span>新欄位的名稱</span><input type="text" id="gmName" maxlength="60"></label>' +
+      '<div class="gm-eg" id="gmEg"></div><p class="help" id="gmMsg" role="status">&nbsp;</p><div class="dlg-actions"><button class="btn" value="cancel">取消</button><button class="btn primary" value="ok" id="gmOk">新增欄位</button></div></form>';
+    const F = id => $('#' + id); let named = false; const by = () => [F('gmBy').value, F('gmBy2').value].filter((v, i, a) => v && a.indexOf(v) === i), step = nm => ({ op: 'groupAgg', col: F('gmCol').value, by: by(), agg: F('gmAgg').value, out: F('gmOut').value, name: nm });
+    const calc = () => { const c = F('gmCol').value, b = by(), ag = AG[F('gmAgg').value], diff = F('gmOut').value === 'diff'; if (!named) F('gmName').value = freeName(diff ? bare(c) + '和' + b.map(bare).join('、') + ag + '的差距' : b.map(bare).join('、') + ag + bare(c)); const nm = F('gmName').value.trim(), m = dlgFail(nm);
+      const t = { rows: state.rows.map(r => { const x = {}; [c].concat(b).forEach(k => { x[k] = r[k]; }); return x; }), columns: state.columns.filter(k => k.name === c || b.includes(k.name)).map(k => Object.assign({}, k)), raw: [], steps: [] }; DV.clean.run(t, Object.assign(step('\u0001v'), { out: 'value' })); const eg = t.rows.filter(r => typeof r[c] === 'number' && r['\u0001v'] !== null).slice(0, 3);
+      F('gmEg').innerHTML = eg.length ? '<b>算出來會像這樣</b>' + eg.map(r => { const d = +(r[c] - r['\u0001v']).toFixed(6); return '<p>' + b.map(k => esc(r[k])).join('、') + '的這一筆是 ' + fmt(r[c]) + '，' + (b.length > 1 ? '這一組' : esc(r[b[0]])) + '的' + ag + '是 ' + fmt(r['\u0001v'], 2) + (diff ? '，差距 <b>' + (d > 0 ? '+' : '') + fmt(d, 2) + '</b>' : '') + '</p>'; }).join('') : '';
+      F('gmMsg').textContent = m || '沒有填數值或組別的那幾筆，新欄位會是空白。'; F('gmMsg').classList.toggle('warn', !!m); F('gmOk').disabled = !!m; return !m; };
+    ['gmCol', 'gmBy', 'gmBy2', 'gmAgg', 'gmOut'].forEach(k => F(k).addEventListener('change', calc)); F('gmName').addEventListener('input', () => { named = true; calc(); });
+    dlg.onclose = () => { dlg.onclose = null; if (dlg.returnValue !== 'ok' || !calc()) return; const nm = F('gmName').value.trim(), n = DV.clean.run(state, step(nm)); dataChanged(); toast('已新增欄位「' + nm + '」，' + fmt(n) + ' 筆有值'); };
+    dlg.returnValue = ''; dlg.showModal(); calc();
+  }
+  /** 自動分群（k-means）。一定分得出群，所以把「分得開不開」直接寫出來，讓使用者自己判斷。 */
+  function clusterDialog() {
+    const nums = state.columns.filter(c => c.type === 'number' && !c.hypo && !c.derived && !DV.idLike(c, state.rows)); if (!nums.length) return toast('要有數值欄位才能分群'); if (state.rows.length < 20) return toast('資料太少，至少要 20 筆才適合分群');
+    const pre = nums.filter(c => picked.includes(c.name)).slice(0, 6), on = pre.length >= 2 ? pre : nums.slice(0, 2);
+    dlg.innerHTML = '<form method="dialog"><h2>自動分群</h2><p class="help">把數字相近的人（或資料）歸成同一群，例如依身高、體重、跳躍高度分成幾種體型。分群只是幫忙整理的工具，<b>不代表資料裡真的有這幾種人</b>：每一群代表什麼，要由你看過平均數之後自己命名。</p>' +
+      '<div class="cl-top"><div class="f"><span>用哪些欄位來分（2 到 4 個最容易解釋）</span><div class="multi" id="clCols">' + nums.slice(0, 30).map(c => '<label><input type="checkbox" value="' + esc(c.name) + '"' + (on.includes(c) ? ' checked' : '') + '>' + esc(c.name) + '</label>').join('') + '</div></div><label class="f"><span>分成幾群</span><select id="clK"><option value="0">自動建議</option>' + [2, 3, 4, 5, 6].map(k => '<option value="' + k + '">' + k + ' 群</option>').join('') + '</select></label></div>' +
+      '<div class="cl-out" id="clOut"></div><p class="cl-fit" id="clFit" role="status"></p><div class="bin-row two"><label class="f"><span>新欄位的名稱</span><input type="text" id="clName" maxlength="60" value="' + esc(freeName('分群')) + '"></label><label class="chk cl-draw"><input type="checkbox" id="clDraw" checked>順便畫一張散佈圖，用顏色標出各群</label></div><p class="help" id="clMsg" role="status">&nbsp;</p>' +
+      '<div class="dlg-actions"><button class="btn" value="cancel">取消</button><button class="btn primary" value="ok" id="clOk">新增欄位</button></div></form>';
+    const F = id => $('#' + id); let fit = null, k = 0, cols = [];
+    const labels = () => [...F('clOut').querySelectorAll('input')].map(i => i.value.trim());
+    const ready = () => { const lb = labels(), m = !cols.length ? '請至少勾選一個欄位' : cols.length > 6 ? '最多用 6 個欄位' : !fit ? '這些欄位的資料太少或變化太小，分不出群' : lb.some(v => !v) ? '每一群都要有名稱' : new Set(lb).size < lb.length ? '群的名稱不能重複' : dlgFail(F('clName').value.trim()); F('clMsg').textContent = m || (fit && fit.miss ? '有 ' + fmt(fit.miss) + ' 筆缺了其中一個數字，沒有分到任何一群。' : '名稱可以直接改，例如改成「高壯型、輕巧型」。'); F('clMsg').classList.toggle('warn', !!m); F('clOk').disabled = !!m; return !m; };
+    const calc = () => {
+      cols = [...F('clCols').querySelectorAll('input:checked')].map(i => i.value); fit = null; k = +F('clK').value; let auto = '';
+      if (cols.length && cols.length <= 6) { if (!k) { const b = DV.clean.bestK(state.rows, cols); if (b) { k = b.k; auto = '試過 2 到 6 群，' + k + ' 群分得最開。'; } } if (k) fit = DV.clean.cluster(state.rows, cols, k); }
+      const all = fit ? cols.map((c, j) => { const v = fit.centers.map(x => x[j]); return [Math.min(...v), Math.max(...v)]; }) : [];
+      F('clOut').innerHTML = !fit ? '' : '<table><thead><tr><th>群的名稱</th><th>筆數</th>' + cols.map(c => '<th>平均' + esc(c) + '</th>').join('') + '</tr></thead><tbody>' + fit.centers.map((x, i) => '<tr><td><input type="text" maxlength="30" value="第 ' + (i + 1) + ' 群" aria-label="第 ' + (i + 1) + ' 群的名稱"></td><td>' + fmt(fit.sizes[i]) + '</td>' + x.map((v, j) => '<td' + (all[j][1] > all[j][0] && (v === all[j][1] || v === all[j][0]) ? ' class="' + (v === all[j][1] ? 'hi' : 'lo') + '"' : '') + '>' + fmt(v, 1) + '</td>').join('') + '</tr>').join('') + '</tbody></table><p class="help">粗體是各群裡最高的，灰底是最低的。</p>';
+      const sv = fit ? fit.sil : 0; F('clFit').innerHTML = !fit ? '' : esc(auto) + (sv >= 0.5 ? '<b>群和群分得很清楚。</b>' : sv >= 0.25 ? '<b>群和群之間有一部分重疊</b>，邊界附近的資料放到哪一群都說得過去。' : '<b>幾乎看不出分界。</b>這份資料比較像連續的一整團，不建議拿分群結果下結論。') + '（分離程度 ' + sv.toFixed(2) + '，最高 1）'; F('clFit').className = 'cl-fit' + (fit && sv < 0.25 ? ' weak' : ''); ready();
+    };
+    F('clCols').addEventListener('change', calc); F('clK').addEventListener('change', calc); F('clOut').addEventListener('input', ready); F('clName').addEventListener('input', ready);
+    dlg.onclose = () => { dlg.onclose = null; dlg.classList.remove('wide'); if (dlg.returnValue !== 'ok' || !ready()) return; const nm = F('clName').value.trim(), draw = F('clDraw').checked && cols.length >= 2, n = DV.clean.run(state, { op: 'cluster', cols, k, labels: labels(), name: nm }); dataChanged();
+      if (draw) { addChart('scatter', [col(cols[0]), col(cols[1])]); const sp = state.charts[state.charts.length - 1]; sp.x = cols[0]; sp.y = cols[1]; sp.group = nm; dirty = true; last = snap(); autosave(); renderAll(); } toast('已新增欄位「' + nm + '」，' + fmt(n) + ' 筆分成 ' + k + ' 群。寫結論時請說明是用哪些欄位分的', 6000); };
+    dlg.returnValue = ''; dlg.classList.add('wide'); dlg.showModal(); calc();
+  }
+  /** 時間播放：在儀表板上方放一個播放鍵，一步一步看圖表怎麼變。 */
+  function playDialog() {
+    const okc = state.columns.filter(c => { if (c.type === 'date') return true; if (c.derived) return false; const s = new Set(); for (const r of state.rows) { const v = r[c.name]; if (v !== null && v !== undefined) s.add(v); if (s.size > 60) return false; } return s.size >= 2 && (c.type === 'category' || s.size <= 30); });
+    if (!okc.length) return toast('要有日期欄位，或年度、學期這類欄位才能播放'); const cur0 = state.play, tm = /年|月|季|學期|週|周|日期|時間|梯次|次數|階段|測/, first = (cur0 && okc.find(c => c.name === cur0.field)) || okc.find(c => c.type === 'date') || okc.find(c => tm.test(c.name)) || okc[0];
+    dlg.innerHTML = '<form method="dialog"><h2>時間播放</h2><p class="help">儀表板上方會多一個播放鍵。按下去，圖表會一年一年（或一月一月）變化，座標軸的範圍固定不動，才看得出誰變多、誰變少。匯出的網頁也能播。</p>' +
+      '<div class="bin-row two"><label class="f"><span>依哪個欄位播放</span><select id="tpF">' + okc.map(c => '<option' + (c === first ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select></label><label class="f" id="tpBox"><span>每一步是</span><select id="tpB">' + [['auto', '自動'], ['year', '一年'], ['quarter', '一季'], ['month', '一個月'], ['day', '一天']].map(x => '<option value="' + x[0] + '"' + ((cur0 && cur0.bucket) === x[0] ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select></label></div>' +
+      '<label class="f"><span>每一步要看</span><select id="tpM"><option value="only">只看那一段時間</option><option value="upto"' + (cur0 && cur0.mode === 'upto' ? ' selected' : '') + '>從最早累計到那一段時間</option></select></label><p class="help" id="tpMsg" role="status">&nbsp;</p><div class="dlg-actions">' + (cur0 ? '<button class="btn danger" value="drop">拿掉時間播放</button><span style="flex:1"></span>' : '') + '<button class="btn" value="cancel">取消</button><button class="btn primary" value="ok" id="tpOk">' + (cur0 ? '儲存' : '加入播放鍵') + '</button></div></form>';
+    const F = id => $('#' + id), val = () => ({ field: F('tpF').value, bucket: F('tpB').value, mode: F('tpM').value });
+    const calc = () => { const c = col(F('tpF').value); F('tpBox').hidden = c.type !== 'date'; const b = c.type === 'date' ? dash.ctx.bucket(c.name, F('tpB').value) : null, ks = DV.orderKeys([...new Set(state.rows.map(r => DV.dimKey(r[c.name], b)))].filter(k => k !== DV.BLANK), !!b), own = state.charts.filter(x => x.x === c.name || x.group === c.name).length, m = ks.length < 2 ? '這樣只有一步，沒辦法播放' : ks.length > 120 ? '這樣有 ' + ks.length + ' 步，太多了，請改成較大的單位' : ''; F('tpMsg').textContent = m || '共 ' + ks.length + ' 步：' + ks.slice(0, 3).join('、') + (ks.length > 3 ? ' … ' + ks[ks.length - 1] : '') + (own ? '。有 ' + own + ' 張圖本來就用「' + c.name + '」當橫軸或分組，播放時會標出目前那一步，不會只剩一個點' : ''); F('tpMsg').classList.toggle('warn', !!m); F('tpOk').disabled = !!m; return !m; };
+    ['tpF', 'tpB', 'tpM'].forEach(k => F(k).addEventListener('change', calc));
+    dlg.onclose = () => { dlg.onclose = null; const v = dlg.returnValue; if (v !== 'ok' && v !== 'drop') return; if (v === 'ok' && !calc()) return; state.play = v === 'drop' ? null : val(); dash.playTo(0); commit(); renderAll(); toast(v === 'drop' ? '已拿掉時間播放' : '已加入。按儀表板上方的「播放」看看'); };
     dlg.returnValue = ''; dlg.showModal(); calc();
   }
   const minW = sp => /^(heading|note|kpi)$/.test(sp.type) ? 2 : 3;
@@ -5021,7 +5518,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     const keep = state.charts.length && chartFields().every(f => names.includes(f));
     if (state.charts.length && !keep && !confirm('新資料的欄位和目前的圖表對不上，匯入後會清空現有圖表。要繼續嗎？')) return;
     unlink(); DV.importNotes = []; state.columns = DV.inferColumns(rows, names); const notes = DV.importNotes.slice(0, 3); DV.importNotes = null; state.rows = rows; state.source = source; state.raw = null; state.baseColumns = null; state.steps = []; sumKey = null;
-    state.marks = keep ? DV.cleanMarks(state.marks, state.columns) : []; state.params = [];
+    state.marks = keep ? DV.cleanMarks(state.marks, state.columns) : []; state.params = []; state.play = keep ? DV.cleanPlay(state.play, state.columns) : null; if (!keep) state.click = 'filter';
     if (!keep) { state.charts = []; state.pages = null; state.filterFields = []; selId = null; if (state.title === '未命名儀表板' || !state.title) state.title = source.replace(/\.[^.]+$/, ''); }
     picked = picked.filter(p => names.includes(p));
     dash.dataChanged(); resetHistory(); dirty = true; autosave(); renderAll();
@@ -5102,7 +5599,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   function saveProject() {
     const safe = slim ? { raw: null, baseColumns: null, steps: [], removed: [], kept: [] } : DV.clean.forSave(state);
     const rowCut = !slim && (state.steps || []).some(x => x.op === 'dropRows' || x.op === 'dropNull' || x.op === 'dedupe' || x.op === 'setCell');
-    const out = { app: 'databoard', version: 1, title: state.title, subtitle: state.subtitle, theme: state.theme, style: state.style, brand: state.brand, source: state.source, importNote: state.importNote || '', columns: state.columns, rows: state.rows, charts: state.charts, filterFields: state.filterFields, pages: state.pages || null, marks: state.marks || [], params: state.params || [], raw: safe.raw, baseColumns: safe.baseColumns, steps: safe.steps };
+    const out = { app: 'databoard', version: 1, title: state.title, subtitle: state.subtitle, theme: state.theme, style: state.style, brand: state.brand, source: state.source, importNote: state.importNote || '', columns: state.columns, rows: state.rows, charts: state.charts, filterFields: state.filterFields, pages: state.pages || null, marks: state.marks || [], params: state.params || [], click: state.click || 'filter', play: state.play || null, raw: safe.raw, baseColumns: safe.baseColumns, steps: safe.steps };
     DV.download(new Blob([JSON.stringify(out)], { type: 'application/json' }), safeName(state.title) + '.databoard.json');
     const pii = state.columns.map(c => c.name).filter(n => /姓名|名字|學號|身分證|身份證|電話|手機|電子郵件|信箱|e-?mail|地址|生日|出生/i.test(n));
     dirty = false; toast('專案檔已下載。下次用「開啟專案」可以接著編輯' + (rowCut ? '。注意：你刪掉或改掉的資料仍保留在專案檔的原始資料裡（這樣才能復原）；要完全拿掉，請勾選左側「儲存專案時不保留原始資料」再存一次' : '') + (slim ? '。這份專案檔不含原始資料與清理紀錄' : '') + (pii.length ? '。注意：專案檔含完整資料，「' + pii.slice(0, 4).join('」「') + '」看起來是個人資料，交給別人之前請先刪除這些欄位' : '') + (safe.removed.length ? '。你刪除的欄位（' + safe.removed.join('、') + '）沒有存進專案檔' : '') + (safe.kept.length ? '。注意：' + safe.kept.join('、') + ' 雖然已刪除，但有計算欄位或補值步驟用到它，原始內容仍在專案檔裡' : ''), pii.length || safe.removed.length || safe.kept.length ? 9000 : 0);
@@ -5135,6 +5632,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     out.charts = o.charts.filter(c => isObj(c) && typeof c.type === 'string' && Object.prototype.hasOwnProperty.call(DV.CHARTS, c.type)).slice(0, 200).map(c => {
       const s = Object.assign({}, c);
       s.id = String(c.id || uid()).replace(/[^\w-]/g, '').slice(0, 40) || uid();
+      if (isObj(s.o)) ['pa', 'pb', 'bandName', 'rankLow'].forEach(k => { if (s.o[k] !== undefined && typeof s.o[k] !== 'string') delete s.o[k]; }); delete s.dvCats;
       ['x', 'y', 'group', 'size', 'title', 'text', 'bucket', 'sort'].forEach(k => { if (s[k] !== undefined && s[k] !== null && typeof s[k] !== 'string') delete s[k]; });
       if (s.agg !== undefined && !DV.AGG[s.agg]) delete s.agg;
       if (s.fields !== undefined) s.fields = Array.isArray(s.fields) ? s.fields.filter(f => typeof f === 'string') : [];
@@ -5151,7 +5649,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     const cell = (v, t) => v === null || v === undefined ? null : t === 'number' ? (typeof v === 'number' && Number.isFinite(v) ? v : null) : t === 'date' ? (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null) : (typeof v === 'string' ? v : typeof v === 'number' || typeof v === 'boolean' ? String(v) : null);
     const rebuild = (rows, cols) => rows.map(r => { const n = {}; for (const c of cols) n[c.name] = cell(Object.prototype.hasOwnProperty.call(r, c.name) ? r[c.name] : null, c.type); return n; });
     out.columns = out.columns.filter(c => c.name !== '__proto__').map(c => { if (c.order === undefined) return c; const n = Object.assign({}, c); if (Array.isArray(c.order)) n.order = c.order.filter(v => typeof v === 'string').slice(0, 60); else delete n.order; return n; });
-    out.marks = DV.cleanMarks(o.marks, out.columns); out.params = DV.cleanParams(o.params);
+    out.marks = DV.cleanMarks(o.marks, out.columns); out.params = DV.cleanParams(o.params); out.click = o.click === 'highlight' ? 'highlight' : 'filter'; out.play = DV.cleanPlay(o.play, out.columns);
     out.rows = rebuild(o.rows, out.columns);
     if (Array.isArray(out.raw)) { const bc = Array.isArray(o.baseColumns) ? o.baseColumns.filter(c => isObj(c) && typeof c.name === 'string' && GLYPH[c.type] && c.name !== '__proto__') : null; if (bc && bc.length) { out.baseColumns = bc; out.raw = rebuild(out.raw, bc); } else { out.raw = null; out.baseColumns = null; out.steps = []; } }
     const seen = new Set(); out.charts.forEach(c => { while (seen.has(c.id)) c.id = uid(); seen.add(c.id); });
@@ -5165,7 +5663,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     const ob = o.brand || {}; state.brand = { org: String(ob.org || '').slice(0, 60), logo: DV.safeLogo(ob), color: DV.brandColor(ob) ? ob.color : '' };
     state.columns = o.columns.filter(c => c && typeof c.name === 'string' && GLYPH[c.type]); state.rows = o.rows;
     state.charts = o.charts.filter(c => c && DV.CHARTS[c.type]).map(c => Object.assign(c, { id: String(c.id || uid()) }));
-    state.filterFields = (o.filterFields || []).filter(f => col(f)); state.marks = DV.cleanMarks(o.marks, state.columns); state.params = DV.cleanParams(o.params);
+    state.filterFields = (o.filterFields || []).filter(f => col(f)); state.marks = DV.cleanMarks(o.marks, state.columns); state.params = DV.cleanParams(o.params); state.click = o.click === 'highlight' ? 'highlight' : 'filter'; state.play = DV.cleanPlay(o.play, state.columns);
     state.pages = Array.isArray(o.pages) && o.pages.length > 1 ? o.pages.filter(n => typeof n === 'string').map(n => n.slice(0, 30)).slice(0, 12) : null; state.charts.forEach(c => { c.page = Number.isFinite(+c.page) ? Math.max(0, Math.min(11, Math.round(+c.page))) : 0; if (!c.page) delete c.page; });
     selId = null; picked = []; dash.dataChanged(); resetHistory(); autosave(); renderAll();
   }
@@ -5205,7 +5703,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     DV.layout.ensure(state.charts);
     const packed = {
       title: state.title, subtitle: state.subtitle, theme: state.theme, style: state.style, brand: { org: state.brand.org || '', logo: DV.safeLogo(state.brand), color: DV.brandColor(state.brand) ? state.brand.color : '' }, source: state.source, exportedAt: new Date().toLocaleDateString('zh-TW'),
-      columns: cols, data: state.rows.map(r => cols.map(c => r[c.name])), charts: packPages().charts, filterFields: state.filterFields, pages: packPages().pages, ...(() => { const lv = DV.clean.liveSteps(state), live = lv.ok ? lv.live.filter(s => cols.some(c => c.name === s.name)) : []; if (!lv.ok && (state.params || []).length) toast('清理步驟在假設分析之後又動到相關欄位，匯出的檔案不附滑桿，數字固定在目前的設定', 8000); return { live, params: (state.params || []).filter(q => live.some(s => s.op === 'formula' && s.expr.replace(/[｛]/g, '{').replace(/[｝]/g, '}').replace(/\{\s+|\s+\}/g, x => x.trim()).includes('{' + q.name + '}'))) }; })(), marks: DV.cleanMarks(state.marks, cols).map(m => Object.assign(m, { page: Math.max(0, packPages().map[m.page] || 0) }))
+      columns: cols, data: state.rows.map(r => cols.map(c => r[c.name])), charts: packPages().charts, filterFields: state.filterFields, pages: packPages().pages, ...(() => { const lv = DV.clean.liveSteps(state), live = lv.ok ? lv.live.filter(s => cols.some(c => c.name === s.name)) : []; if (!lv.ok && (state.params || []).length) toast('清理步驟在假設分析之後又動到相關欄位，匯出的檔案不附滑桿，數字固定在目前的設定', 8000); return { live, params: (state.params || []).filter(q => live.some(s => s.op === 'formula' && s.expr.replace(/[｛]/g, '{').replace(/[｝]/g, '}').replace(/\{\s+|\s+\}/g, x => x.trim()).includes('{' + q.name + '}'))) }; })(), click: state.click || 'filter', play: DV.cleanPlay(state.play, cols), marks: DV.cleanMarks(state.marks, cols).map(m => Object.assign(m, { page: Math.max(0, packPages().map[m.page] || 0) }))
     };
     if (scrolly) packed.mode = 'scroll';
     const src = id => document.getElementById(id).textContent;
