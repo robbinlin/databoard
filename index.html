@@ -773,6 +773,7 @@ dialog input[type=checkbox]:not(.sw),dialog input[type=radio]{min-width:18px;min
 /* 只放算好的數字時說明較多，收起格式的示意圖，下載按鈕才看得到 */
 dialog:has(#exAgg:not([hidden])) .ex-card>svg{display:none}
 .warn-line{padding:10px 12px;border-radius:8px;background:#fff6d6;color:#4a3b00}
+.look-row{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--u-line)}.look-row svg{width:40px;height:auto}.look-row~.sec-title,.look-row~.btn+.sec-title,.help~.btn+.sec-title{margin-top:24px}.look-row~.btn,.look-row~.help+.btn{margin-top:12px}.look-row .sw{display:grid;justify-content:center;grid-template-columns:repeat(2,10px);gap:2px}.look-row .sw i{width:10px;height:10px;border-radius:3px}.look-row b{display:block;font-size:13.5px}.look-row div>span{display:block;font-size:12.5px;line-height:1.5;color:var(--u-ink2,#5b6672)}.look-act{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 10px;max-width:92px}.look-act .linkbtn{min-height:24px}
 
 </style>
 </head>
@@ -825,6 +826,7 @@ dialog:has(#exAgg:not([hidden])) .ex-card>svg{display:none}
   </main>
   <aside class="inspector closed" id="inspector" aria-label="圖表設定"></aside>
 </div>
+<input type="file" id="fileLook" hidden accept=".json">
 <input type="file" id="fileData" hidden accept=".csv,.tsv,.txt,.xlsx,.xls,.xlsm,.ods,.sav,.zsav">
 <input type="file" id="fileProj" hidden accept=".json">
 <dialog id="dlg" aria-label="對話框"></dialog>
@@ -1421,6 +1423,37 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   const dimStyle = on => on ? { opacity: 0.22 } : undefined;
 
   // ---------- 類別彙總（多數圖表共用） ----------
+  // ---------- 誤差線 ----------
+  DV.ERR_NAME = { ci: '95% 信賴區間', se: '標準誤', sd: '標準差' };
+  DV.canErr = spec => /^(bar|hbar|lollipop|grouped|line|step)$/.test(spec.type) && !!spec.y && (spec.agg || 'mean') === 'mean' && !spec.calc && !(spec.o && spec.o.multi);
+  const tMemo = new Map();
+  /** t 分布的 97.5 百分位數，由 F 分布的 p 值反推；人數少時不能用 1.96。 */
+  const t975 = DV.t975 = df => { if (tMemo.has(df)) return tMemo.get(df); let lo = 1.9, hi = 13; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (DV.fP(m * m, 1, df) > 0.05) lo = m; else hi = m; } tMemo.set(df, hi); return hi; };
+  /** 一組數字的平均與上下限；只有一筆時算不出離散程度。 */
+  function errOf(a, kind) { const n = a.length; if (!n) return null; const m = a.reduce((t, v) => t + v, 0) / n; if (n < 2) return { n, m, w: null }; const sd = Math.sqrt(a.reduce((t, v) => t + (v - m) ** 2, 0) / (n - 1)), w = kind === 'sd' ? sd : sd / Math.sqrt(n) * (kind === 'ci' ? t975(n - 1) : 1); return { n, m, sd, w, lo: m - w, hi: m + w }; }
+  /** 每一個系列加一層「工」字形的線。寬度和長條用同一套排法，群組長條圖才會對準自己的那一根。 */
+  function errSeries(series, groups, kind, horiz, vf, o) {
+    const N = groups.length, isBar = /^(bar|hbar|grouped)$/.test(kind), out = [];
+    groups.forEach((gr, gi) => {
+      const s = kind === 'lollipop' ? series[1] : series[gi]; if (!s || !gr.err) return; const faded = s.showSymbol === false && s.z === 1 && kind !== 'lollipop'; if (faded) return;
+      const lay = { count: N, barMaxWidth: s.barMaxWidth, barCategoryGap: '42%' }, col = s.type === 'line' ? s.itemStyle.color : INK, tip = i => { const e = gr.err[i]; return e && e.w !== null ? '（' + DV.ERR_NAME[o.err] + (o.err === 'ci' ? ' ' + vf(e.lo) + ' 到 ' + vf(e.hi) : ' ±' + vf(e.w)) + '，' + fmt(e.n) + ' 筆）' : e ? '（只有 1 筆）' : ''; };
+      s.tooltip = { valueFormatter: (v, i) => vf(v) + tip(i) };
+      if (s.label) { if (s.type === 'bar') { s.label.position = horiz ? 'insideLeft' : 'insideBottom'; s.label.color = INK; s.label.backgroundColor = SURF; s.label.padding = [2, 4]; s.label.borderRadius = 3; } else s.label.position = horiz ? 'top' : 'right'; }
+      out.push({ type: 'custom', name: s.name, dvErr: true, silent: true, z: 4, animation: false, clip: true, tooltip: { show: false }, itemStyle: { color: s.itemStyle.color }, encode: horiz ? { x: [1, 2], y: 0 } : { x: 0, y: [1, 2] },
+        data: gr.err.map((e, i) => e && e.w !== null ? [i, e.lo, e.hi] : null).filter(Boolean),
+        renderItem: (params, api) => {
+          const i = api.value(0), at = v => api.coord(horiz ? [v, i] : [i, v]), a = at(api.value(1)), b = at(api.value(2)); let off = 0, cap = 5;
+          if (isBar) { const q = api.barLayout(lay)[gi]; if (q) { off = q.offsetCenter; cap = Math.max(3, Math.min(8, q.width * 0.22)); } }
+          const st = { stroke: col, lineWidth: 1.5, fill: null, opacity: s.itemStyle.opacity === undefined ? 0.9 : s.itemStyle.opacity * 0.9 }, ln = (x1, y1, x2, y2) => ({ type: 'line', shape: { x1, y1, x2, y2 }, style: st });
+          return { type: 'group', children: horiz ? [ln(a[0], a[1] + off, b[0], b[1] + off), ln(a[0], a[1] + off - cap, a[0], a[1] + off + cap), ln(b[0], b[1] + off - cap, b[0], b[1] + off + cap)] : [ln(a[0] + off, a[1], b[0] + off, b[1]), ln(a[0] + off - cap, a[1], a[0] + off + cap, a[1]), ln(b[0] + off - cap, b[1], b[0] + off + cap, b[1])] };
+        } });
+    });
+    return out;
+  }
+  function errNote(spec, groups, rows, ctx) {
+    const k = spec.o.err, one = groups.reduce((t, x) => t + (x.err || []).filter(e => e && e.w === null).length, 0), small = groups.some(x => (x.err || []).some(e => e && e.n >= 2 && e.n < 5)), rp = k !== 'sd' && !DV.isPerson(spec.x, ctx.rows()) && /^(line|step)$/.test(spec.type) ? DV.repeatOf(rows, ctx.columns()) : null;
+    return ({ ci: '細線是平均的 95% 信賴區間：人數越少、數字越分散，線越長。兩組的線重疊很多時，差距可能只是巧合。', se: '細線是平均加減一個標準誤，表示平均估得多準，範圍比 95% 信賴區間窄。', sd: '細線是平均加減一個標準差，表示個別資料有多分散，不能用來判斷兩組平均有沒有差別。' })[k] + (one ? '有 ' + one + ' 組只有 1 筆，畫不出細線。' : '') + (small ? '有的組別不到 5 筆，線的長度本身也不太可靠。' : '') + (rp ? '這 ' + fmt(rp.n) + ' 筆只來自 ' + fmt(rp.k) + ' 個不同的「' + rp.name + '」，線會畫得比實際短。' : '');
+  }
   function catData(spec, rows, ctx, useGroup, maxGroups) {
     const bx = ctx.bucket(spec.x, spec.bucket);
     const gField = useGroup && spec.group ? spec.group : null;
@@ -1483,7 +1516,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     cats = fz ? fz.slice() : body.concat(tail);
     const groups = gKeys.map(gk => ({
       name: gk,
-      values: cats.map(c => { const a = cell.get(c).get(gk); return a && a.length ? AGG[agg](a) : null; })
+      values: cats.map(c => { const a = cell.get(c).get(gk); return a && a.length ? AGG[agg](a) : null; }),
+      err: DV.canErr(spec) && (spec.o || {}).err ? cats.map(c => errOf((cell.get(c).get(gk) || []).filter(v => typeof v === 'number'), spec.o.err)) : null
     }));
     const calc = calcOf(spec); if (calc) groups.forEach(g => { g.values = DV.applyCalc(g.values, calc); });
     return { cats, groups, single: !gField, bx, bg, gField, gaps };
@@ -1666,7 +1700,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       }
       const ml = refLine(o, horiz);
       if (ml && !stack) series[series.length - 1].markLine = ml;
-      option.series = series;
+      const errOn = d.groups.some(x => x.err); option.series = errOn ? series.concat(errSeries(series, d.groups, kind, horiz, vf, o)) : series;
       if (lf) option.grid.right = (option.grid.right || 0) + Math.min(240, (String(o.focus).length + (o.focusNote ? String(o.focusNote).length + 1 : 0)) * Math.max(12, ST.fs) + 14);
       const cAx = catAxis(d.cats, o, o.xName), vAx = valAxis(o, o.yName, pct ? 0 : numOrU(o.yMin), pct ? 100 : numOrU(o.yMax), pct ? '%' : ''); if (pct) vAx.interval = 25;
       if (o.xName) option.grid.bottom += 22;
@@ -1677,7 +1711,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       option.tooltip.valueFormatter = v => vf(v);
       const negStack = stack && !pct && d.groups.some(gr => gr.values.some(v => v < 0));
       if (negStack) return { option, note: '這份資料有負數。堆疊起來的高度不代表合計，顏色的位置也會上下跳動，建議改用折線圖或群組長條圖。', click: p => p.componentType === 'series' && p.name ? [{ field: spec.x, bucket: d.bx, value: p.name }] : null };
-      return { option, minH: horiz ? Math.min(420, d.cats.length * (d.single ? 24 : 34) + 70) : undefined, note: (d.gaps ? '中間有 ' + d.gaps + ' 個' + ({ month: '月', quarter: '季', year: '年度' })[d.bx] + '沒有資料，線在那裡斷開。' : '') + (blankN ? '有 ' + blankN + ' 筆沒有日期，沒有畫在線上。' : '') || (autoTop < 0 ? '類別有 ' + (-autoTop) + ' 個，只列出絕對值最大的 15 個（有正有負，所以沒有把其餘合併）。要看更多，請在右側改「只顯示前幾名」。' : autoTop ? '類別有 ' + autoTop + ' 個，只列出最大的 15 個，其餘合併成「其他」。要看更多，請在右側改「只顯示前幾名」。' : undefined), click: p => p.componentType === 'series' && p.name && p.name !== OTHER ? [{ field: spec.x, bucket: d.bx, value: p.name }] : null };
+      return { option, err: errOn ? d.groups : null, minH: horiz ? Math.min(420, d.cats.length * (d.single ? 24 : 34) + 70) : undefined, note: (d.gaps ? '中間有 ' + d.gaps + ' 個' + ({ month: '月', quarter: '季', year: '年度' })[d.bx] + '沒有資料，線在那裡斷開。' : '') + (blankN ? '有 ' + blankN + ' 筆沒有日期，沒有畫在線上。' : '') || (autoTop < 0 ? '類別有 ' + (-autoTop) + ' 個，只列出絕對值最大的 15 個（有正有負，所以沒有把其餘合併）。要看更多，請在右側改「只顯示前幾名」。' : autoTop ? '類別有 ' + autoTop + ' 個，只列出最大的 15 個，其餘合併成「其他」。要看更多，請在右側改「只顯示前幾名」。' : undefined), click: p => p.componentType === 'series' && p.name && p.name !== OTHER ? [{ field: spec.x, bucket: d.bx, value: p.name }] : null };
     };
   }
 
@@ -1705,7 +1739,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       const inLegend = option.legend.show && o.showLabel !== true;
       if (inLegend) { option.legend.type = 'plain'; option.legend.itemGap = ST.fs > 13 ? 22 : 16; option.legend.formatter = n => ([...n].length > 11 ? [...n].slice(0, 10).join('') + '…' : n) + '  ' + (share[n] || ''); option.legend.textStyle = { color: INK, fontSize: ST.fs }; }
       option.series = [{
-        type: 'pie', radius: donut ? (inLegend ? ['42%', '63%'] : ['36%', '54%']) : (inLegend ? '62%' : '56%'), padAngle: donut ? 1.5 : 0, center: ['50%', option.legend.show ? (inLegend ? '41%' : '46%') : '50%'],
+        type: 'pie', radius: donut ? (inLegend ? ['42%', '63%'] : ['36%', '54%']) : (inLegend ? '62%' : '56%'), padAngle: donut ? 1.5 : 0, center: ['50%', option.legend.show ? (o.legend === 'top' ? (inLegend ? '59%' : '54%') : inLegend ? '41%' : '46%') : '50%'],
         itemStyle: { borderColor: SURF, borderWidth: 2, borderRadius: donut ? Math.min(6, ST.radius) : 0 },
         label: { show: !inLegend && o.showLabel !== false, color: INK, fontSize: ST.fs, overflow: 'none', formatter: p => p.name + ' ' + (p.percent >= 10 ? Math.round(p.percent) : fmt(p.percent, 1)) + '%' }, labelLine: { lineStyle: { color: AXIS } },
         data: d.cats.map((c, i) => ({ name: c, value: Math.max(0, vals[i] || 0), itemStyle: { color: c === OTHER ? MUTED : pieColor(c, i), opacity: sel && !sel.has(c) ? 0.22 : 1 } }))
@@ -2813,7 +2847,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     if (s.type === 'boxplot') return { kind, head: [spec.x || '分組', '下鬚', '第一四分位數', '中位數', '第三四分位數', '上鬚'], rows: ser[0].data.map((d, i) => [cats[i]].concat((Array.isArray(d) ? d : d.value).slice(-5).map(num))) };
     if (s.type === 'waterfall') return { kind, head: [X, M], rows: ser[0].data.map((d, i) => { const v = Array.isArray(d) ? d : d.value; return [cats[i], num(v[3])]; }) };
     const seen = new Set(), cols = ser.filter(x => (x.type === 'bar' || x.type === 'line') && Array.isArray(x.data) && x.data.length === cats.length && !seen.has(x.name) && seen.add(x.name)); if (!cols.length) return null;
-    return { kind, head: [X].concat(cols.map(c => (c.name || M || '數值') + (s.type === 'percent' ? '（%）' : ''))), rows: cats.map((c, i) => [c].concat(cols.map(k => { const v = val(k.data[i]); return Array.isArray(v) ? num(v[1]) : v; }))) };
+    const E = res.err || [], en = DV.ERR_NAME[(s.o || {}).err], pre = x => E.length > 1 ? x.name + '　' : '';
+    return { kind, head: [X].concat(cols.map(c => (c.name || M || '數值') + (s.type === 'percent' ? '（%）' : ''))).concat(...E.map(x => [pre(x) + en + '下限', pre(x) + en + '上限', pre(x) + '筆數'])), rows: cats.map((c, i) => [c].concat(cols.map(k => { const v = val(k.data[i]); return Array.isArray(v) ? num(v[1]) : v; })).concat(...E.map(x => { const e = x.err[i]; return [e && e.w !== null ? num(e.lo) : null, e && e.w !== null ? num(e.hi) : null, e ? e.n : 0]; }))) };
   };
   DV.autoAssign = function (type, spec, picked, all) {
     const def = DV.CHARTS[type], used = new Set();
@@ -3233,7 +3268,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       if (f && !s.types.includes(ctx.type(f))) return empty('「' + f + '」目前不是' + (s.types.length === 1 ? '數值' : '可用的') + '欄位，請在右側換一個欄位，或在左側切換它的型態');
     }
     useTheme(ctx.theme || DV.THEMES.classic); ST = ctx.style || DV.STYLES.clean; FONT = ST.font;
-    try { const res = def.build(spec, rows, focusCtx(spec, ctx)); if (res) { try { res.insight = res.html && /class="dv-empty"/.test(res.html) ? '' : DV.insight(spec, rows, ctx); callout(spec, res); if (res.insight && spec.y && spec.x && /^(mean|median)$/.test(spec.agg || 'mean') && /^(bar|hbar|lollipop|grouped|boxplot|violin|strip|dumbbell)$/.test(spec.type) && !DV.isPerson(spec.x, ctx.rows())) { const rp = DV.repeatOf(rows, ctx.columns()); if (rp) res.note = '這 ' + fmt(rp.n) + ' 筆只來自 ' + fmt(rp.k) + ' 個不同的「' + rp.name + '」：同一個人的資料彼此相似，各組的差距沒有筆數看起來那麼可靠。' + (res.note || ''); } } catch (e) { res.insight = ''; } try { addBand(spec, res, rows); if (DV.addForecast) DV.addForecast(spec, res, rows, ctx); } catch (e) { if (g.console) console.error(e); } } return res; }
+    try { const res = def.build(spec, rows, focusCtx(spec, ctx)); if (res) { try { res.insight = res.html && /class="dv-empty"/.test(res.html) ? '' : DV.insight(spec, rows, ctx); callout(spec, res); if (res.err) res.note = errNote(spec, res.err, rows, ctx) + (res.note || ''); if (res.insight && spec.y && spec.x && /^(mean|median)$/.test(spec.agg || 'mean') && /^(bar|hbar|lollipop|grouped|boxplot|violin|strip|dumbbell)$/.test(spec.type) && !DV.isPerson(spec.x, ctx.rows())) { const rp = DV.repeatOf(rows, ctx.columns()); if (rp) res.note = '這 ' + fmt(rp.n) + ' 筆只來自 ' + fmt(rp.k) + ' 個不同的「' + rp.name + '」：同一個人的資料彼此相似，各組的差距沒有筆數看起來那麼可靠。' + (res.note || ''); } } catch (e) { res.insight = ''; } try { addBand(spec, res, rows); if (DV.addForecast) DV.addForecast(spec, res, rows, ctx); } catch (e) { if (g.console) console.error(e); } } return res; }
     catch (e) { if (g.console) console.error(e); return empty('這張圖畫不出來：' + e.message); }
   };
   const assign0 = DV.autoAssign;
@@ -5041,14 +5076,14 @@ window.__restoreNatives();
   /** opt：{ fields, min }。回傳 { agg, charts, out:[[標題, 原因]], cut:[[標題, 筆數]] }。每張圖都會用彙總數字重算一次，和原始資料的結果不同就不放。 */
   const views0 = (b, key, V, real) => { b.views[key] = V; V.real = real; };
   DV.buildAgg = function (state, ctx0, opt) {
-    const fields = opt.fields, min = opt.min, rows = state.rows, out = [], cut = [], who = opt.who && state.columns.some(c => c.name === opt.who) ? opt.who : '', agg = { fields, min, total: rows.length, n: {}, keys: {}, ext: {}, c: {} }, charts = [], jobs = []; if (who) agg.who = 1;
+    const fields = opt.fields, min = opt.min, rows = state.rows, out = [], cut = [], noErr = [], who = opt.who && state.columns.some(c => c.name === opt.who) ? opt.who : '', agg = { fields, min, total: rows.length, n: {}, keys: {}, ext: {}, c: {} }, charts = [], jobs = []; if (who) agg.who = 1;
     const ctx = Object.create(ctx0, { selected: { value: () => null }, range: { value: () => null }, lit: { value: null } });
     const keyOf = (f, b) => { const id = f + '|' + (b || ''); if (!agg.keys[id]) { const s = new Set(); rows.forEach(r => s.add(DV.dimKey(r[f], b))); agg.keys[id] = DV.orderKeys([...s], !!b); } };
     fields.forEach(f => keyOf(f, null));
     for (const spec0 of state.charts) {
       const def = DV.CHARTS[spec0.type]; if (!def) continue; let spec = JSON.parse(JSON.stringify(spec0)); if (def.layout) { charts.push(spec); continue; }
       const name = spec0.title || DV.autoTitle(spec0); spec.o = spec.o || {};
-      if (NO[spec.type]) { out.push([name, NO[spec.type]]); continue; } if (spec.y && /^(min|max)$/.test(spec.agg || '')) { out.push([name, '最大值與最小值就是某一筆資料的數字']); continue; } if (spec.advanced) delete spec.advanced;
+      if (NO[spec.type]) { out.push([name, NO[spec.type]]); continue; } if (spec.y && /^(min|max)$/.test(spec.agg || '')) { out.push([name, '最大值與最小值就是某一筆資料的數字']); continue; } if (spec.advanced) delete spec.advanced; if (spec.o.err) { if (DV.canErr(spec)) noErr.push(name); delete spec.o.err; } // 誤差線等於公開每一組的標準差，不放
       const multi = !!spec.o.multi && !!spec.x && ctx.type(spec.x) === 'category', live0 = JSON.parse(JSON.stringify(spec)); ['drill', 'drill2', 'drill3', 'dateDrill', 'tip', 'multi'].forEach(k => delete spec.o[k]); ['drill', 'drill2', 'drill3', 'dateDrill', 'tip'].forEach(k => delete live0.o[k]);
       if (spec.type === 'kpi' && spec.x && /^(median|sd|distinct)$/.test(spec.agg)) { delete spec.x; delete live0.x; }
       // 中位數、標準差、相異數不能由各組的數字合併出來，合計只好拿掉
@@ -5103,7 +5138,7 @@ window.__restoreNatives();
     Object.values(agg.c).forEach(vs => Object.keys(vs).forEach(k => { if (JSON.parse(k).some((v, i) => v !== null && !(agg.keys[fields[i] + '|'] || []).includes(v))) delete vs[k]; }));
     charts.forEach(s => { const o = s.o || {}, vs = agg.c[s.id]; if (!vs) return; ['focus', 'pa', 'pb'].forEach(k => { if (typeof o[k] === 'string' && ![s.x, s.group].some(f => f && seen[f] && seen[f].has(o[k]))) delete o[k]; }); });
     const used = new Set(fields); charts.forEach(s => { ['x', 'y', 'group'].forEach(k => { if (s[k]) used.add(s[k]); }); (s.fields || []).forEach(f => used.add(f)); ['row2', 'row3', 'col2'].forEach(k => { if (s.o && s.o[k]) used.add(s.o[k]); }); });
-    return { agg, charts, out, cut, same, columns: state.columns.filter(c => used.has(c.name)).map(c => { const q = { name: c.name, type: c.type }; if (Array.isArray(c.order)) q.order = c.order.filter(k => (seen[c.name] || new Set()).has(k)); return q; }) };
+    return { agg, charts, out, cut, same, noErr, columns: state.columns.filter(c => used.has(c.name)).map(c => { const q = { name: c.name, type: c.type }; if (Array.isArray(c.order)) q.order = c.order.filter(k => (seen[c.name] || new Set()).has(k)); return q; }) };
   };
 
   // ========== PowerPoint ==========
@@ -5135,7 +5170,7 @@ window.__restoreNatives();
       const box = { x: M, y: y + 0.05, w: W - 2 * M, h: H - y - 0.7 - (noteH ? noteH + 0.08 : 0) }, T = it.table, nt = NATIVE[it.type]; let done = false;
       if (it.kind === 'table' && T) { const say = it.title + (it.insight || ''), choose = (n, max, name) => { if (n <= max) return Array.from({ length: n }, (_, i) => i); const must = new Set([0]); for (let i = 1; i < n; i++) { const t = String(name(i) || ''); if (/^(合計|總計)/.test(t) || (t.length > 1 && say.includes(t))) must.add(i); } const L = [...must].slice(0, max); for (let i = 1; i < n && L.length < max; i++) if (!must.has(i)) L.push(i); return L.sort((a, b) => a - b); }, J = choose(T.head.length, 9, i => T.head[i]), R = choose(T.rows.length, 14, i => T.rows[i][0]).map(i => J.map(j => T.rows[i][j])), cs = J.map(j => T.head[j]), num1 = v => num(v) ? fmt(v) : v === null || v === undefined ? '' : String(v), cell = { fontFace: F, fontSize: cs.length > 6 ? 11 : 13, color: c.ink, border: [{ type: 'none' }, { type: 'none' }, { type: 'solid', pt: 0.5, color: c.line }, { type: 'none' }] };
         s.addTable([cs.map((h, j) => ({ text: String(h), options: Object.assign({}, cell, { bold: true, align: j ? 'right' : 'left', border: [{ type: 'none' }, { type: 'none' }, { type: 'solid', pt: 1.25, color: c.ink }, { type: 'none' }] }) }))].concat(R.map(r => cs.map((h, j) => ({ text: num1(r[j]), options: Object.assign({}, cell, { align: num(r[j]) ? 'right' : 'left' }) })))), { x: box.x, y: box.y, w: box.w, rowH: Math.min(0.38, (box.h - 0.3) / (R.length + 1)) }); if (T.rows.length > R.length || T.head.length > cs.length) s.addText('只列出 ' + (T.rows.length > R.length ? R.length + ' 列（共 ' + T.rows.length + ' 列）' : '') + (T.head.length > cs.length ? (T.rows.length > R.length ? '、' : '') + cs.length + ' 欄（共 ' + T.head.length + ' 欄）' : '') + '，完整內容請看儀表板。', { x: M, y: H - 0.8 - (noteH ? noteH + 0.02 : 0), w: 9, h: 0.3, fontSize: 11, color: c.sub, fontFace: F, margin: 0 }); done = true; }
-      else if (opt.native && nt && T && T.rows.length && T.rows.length <= 60 && T.head.length > 1 && !(it.spec.o && (it.spec.o.forecast || (it.spec.o.focus && !/^(bar|hbar|lollipop)$/.test(it.type)) || (it.spec.o.notes || []).length)) && T.rows.every(r => r.slice(1).every(v => v === null || num(v)))) {
+      else if (opt.native && nt && T && T.rows.length && T.rows.length <= 60 && T.head.length > 1 && !(it.spec.o && (it.spec.o.forecast || (it.spec.o.err && DV.canErr(it.spec)) || (it.spec.o.focus && !/^(bar|hbar|lollipop)$/.test(it.type)) || (it.spec.o.notes || []).length)) && T.rows.every(r => r.slice(1).every(v => v === null || num(v)))) {
         it.asNative = true; const lab = T.rows.map(r => String(r[0])), ser = T.head.slice(1).map((h, j) => ({ name: String(h), labels: lab, values: T.rows.map(r => r[j + 1]) })), many = ser.length > 1, pie = /^(pie|doughnut)$/.test(nt), horiz = /^(hbar|lollipop)$/.test(it.type), all = [].concat(...ser.map(x => x.values)).filter(num), set = v => v !== undefined && v !== null && v !== '' && Number.isFinite(+v), so = it.spec.o || {}, code = all.every(Number.isInteger) ? '#,##0' : all.some(v => Math.abs(v) >= 10) ? '#,##0.0' : '#,##0.00';
         // 長條與面積的長度代表數值，軸一定要從 0 開始，否則差距會被放大
         const ax = {}; if (set(so.yMin)) ax.valAxisMinVal = +so.yMin; else if (/^(bar|area)$/.test(nt) && all.every(v => v >= 0)) ax.valAxisMinVal = 0; if (set(so.yMax)) ax.valAxisMaxVal = +so.yMax; if (it.type === 'percent') { ax.valAxisMinVal = 0; ax.valAxisMaxVal = 100; }
@@ -5271,6 +5306,50 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script><!--/web-->
+<script id="app-look">
+// 樣式範本：把配色、風格、品牌和每一種圖的格式存成一組，套用到別的儀表板，或存成檔案給全班共用。
+// 範本裡只有外觀，沒有資料、欄位名稱、標題或註解。檔案可能來自別人，讀進來一律逐項檢查。
+(function (g) {
+  const DV = g.DV, own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const bool = v => typeof v === 'boolean', KEYS = {
+    color: v => /^#[0-9a-f]{6}$/i.test(v), legend: v => ['top', 'bottom', 'none'].includes(v), showLabel: bool, markExt: bool, smooth: bool, totals: bool, shade: bool,
+    decimals: v => Number.isInteger(v) && v >= 0 && v <= 6, err: v => own(DV.ERR_NAME, v)
+  };
+  const L = DV.look = { MAX: 20 };
+  L.BUILTIN = [
+    { id: 'paper', name: '論文圖', desc: '黑色座標軸、沒有格線；比較平均的圖加上 95% 信賴區間', style: 'academic', byType: Object.fromEntries(['bar', 'hbar', 'grouped', 'lollipop', 'line'].map(t => [t, { err: 'ci' }])) },
+    { id: 'talk', name: '投影片', desc: '字大線粗，長條上直接標數字，不必看座標軸', style: 'slides', byType: Object.fromEntries(['bar', 'hbar', 'lollipop'].map(t => [t, { err: '', showLabel: true }])) }
+  ];
+  /** 從目前的儀表板取出樣式；同一種圖有好幾張時，以第一張為準。 */
+  L.capture = function (state, name, withBrand) {
+    const byType = {};
+    state.charts.forEach(c => { const d = DV.CHARTS[c.type]; if (!d || d.layout || byType[c.type]) return; const f = byType[c.type] = {}; Object.keys(KEYS).forEach(k => { const v = (c.o || {})[k]; f[k] = v !== undefined && v !== '' && KEYS[k](v) ? v : null; }); });
+    const p = { app: 'databoard-look', version: 1, name: String(name || '').trim().slice(0, 30) || '我的樣式', theme: state.theme || 'classic', style: state.style || 'clean', byType };
+    if (withBrand) p.brand = { org: state.brand.org || '', logo: DV.safeLogo(state.brand), color: DV.brandColor(state.brand) ? state.brand.color : '' };
+    return p;
+  };
+  L.cleanTypes = function (o) {
+    const out = {}; if (!o || typeof o !== 'object') return out;
+    Object.keys(o).forEach(t => { if (!own(DV.CHARTS, t) || !o[t] || typeof o[t] !== 'object') return; const f = {}; Object.keys(KEYS).forEach(k => { if (!own(o[t], k)) return; const v = o[t][k]; if (v === null || (k === 'err' && v === '')) f[k] = null; else if (KEYS[k](v)) f[k] = v; }); out[t] = f; });
+    return out;
+  };
+  L.clean = function (o) {
+    if (!o || typeof o !== 'object' || o.app !== 'databoard-look') return null;
+    const p = { app: 'databoard-look', version: 1, name: String(typeof o.name === 'string' ? o.name : '').trim().slice(0, 30) || '未命名樣式', theme: own(DV.THEMES, o.theme) ? o.theme : 'classic', style: own(DV.STYLES, o.style) ? o.style : 'clean', byType: L.cleanTypes(o.byType) };
+    if (o.brand && typeof o.brand === 'object') p.brand = { org: typeof o.brand.org === 'string' ? o.brand.org.slice(0, 60) : '', logo: DV.safeLogo(o.brand), color: DV.brandColor(o.brand) ? o.brand.color : '' };
+    return p;
+  };
+  const put = (o, f, soft) => Object.keys(f).forEach(k => { if (f[k] === null || f[k] === '') { if (!soft) delete o[k]; } else if (!soft || o[k] === undefined) o[k] = f[k]; });
+  /** 套用到目前所有圖表，並記住格式，之後新增的同一種圖也會照著做。回傳改了幾張圖。 */
+  L.apply = function (state, p) {
+    if (p.theme) state.theme = p.theme; if (p.style) state.style = p.style; if (p.brand) state.brand = Object.assign({}, p.brand);
+    const T = L.cleanTypes(p.byType); let n = 0; state.charts.forEach(c => { if (!T[c.type]) return; c.o = c.o || {}; const b = JSON.stringify(c.o); put(c.o, T[c.type]); if (JSON.stringify(c.o) !== b) n++; });
+    state.fmt = Object.keys(T).length ? T : null; return n;
+  };
+  L.fresh = (state, spec) => { const f = state.fmt && state.fmt[spec.type]; if (f) put(spec.o, f, true); };
+})(window);
+
+</script>
 <script id="app-editor">
 /* 編輯器：匯入資料、新增與修改圖表、存檔、匯出。 */
 (function () {
@@ -5286,7 +5365,7 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
   const uid = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const cur = () => state.charts.find(c => c.id === selId);
   const col = name => state.columns.find(c => c.name === name);
-  const snap = () => JSON.stringify({ title: state.title, subtitle: state.subtitle, theme: state.theme, style: state.style, brand: state.brand, charts: state.charts, filterFields: state.filterFields, pages: state.pages || null, marks: state.marks || [], click: state.click || 'filter', play: state.play || null });
+  const snap = () => JSON.stringify({ title: state.title, subtitle: state.subtitle, theme: state.theme, style: state.style, brand: state.brand, charts: state.charts, filterFields: state.filterFields, pages: state.pages || null, marks: state.marks || [], click: state.click || 'filter', play: state.play || null, fmt: state.fmt || null });
 
   const dash = DV.Dashboard(dashEl, state, {
     isSelected: id => id === selId,
@@ -5303,7 +5382,7 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
 
   // ---------- 歷史紀錄與自動暫存 ----------
   function commit() { hist.push(last); if (hist.length > 100) hist.shift(); redo = []; last = snap(); dirty = true; autosave(); buttons(); }
-  function restore(s) { const o = JSON.parse(s); state.title = o.title; state.subtitle = o.subtitle || ''; state.theme = o.theme || 'classic'; state.style = o.style || 'clean'; state.brand = o.brand || { org: '', logo: '', color: '' }; state.charts = o.charts; state.filterFields = o.filterFields; state.pages = Array.isArray(o.pages) ? o.pages : null; state.marks = o.marks || []; state.click = o.click || 'filter'; state.play = o.play || null; if (!cur()) selId = null; dirty = true; autosave(); renderAll(); }
+  function restore(s) { const o = JSON.parse(s); state.title = o.title; state.subtitle = o.subtitle || ''; state.theme = o.theme || 'classic'; state.style = o.style || 'clean'; state.brand = o.brand || { org: '', logo: '', color: '' }; state.charts = o.charts; state.filterFields = o.filterFields; state.pages = Array.isArray(o.pages) ? o.pages : null; state.marks = o.marks || []; state.click = o.click || 'filter'; state.play = o.play || null; state.fmt = o.fmt || null; if (!cur()) selId = null; dirty = true; autosave(); renderAll(); }
   function undo() { if (!hist.length) return; redo.push(last); last = hist.pop(); restore(last); }
   function redoIt() { if (!redo.length) return; hist.push(last); last = redo.pop(); restore(last); }
   function resetHistory() { hist = []; redo = []; last = snap(); }
@@ -5465,6 +5544,31 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
 
   const INSP_X = '<button type="button" class="insp-x" data-insp-x="1" aria-label="關閉設定面板" title="關閉（Esc）">' + IC('<path d="M4 4l8 8M12 4l-8 8"/>') + '</button>';
   let inspTab = 1;
+  // ---------- 樣式範本 ----------
+  const LOOKS = 'databoard.looks'; let looks = null;
+  const lookList = () => { if (!looks) { try { looks = (JSON.parse(localStorage.getItem(LOOKS) || '[]') || []).map(DV.look.clean).filter(Boolean); } catch (e) { looks = []; } } return looks; };
+  const lookSave = () => { if (noSave()) return false; try { localStorage.setItem(LOOKS, JSON.stringify(looks)); return true; } catch (e) { return false; } };
+  function lookAdd(p) { const L = lookList(), i = L.findIndex(x => x.name === p.name); if (i >= 0) L.splice(i, 1, p); else L.unshift(p); if (L.length > DV.look.MAX) L.length = DV.look.MAX; return lookSave(); }
+  function lookApply(p) { const n = DV.look.apply(state, p); dash.unfit(); commit(); dash.refresh(); renderAll(); toast('已套用「' + p.name + '」' + (n ? '，改了 ' + n + ' 張圖的格式' : '') + '。之後新增的圖也會照這個格式。可以按復原退回'); }
+  function lookImport(text) { let o = null; try { o = JSON.parse(text); } catch (e) { /* 下面會說明 */ } const p = DV.look.clean(o); if (!p) return toast('這不是資料看板的樣式範本檔'); lookAdd(p); lookOpen = true; pageTab = 'preset'; selId = null; renderAll(); toast('已加入樣式範本「' + p.name + '」。按「套用」就會用在目前的儀表板'); }
+  $('#fileLook').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; if (f.size > 6e6) return toast('這個檔案太大，不像是樣式範本檔'); lookImport(decode(await f.arrayBuffer())); });
+  function presetHtml() {
+    const row = (p, i, own) => '<div class="look-row">' + (own ? '<span class="sw">' + DV.theme(p.theme).palette.slice(0, 4).map(c => '<i style="background:' + c + '"></i>').join('') + '</span>' : '<svg viewBox="0 0 64 44" aria-hidden="true">' + STYLE_PIC[p.style] + '</svg>') + '<div><b>' + esc(p.name) + '</b><span>' + esc(p.desc || DV.theme(p.theme).name + '、' + DV.style(p.style).name + '風格' + (p.brand && (p.brand.org || p.brand.logo) ? '，含單位名稱或標誌' : '')) + '</span></div><div class="look-act"><button class="btn" data-look="apply" data-own="' + (own ? 1 : 0) + '" data-i="' + i + '">套用</button>' + (own ? '<button class="linkbtn" data-look="save" data-i="' + i + '">下載</button><button class="linkbtn" data-look="del" data-i="' + i + '" aria-label="刪除樣式範本「' + esc(p.name) + '」">刪除</button>' : '') + '</div></div>', L = lookList();
+    return '<h2 class="sec-title">內建範本</h2>' + DV.look.BUILTIN.map((p, i) => row(p, i, false)).join('') +
+      '<h2 class="sec-title">我的範本</h2>' + (L.length ? L.map((p, i) => row(p, i, true)).join('') : '<p class="help">還沒有自己的範本。</p>') +
+      '<button class="btn" data-look="open">匯入範本檔</button><h2 class="sec-title">把目前的樣式存起來</h2><p class="help">會記住配色、風格，以及每一種圖的格式（圖例、數值標籤、小數位數、誤差線、顏色）。同一種圖有好幾張時，以第一張為準。不含資料、標題和註解。</p>' +
+      '<label class="f"><span>範本名稱</span><input type="text" id="lookName" maxlength="30" placeholder="例如：本班報告格式"></label>' + '<label class="chk"><input type="checkbox" id="lookBrand"' + (state.brand.org || state.brand.logo || state.brand.color ? ' checked' : '') + '>包含單位名稱、標誌與主色</label><button class="btn primary" data-look="new">存成範本</button><p class="help">要給全班用：存好後按「下載」，把檔案發給學生，學生按「匯入範本檔」再按「套用」。</p>';
+  }
+  function lookClick(b) {
+    const k = b.dataset.look, i = +b.dataset.i, L = lookList();
+    if (k === 'open') return $('#fileLook').click();
+    if (k === 'apply') return lookApply(b.dataset.own === '1' ? L[i] : DV.look.BUILTIN[i]);
+    if (k === 'save') return DV.download(new Blob([JSON.stringify(L[i])], { type: 'application/json' }), safeName(L[i].name) + '.樣式範本.json');
+    if (k === 'del') { if (!confirm('要刪除樣式範本「' + L[i].name + '」嗎？已經套用的儀表板不受影響。')) return; L.splice(i, 1); lookSave(); return renderInspector(); }
+    const name = $('#lookName').value.trim(); if (!name) { toast('先替範本取一個名稱'); return $('#lookName').focus(); }
+    if (L.some(x => x.name === name) && !confirm('已經有一個叫「' + name + '」的範本，要取代它嗎？')) return;
+    const kept = lookAdd(DV.look.capture(state, name, $('#lookBrand').checked)); renderInspector(); toast('已存成範本「' + name + '」' + (kept ? '' : '。這台電腦不留暫存，關掉分頁就會消失，請按「下載」存成檔案'));
+  }
   const GLOSS = { '快速計算': '把算好的數字再算一次：累計、占總計的百分比、排名、和前一期相比', '下鑽': '點圖上的一個類別，展開成下一層的欄位，例如從運動項目點進年級', '連動': '這張圖要不要跟著其他圖表的點選一起篩選，以及點它會不會篩選別人', '參考線': '在圖上畫一條固定數值的線，例如及格分數或全體平均', '參考區間': '在圖上標出一段範圍，例如正常值或目標範圍' };
   function renderInspector() {
     const spec = cur();
@@ -5472,7 +5576,7 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
     if (!spec) {
       if (!state.columns.length || !lookOpen) { insp.innerHTML = ''; return; }
       const tab = (id, t) => '<button type="button" role="tab" data-ptab="' + id + '" aria-selected="' + (pageTab === id) + '">' + t + '</button>';
-      const tabs = INSP_X + '<div class="ptabs" role="tablist" style="margin-right:36px">' + tab('look', '配色與風格') + tab('brand', '封面與品牌') + '</div>';
+      const tabs = INSP_X + '<div class="ptabs" role="tablist" style="margin-right:36px">' + tab('look', '配色與風格') + tab('brand', '封面與品牌') + tab('preset', '樣式範本') + '</div>'; if (pageTab === 'preset') { insp.innerHTML = tabs + presetHtml(); return; }
       insp.innerHTML = tabs + (pageTab === 'brand' ? '' : '<h2 class="sec-title">主題配色</h2><p class="help">套用到整個儀表板，匯出的網頁也會使用。</p><div class="themes">' +
         Object.keys(DV.THEMES).map(id => { const t = DV.THEMES[id]; return '<button class="theme' + ((state.theme || 'classic') === id ? ' on' : '') + '" data-theme="' + id + '" aria-pressed="' + ((state.theme || 'classic') === id) + '"><span class="sw" style="background:' + t.card + ';outline:1px solid ' + t.line + '">' + t.palette.slice(0, 5).map(c => '<i style="background:' + c + '"></i>').join('') + '</span>' + esc(t.name) + '</button>'; }).join('') + '</div>' +
         '<h2 class="sec-title">圖表風格</h2><p class="help">決定字體、格線與圖形的畫法，可以和任何配色搭配。</p><div class="styles">' +
@@ -5553,6 +5657,7 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
       h += sel('參考線', 'data-o="refLine" data-struct="1"', o.refLine || 'none', [['none', '無'], ['mean', '平均'], ['median', '中位數'], ['value', '自訂數值']]);
       if (o.refLine === 'value') h += '<div class="f2">' + txt('數值', 'data-o="refValue" data-t="num"', o.refValue, '', 'number') + txt('名稱', 'data-o="refName"', o.refName, '參考值') + '</div>';
     }
+    if (DV.canErr(spec)) h += sel('誤差線', 'data-o="err" data-struct="1"', o.err || '', [['', '不顯示']].concat(Object.keys(DV.ERR_NAME).map(k => [k, DV.ERR_NAME[k] + ({ ci: '（比較平均用，建議）', se: '', sd: '（看資料多分散）' })[k]])));
     if (DV.BAND_TYPES.includes(spec.type)) h += '<div class="f"><span class="band-t">參考區間（例如 BMI 正常範圍 18.5 到 24）</span></div><div class="f2">' + txt('從', 'data-o="bandLo" data-t="num"', o.bandLo, '不填就是沒有下限', 'number') + txt('到', 'data-o="bandHi" data-t="num"', o.bandHi, '不填就是沒有上限', 'number') + '</div>' + ((o.bandLo !== undefined && o.bandLo !== '' && o.bandLo !== null) || (o.bandHi !== undefined && o.bandHi !== '' && o.bandHi !== null) ? txt('區間的名稱', 'data-o="bandName" maxlength="20"', o.bandName, '參考區間') : '');
     if (has('decimals')) h += txt('小數位數', 'data-o="decimals" data-t="num" min="0" max="6"', o.decimals, '自動', 'number');
     if (has('unit')) h += txt('單位', 'data-o="unit"', o.unit, '例如 公分');
@@ -5614,6 +5719,7 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
     if (type === 'twmap') spec.o.map = 'real';
     if (type === 'twmap' && !(cols || []).some(c => c && c.type === 'category')) { const tc = state.columns.find(c => c.type === 'category' && DV.twLike(state.rows, c.name)); if (tc) spec.x = tc.name; }
     if (spec.x && type !== 'twmap' && type !== 'table' && col(spec.x) && col(spec.x).type === 'category' && DV.looksMulti(state.rows, spec.x)) spec.o.multi = true;
+    DV.look.fresh(state, spec);
     if (extra) { const o = Object.assign(spec.o, extra.o || {}); Object.assign(spec, extra); spec.o = o; }
     return spec;
   }
@@ -5785,7 +5891,7 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
     if (spec.x && type !== 'twmap' && type !== 'table' && col(spec.x) && col(spec.x).type === 'category' && DV.looksMulti(state.rows, spec.x)) spec.o.multi = true;
     // 雷達圖沒有分組時每一軸都頂到最外圈，看不出差異：預設用類別最少的分類欄分組
     if (type === 'radar' && !spec.group) { const c = state.columns.filter(c => c.type === 'category' && c.card >= 2 && c.card <= 6).sort((p, r) => p.card - r.card)[0]; if (c) spec.group = c.name; }
-    state.charts.push(spec); selId = spec.id; commit(); renderAll();
+    DV.look.fresh(state, spec); state.charts.push(spec); selId = spec.id; commit(); renderAll();
     const card = dashEl.querySelector('.dv-card[data-id="' + spec.id + '"]'); if (card) card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
   function removeChart(id) { state.charts = state.charts.filter(c => c.id !== id); if (selId === id) selId = null; commit(); renderAll(); }
@@ -5838,6 +5944,7 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
     if (act && act.dataset.act === 'headline') { const sp = cur(); if (sp) { sp.title = DV.headline(sp, state.rows, dash.ctx) || sp.title; commit(); renderAll(); } return; }
     if (act && act.dataset.act === 'addNote') { const sp = cur(); if (sp) { sp.o = sp.o || {}; const ns = sp.o.notes = sp.o.notes || []; if (ns.length < 6) { ns.push({ text: '在這裡寫註解', x: 50, y: 20 + ns.length * 10, arrow: false }); commit(); dash.refresh(); renderInspector(); const inp = insp.querySelector('[data-note="' + (ns.length - 1) + '"][data-nk="text"]'); if (inp) { inp.focus(); inp.select(); } } } return; }
     if (act && act.dataset.act === 'delNote') { const sp = cur(), ns = sp && sp.o && sp.o.notes; if (ns) { ns.splice(+act.dataset.i, 1); if (!ns.length) delete sp.o.notes; commit(); dash.refresh(); renderInspector(); } return; }
+    const lk = e.target.closest('[data-look]'); if (lk) { lookClick(lk); return; }
     if (act && act.dataset.act === 'logo') { pickLogo(); return; }
     const pt = e.target.closest('[data-ptab]'); if (pt) { pageTab = pt.dataset.ptab; renderInspector(); return; }
     if (act && act.dataset.act === 'logoClear') { state.brand = Object.assign({}, state.brand, { logo: '' }); commit(); renderAll(); return; }
@@ -5967,7 +6074,7 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
   });
   let sumKey = null, sumVal = null;
   function cleanSummary() { const k = state.rows; if (sumKey !== k) { sumKey = k; sumVal = DV.clean.summary(state.rows, state.columns); } return sumVal; }
-  const APP_VERSION = '1.16.1', APP_DATE = '2026-12-25';
+  const APP_VERSION = '1.17.0', APP_DATE = '2026-12-25';
   /** 使用說明、限制、版本與第三方授權。 */
   function about() {
     dlg.classList.add('wide');
@@ -6670,13 +6777,14 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
   function saveProject() {
     const safe = slim ? { raw: null, baseColumns: null, steps: [], removed: [], kept: [] } : DV.clean.forSave(state);
     const rowCut = !slim && (state.steps || []).some(x => x.op === 'dropRows' || x.op === 'dropNull' || x.op === 'dedupe' || x.op === 'setCell');
-    const out = { app: 'databoard', version: 1, title: state.title, autoTitle: state.autoTitle === state.title ? state.title : undefined, subtitle: state.subtitle, theme: state.theme, style: state.style, brand: state.brand, source: state.source, importNote: state.importNote || '', columns: state.columns, rows: state.rows, charts: state.charts, filterFields: state.filterFields, pages: state.pages || null, marks: state.marks || [], params: state.params || [], click: state.click || 'filter', play: state.play || null, raw: safe.raw, baseColumns: safe.baseColumns, steps: safe.steps };
+    const out = { app: 'databoard', version: 1, title: state.title, autoTitle: state.autoTitle === state.title ? state.title : undefined, fmt: state.fmt || undefined, subtitle: state.subtitle, theme: state.theme, style: state.style, brand: state.brand, source: state.source, importNote: state.importNote || '', columns: state.columns, rows: state.rows, charts: state.charts, filterFields: state.filterFields, pages: state.pages || null, marks: state.marks || [], params: state.params || [], click: state.click || 'filter', play: state.play || null, raw: safe.raw, baseColumns: safe.baseColumns, steps: safe.steps };
     DV.download(new Blob([JSON.stringify(out)], { type: 'application/json' }), safeName(state.title) + '.databoard.json');
     const pii = state.columns.map(c => c.name).filter(n => DV.isPerson(n, state.rows) || /地址|住址|生日|出生/.test(n));
     dirty = false; toast('專案檔已下載。下次用「開啟專案」可以接著編輯' + (rowCut ? '。注意：你刪掉或改掉的資料仍保留在專案檔的原始資料裡（這樣才能復原）；要完全拿掉，請按左上角的資料名稱，勾選「儲存專案時不保留原始資料」再存一次' : '') + (slim ? '。這份專案檔不含原始資料與清理紀錄' : '') + (pii.length ? '。注意：專案檔含完整資料，「' + pii.slice(0, 4).join('」「') + '」看起來是個人資料，交給別人之前請先刪除這些欄位' : '') + (safe.removed.length ? '。你刪除的欄位（' + safe.removed.join('、') + '）沒有存進專案檔' : '') + (safe.kept.length ? '。注意：' + safe.kept.join('、') + ' 雖然已刪除，但有計算欄位或補值步驟用到它，原始內容仍在專案檔裡' : ''), pii.length || safe.removed.length || safe.kept.length ? 9000 : 0);
   }
   function openProject(text) {
     let o; try { o = JSON.parse(text); } catch (e) { return toast('這不是資料看板的專案檔'); }
+    if (o && o.app === 'databoard-look') return lookImport(text);
     if (!o || o.app !== 'databoard' || !Array.isArray(o.columns) || !Array.isArray(o.rows) || !Array.isArray(o.charts)) return toast('這不是資料看板的專案檔');
     const safe = sanitize(o); if (!safe) return toast('這個專案檔的內容不完整或已損壞，沒有開啟，目前的內容沒有變動');
     if (state.charts.length && dirty && !confirm('開啟專案會取代目前的內容，尚未儲存的修改會消失。要繼續嗎？')) return;
@@ -6708,6 +6816,7 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
       if (s.agg !== undefined && !DV.AGG[s.agg]) delete s.agg;
       if (s.fields !== undefined) s.fields = Array.isArray(s.fields) ? s.fields.filter(f => typeof f === 'string') : [];
       s.o = isObj(s.o) ? s.o : {}; ['drill', 'drill2', 'drill3', 'tip', 'map', 'row2', 'row3', 'col2'].forEach(k => { if (s.o[k] !== undefined && typeof s.o[k] !== 'string') delete s.o[k]; }); delete s.dvBins; delete s.o.dvPartial; if (s.o.forecast !== undefined) { const fc = Math.round(+s.o.forecast); if (fc > 0) s.o.forecast = Math.min(24, fc); else delete s.o.forecast; }
+      if (s.o.err !== undefined && !Object.prototype.hasOwnProperty.call(DV.ERR_NAME, s.o.err)) delete s.o.err;
       if (s.o.notes !== undefined && !Array.isArray(s.o.notes)) delete s.o.notes;
       if (s.link !== undefined && !isObj(s.link)) delete s.link;
       if (s.advanced !== undefined && !isObj(s.advanced)) delete s.advanced;
@@ -6727,7 +6836,7 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
     return out;
   }
   function loadState(o) {
-    state.title = String(o.title || '未命名儀表板'); state.autoTitle = typeof o.autoTitle === 'string' ? o.autoTitle : ''; state.source = String(o.source || '');
+    state.title = String(o.title || '未命名儀表板'); state.autoTitle = typeof o.autoTitle === 'string' ? o.autoTitle : ''; { const f = DV.look.cleanTypes(o.fmt); state.fmt = Object.keys(f).length ? f : null; } state.source = String(o.source || '');
     const cleaned = Array.isArray(o.raw) && Array.isArray(o.baseColumns) && Array.isArray(o.steps) && o.steps.length;
     state.raw = cleaned ? o.raw : null; state.baseColumns = cleaned ? o.baseColumns : null; state.steps = cleaned ? o.steps : []; state.importNote = typeof o.importNote === 'string' ? o.importNote.slice(0, 600) : ''; sumKey = null;
     state.subtitle = String(o.subtitle || ''); state.theme = Object.prototype.hasOwnProperty.call(DV.THEMES, o.theme) ? o.theme : 'classic'; state.style = Object.prototype.hasOwnProperty.call(DV.STYLES, o.style) ? o.style : 'clean';
@@ -6772,6 +6881,7 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
     const aggCalc = () => { const fs = aggSel(), rep = $('#exRep'); try { aggRes = DV.buildAgg(state, dash.ctx, { fields: fs, min: +$('#exMin').value, who: $('#exWho') ? $('#exWho').value : '' }); $('#exUnit').textContent = $('#exWho') && $('#exWho').value ? '人' : '筆'; } catch (err) { console.error(err); aggRes = null; rep.textContent = '算不出彙總結果：' + err.message; return; }
       const n = aggRes.charts.filter(c => !DV.CHARTS[c.type].layout).length, same = aggRes.same || []; lockBtns(!n || same.length > 0); const li = a => a.map(x => '<li>「' + esc(x[0]) + '」：' + (typeof x[1] === 'number' ? '有 ' + fmt(x[1]) + ' 筆所在的組別人數太少，沒有放' : esc(x[1])) + '</li>').join('');
       rep.innerHTML = '<p>可以放入 <b>' + n + '</b> 張圖' + (!n ? '。' + (fs.length ? '收件人可以篩選的欄位越多，每一組的人數就越少；先取消勾選篩選欄位再試一次。' : '目前的圖都是一筆一點，或每一組人數太少；可以改放長條圖、折線圖或樞紐分析表。') + '</p>' : '，每張都用算好的數字重算過' + (aggRes.cut.length ? '；除了下面列出「少了一部分」的圖，結果都和原始資料一致。' : '，結果和原始資料一致。') + '</p>') + (aggRes.out.length ? '<p>不能放的 ' + aggRes.out.length + ' 張：</p><ul>' + li(aggRes.out) + '</ul>' : '') + (aggRes.cut.length ? '<p>少了一部分的圖（空出來的格子會標明，合計與百分比只算有列出的組別）：</p><ul>' + li(aggRes.cut) + '</ul>' : '') + (() => { const w = $('#exWho') ? $('#exWho').value : '', q = [...new Set([].concat(...aggRes.charts.map(c => [c.x, c.group])))].filter(f => { const c = f && col(f); return c && c.type === 'category' && f !== w && (c.card || 0) >= 8 && !DV.twLike(state.rows, f); }); return q.length ? '<p class="warn-line">' + q.map(f => '「' + esc(f) + '」有 ' + fmt(col(f).card) + ' 種').join('、') + '。如果每一種就是一個人，請在上面的「人數怎麼算」選它，工具才不會把個人的數字放進檔案。</p>' : ''; })() + '<p>你自己寫的標題、重點與註解會照原樣放進去，請確認裡面沒有寫到個人。這樣做能大幅降低認出個人的機會，但不保證完全匿名。</p>';
+      if (aggRes.noErr && aggRes.noErr.length) { const q = document.createElement('p'); q.textContent = '誤差線不會放進檔案，因為它會透露小組裡的數字有多分散：' + aggRes.noErr.map(x => '「' + x + '」').join('、') + '。'; rep.appendChild(q); }
       if (n && same.length) { const box = document.createElement('div'); box.className = 'warn-line'; box.innerHTML = '<b>有些組別裡每個人的答案都一樣</b>，看到合計就等於知道每一個人的答案：<ul>' + same.slice(0, 6).map(x => '<li>' + esc(x.where) + ' 的 ' + x.n + ' 筆，「' + esc(x.f) + '」全部是「' + esc(x.v) + '」</li>').join('') + '</ul>' + (same.length > 6 ? '<p>另外還有 ' + (same.length - 6) + ' 組。</p>' : '') + '<label><input type="checkbox" id="exSame"> 我確認這些可以讓收件人知道</label>'; rep.prepend(box); $('#exSame').addEventListener('change', e => lockBtns(!e.target.checked)); }
       // 哪一個篩選欄位讓最多資料被藏起來：資料不大時直接試算
       const lost = r => r.cut.reduce((t, x) => t + x[1], 0) + r.out.length * state.rows.length; if (fs.length && lost(aggRes) && state.rows.length * state.charts.length <= 20000) { const alt = fs.map(f => { try { return [f, lost(DV.buildAgg(state, dash.ctx, { fields: fs.filter(x => x !== f), min: +$('#exMin').value, who: $('#exWho') ? $('#exWho').value : '' }))]; } catch (e) { return [f, Infinity]; } }).sort((a, b) => a[1] - b[1])[0], gain = lost(aggRes) - alt[1]; if (gain > 0) { const q = document.createElement('p'); q.className = 'ex-gain'; q.textContent = '取消勾選「' + alt[0] + '」，各張圖合計可以多保留 ' + fmt(gain) + ' 筆。'; rep.appendChild(q); } }
@@ -6803,7 +6913,7 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
       } });
       if (!items.length) return toast('沒有可以放進簡報的圖表');
       const blob = await DV.makePptx({ title: state.title, subtitle: state.subtitle, org: state.brand.org || '', logo: DV.safeLogo(state.brand), cover: bc ? bc.bg : th.cover, coverInk: bc ? bc.ink : th.coverInk, lead: th.palette[0], palette: th.palette, dark: th.dark ? { page: th.paper, ink: th.ink, sub: th.ink2, line: th.line } : null, meta: (ag && ag.agg.total === null ? '只有彙總後的數字' : '共 ' + fmt(state.rows.length) + ' 筆資料' + (ag ? '（只有彙總後的數字）' : '')) + (state.source ? '　來源：' + state.source : '') + '　' + new Date().toLocaleDateString('zh-TW'), items }, { native }), pics = native ? items.filter(it => it.kind === 'chart' && !it.asNative).length : 0;
-      const file = safeName(state.title) + '.pptx'; DV.download(blob, file); toast('已下載「' + file + '」。每張圖的重點放在投影片的備忘稿' + (pics ? '。其中 ' + pics + ' 張仍是圖片，不能在 PowerPoint 修改：有預測、註解，或是散佈圖、箱形圖這類 PowerPoint 沒有對應的圖' : ''), pics ? 10000 : 6000);
+      const file = safeName(state.title) + '.pptx'; DV.download(blob, file); toast('已下載「' + file + '」。每張圖的重點放在投影片的備忘稿' + (pics ? '。其中 ' + pics + ' 張仍是圖片，不能在 PowerPoint 修改：有預測、誤差線、註解，或是散佈圖、箱形圖這類 PowerPoint 沒有對應的圖' : ''), pics ? 10000 : 6000);
     } catch (err) { console.error(err); toast('做不出 PowerPoint：' + err.message, 8000); }
   }
   /** 有些圖不能放進彙總檔：把空出來的位置補滿，不留一大塊空白。 */
