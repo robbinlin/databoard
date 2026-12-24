@@ -19,6 +19,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 .dv-chip{border:0;border-radius:999px;background:var(--ink);color:var(--card);padding:5px 12px;font-size:13px;cursor:pointer}
 .dv-chip:hover{opacity:.85}
 .dv-clear{border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);padding:4px 12px;font-size:13px;cursor:pointer}
+.dv-marks{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;padding-right:10px;border-right:1px solid var(--line)}.dv-mark{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden}.dv-mark button,.dv-markadd{border:0;background:none;color:var(--ink);font:inherit;font-size:13px;font-weight:600;padding:5px 11px;min-height:28px;cursor:pointer}.dv-mark .x{padding:5px 8px 5px 2px;color:var(--ink2);font-weight:400}.dv-mark button:hover,.dv-markadd:hover{text-decoration:underline;text-underline-offset:3px}.dv-mark.on{background:var(--ink);border-color:var(--ink)}.dv-mark.on button{color:var(--card)}.dv-markadd{border:1px dashed var(--line);border-radius:8px;color:var(--ink2)}.dv-tool[hidden]{display:none}.dv-printing .dv-marks{display:none!important}@media print{.dv-marks{display:none}}
 .dv-count,.dv-hint{font-size:13px;color:var(--ink2)}
 .dv-count{font-variant-numeric:tabular-nums}
 .dv-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:28px;gap:14px}
@@ -653,6 +654,7 @@ dialog.xwide:not(:has(.grade-wrap)):not(:has(.rows-wrap)){width:min(760px,94vw)}
 @media (max-width:1180px){.app:has(.inspector.closed){grid-template-columns:264px minmax(0,1fr)}}
 .insp-pane.insp-sec{border-top:0;padding-top:0;margin-top:0}
 .link-btn{margin:-4px 0 10px}.linked{margin:0 0 12px;padding:9px 12px;border:1px solid var(--u-line);border-radius:10px;background:var(--u-surface);font-size:12px;color:var(--u-ink2)}.linked b{display:flex;gap:7px;align-items:center;color:var(--u-ink);font-size:13.5px;font-weight:600}.linked span{display:block;margin-top:3px}.linked .w{color:var(--u-red)}.linked .linkbtn{margin:0}
+.bin-row{display:grid;grid-template-columns:2fr 1.4fr 1fr;gap:12px}.bin-row .f[hidden],.f[hidden]{display:none}.bin-list{margin:12px -4px 4px;padding:0 4px;max-height:300px;overflow:auto}.bin-list>div{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(60px,1fr) 64px;gap:12px;align-items:center;padding:4px 0}.bin-list input{width:100%;height:34px;border:1px solid transparent;border-radius:10px;background:var(--u-field);padding:0 10px;font-size:13.5px}.bin-list .rg,.bin-list .n{font-size:12px;color:var(--u-ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bin-list .n{text-align:right;font-variant-numeric:tabular-nums}.bin-list .bk{height:8px;border-radius:6px;background:var(--u-field);overflow:hidden}.bin-list .bk i{display:block;height:100%;background:var(--u-blue)}@media (max-width:640px){.bin-row{grid-template-columns:1fr}.bin-list .rg{display:none}.bin-list>div{grid-template-columns:1.4fr 1fr 60px}}
 
 </style>
 </head>
@@ -956,7 +958,9 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   DV.orderKeys = function (keys, natural) {
     const tail = keys.filter(k => k === BLANK || k === OTHER);
     let body = keys.filter(k => k !== BLANK && k !== OTHER);
+    const hint = !natural && body.length > 1 && (DV.orderHints || []).find(L => body.every(k => L.includes(k)));
     if (natural) body.sort();
+    else if (hint) body.sort((a, b) => hint.indexOf(a) - hint.indexOf(b));
     else if (body.length && body.every(k => !isNaN(toNum(k)))) body.sort((a, b) => toNum(a) - toNum(b));
     else if (body.length > 1 && ordinal(body)) body = ordinal(body);
     else if (body.length > 1) {
@@ -2232,6 +2236,30 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   };
 
   /** 依圖表需要的欄位，從勾選的欄位（不足時從全部欄位）自動指定。 */
+  /** 這張圖背後的資料。圖上有算好的數字時回傳那些數字（kind: 'shown'）；每一筆各畫一個點的圖回傳用到的資料列（'rows'）；數字卡沒有表格，回傳 null。 */
+  DV.dataKind = t => /^(scatter|bubble|strip|violin|table)$/.test(t) ? 'rows' : /^(kpi|gauge)$/.test(t) || !DV.CHARTS[t] || DV.CHARTS[t].layout ? null : 'shown';
+  DV.chartTable = function (spec, rows, ctx) {
+    const kind = DV.dataKind(spec.type); if (!kind) return null;
+    if (kind === 'rows') { const f = (spec.type === 'table' ? (spec.fields && spec.fields.length ? spec.fields : ctx.columns().slice(0, 12).map(c => c.name)) : ['x', 'y', 'size', 'group'].filter(k => DV.CHARTS[spec.type].slots.some(s => s.key === k)).map(k => spec[k])).filter((x, i, a) => x && a.indexOf(x) === i && ctx.type(x)); return f.length ? { kind, head: f, rows: rows.map(r => f.map(k => r[k])) } : null; }
+    const s = spec.type === 'twmap' ? Object.assign({}, spec, { type: 'hbar', topN: 0, sort: '', o: Object.assign({}, spec.o, { focus: null }) }) : spec, res = DV.buildChart(s, rows, ctx), o = res.option, X = spec.x || '類別', G = spec.group || '分組', M = /^(corr|radar|histogram)$/.test(s.type) ? '' : DV.measureLabel(/^(sunburst|sankey)$/.test(s.type) && spec.y ? Object.assign({}, spec, { agg: 'sum' }) : spec); // 旭日圖與桑基圖一律畫總和
+    const num = v => typeof v === 'number' && Number.isFinite(v) ? +v.toPrecision(12) : v === undefined || v === '-' ? null : v, val = d => num(d && typeof d === 'object' && !Array.isArray(d) ? d.value : d), arr = v => [].concat(v || []);
+    if (!o) {
+      if (s.type !== 'pivot' || !res.html || !/<table/.test(res.html)) return null;
+      const t = document.createElement('template'); t.innerHTML = res.html; const tr = [...t.content.querySelectorAll('tr')].map(r => [...r.children].map(c => { const v = c.textContent.trim(), n = c.tagName === 'TD' ? v.replace(/,/g, '') : ''; return /^-?\d+(\.\d+)?$/.test(n) ? +n : v; }));
+      return tr.length > 1 ? { kind, head: tr[0].map(String), rows: tr.slice(1).filter(r => r.length === tr[0].length) } : null;
+    }
+    const ser = arr(o.series), axes = arr(o.xAxis).concat(arr(o.yAxis)).filter(a => a && a.type === 'category' && Array.isArray(a.data)), label = d => String(d && typeof d === 'object' ? d.value : d);
+    if (/^(pie|donut|funnel|treemap)$/.test(s.type)) return { kind, head: [X, M], rows: ser[0].data.map(d => [d.name, val(d)]) };
+    if (s.type === 'sunburst') return { kind, head: [X, G, M], rows: [].concat(...ser[0].data.map(d => arr(d.children).map(c => [d.name, c.name, val(c)]))) };
+    if (s.type === 'sankey') { const nm = v => String(v).replace(/^[A-Z]\u0001/, ''); return { kind, head: [X, G, M], rows: arr(ser[0].links || ser[0].edges).map(l => [nm(l.source), nm(l.target), num(l.value)]) }; }
+    if (s.type === 'radar') { const ind = arr(arr(o.radar)[0].indicator).map(i => i.name); return { kind, head: ['項目'].concat(ser[0].data.map(d => d.name)), rows: ind.map((n, i) => [n].concat(ser[0].data.map(d => num(d.value[i])))) }; }
+    if (s.type === 'heatmap' || s.type === 'corr') { const xs = arr(o.xAxis)[0].data.map(label), ys = arr(o.yAxis)[0].data.map(label), at = new Map(ser[0].data.map(d => { const v = Array.isArray(d) ? d : d.value; return [v[0] + '|' + v[1], num(v[2])]; })); return { kind, head: [s.type === 'corr' ? '欄位' : G + ' \\ ' + X].concat(xs), rows: ys.map((y, j) => [y].concat(xs.map((x, i) => at.has(i + '|' + j) ? at.get(i + '|' + j) : null))) }; }
+    if (!axes.length) return null; const cats = axes[0].data.map(label);
+    if (s.type === 'boxplot') return { kind, head: [spec.x || '分組', '下鬚', '第一四分位數', '中位數', '第三四分位數', '上鬚'], rows: ser[0].data.map((d, i) => [cats[i]].concat((Array.isArray(d) ? d : d.value).slice(-5).map(num))) };
+    if (s.type === 'waterfall') return { kind, head: [X, M], rows: ser[0].data.map((d, i) => { const v = Array.isArray(d) ? d : d.value; return [cats[i], num(v[3])]; }) };
+    const seen = new Set(), cols = ser.filter(x => (x.type === 'bar' || x.type === 'line') && Array.isArray(x.data) && x.data.length === cats.length && !seen.has(x.name) && seen.add(x.name)); if (!cols.length) return null;
+    return { kind, head: [X].concat(cols.map(c => (c.name || M || '數值') + (s.type === 'percent' ? '（%）' : ''))), rows: cats.map((c, i) => [c].concat(cols.map(k => { const v = val(k.data[i]); return Array.isArray(v) ? num(v[1]) : v; }))) };
+  };
   DV.autoAssign = function (type, spec, picked, all) {
     const def = DV.CHARTS[type], used = new Set();
     def.slots.forEach(s => { if (!s.multi && spec[s.key]) used.add(spec[s.key]); });
@@ -2695,6 +2723,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     const pageNames = () => Array.isArray(state.pages) && state.pages.length > 1 ? state.pages : null;
     // 分頁編號超出範圍（例如刪掉分頁或套用範本之後）時收回來，避免圖表消失
     const normPages = () => { const n = pageNames() ? state.pages.length : 1; for (const c of state.charts) { const p = Math.min(n - 1, Math.max(0, c.page | 0)); if (p) c.page = p; else delete c.page; } if (page > n - 1) page = n - 1; };
+    const shownBy = new Map();
     const drill = new Map(), DRILL_TYPES = ['bar', 'hbar', 'lollipop', 'pie', 'donut', 'treemap', 'funnel', 'twmap'];
     root.classList.add('dv-root');
     root.innerHTML = '<div class="dv-pages" role="tablist" aria-label="分頁" hidden></div><div class="dv-filters"></div><div class="dv-grid"></div>';
@@ -2722,7 +2751,9 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       if (!cache[k]) { let a = null, b = null; for (const r of state.rows) { const v = r[field]; if (!v) continue; if (a === null || v < a) a = v; if (b === null || v > b) b = v; } const days = a ? (Date.parse(b) - Date.parse(a)) / 864e5 : 0; cache[k] = days > 365 * 4 ? 'year' : days > 92 ? 'month' : 'day'; }
       return cache[k];
     }
+    const hints = () => { DV.orderHints = state.columns.map(c => c.order).filter(o => Array.isArray(o) && o.length > 1); };
     function keyOrder(field, bucket) {
+      hints();
       const k = 'k|' + field + '|' + (bucket || '');
       if (!cache[k]) { const seen = new Set(); for (const r of state.rows) seen.add(DV.dimKey(r[field], bucket)); cache[k] = DV.orderKeys([...seen], !!bucket); }
       return cache[k];
@@ -2776,6 +2807,13 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       refresh();
     }
 
+    // 書籤：記住一組篩選與分頁。無限大不能存進 JSON，所以沒填的上下限記成 null
+    const packFilters = () => filters.map(f => f.range ? { field: f.field, range: f.range.slice(0, 2).map(v => Number.isFinite(v) ? v : null), last: f.range.length > 2 ? !!f.range[2] : undefined, manual: f.manual || undefined, label: f.label } : { field: f.field, bucket: f.bucket || null, values: f.values.slice() });
+    const sigOf = fs => JSON.stringify((fs || []).map(f => f.range ? [f.field, f.range] : [f.field, f.bucket || null, f.values.slice().sort()]).sort((a, b) => a[0] < b[0] ? -1 : 1));
+    function applyMark(m) {
+      filters = DV.cleanMarks([m], state.columns).reduce((a, x) => a.concat(x.filters), []).map(f => f.range ? { field: f.field, range: [f.range[0] === null ? -Infinity : f.range[0], f.range[1] === null ? Infinity : f.range[1]].concat(f.last === undefined ? [] : [f.last]), manual: f.manual, label: f.label } : { field: f.field, bucket: f.bucket, values: f.values.slice() });
+      if (pageNames() && m.page < state.pages.length && m.page !== page) { page = m.page; if (hooks.onPage) hooks.onPage(page); } refresh();
+    }
     function renderBar() {
       const fields = (state.filterFields || []).filter(f => colType(f));
       let h = '';
@@ -2792,6 +2830,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         const n = DV.filterRows(state.rows, filters).length;
         h += '<button class="dv-clear">清除篩選</button><span class="dv-count">符合 ' + fmt(n) + ' / ' + fmt(state.rows.length) + ' 筆</span>';
       } else if (state.charts.length) h += '<span class="dv-hint">點圖表上的長條、扇形或資料點，可以篩選其他圖表</span>';
+      const marks = state.marks || [], now = filters.length ? sigOf(packFilters()) : '';
+      if (marks.length || (hooks.markEdit && filters.length)) h = '<span class="dv-marks" role="group" aria-label="書籤">' + marks.map((m, i) => { const on = !!now && sigOf(m.filters) === now; return '<span class="dv-mark' + (on ? ' on' : '') + '"><button type="button" data-mark="' + i + '" aria-pressed="' + on + '" title="套用這組篩選' + (hooks.markEdit ? '；點兩下可以改名' : '') + '">' + esc(m.name) + '</button>' + (hooks.markEdit ? '<button type="button" class="x" data-markdel="' + i + '" title="刪除這個書籤" aria-label="刪除書籤 ' + esc(m.name) + '">×</button>' : '') + '</span>'; }).join('') + (hooks.markEdit && filters.length && marks.length < 20 && !marks.some(m => sigOf(m.filters) === now) ? '<button type="button" class="dv-markadd" title="把目前這組篩選存成按鈕，之後按一下就能切回來">＋ 存成書籤</button>' : '') + '</span>' + h;
       bar.innerHTML = h;
       bar.hidden = !h;
     }
@@ -2804,7 +2844,13 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       if (s.value) filters.push({ field: f, bucket: b || null, values: [s.value] });
       refresh();
     });
+    bar.addEventListener('dblclick', e => { const b = e.target.closest('[data-mark]'); if (b && hooks.markEdit) hooks.markEdit('rename', +b.dataset.mark); });
     bar.addEventListener('click', e => {
+      const mk = e.target.closest('[data-mark]'), md = e.target.closest('[data-markdel]');
+      // 點兩下是改名：第二下不要重畫，否則按鈕被換掉就收不到
+      if (mk) { if (e.detail > 1) return; const m = (state.marks || [])[+mk.dataset.mark]; if (m) { if (mk.getAttribute('aria-pressed') !== 'true') applyMark(m); else if (!hooks.markEdit) { filters = []; refresh(); } } return; }
+      if (md && hooks.markEdit) return hooks.markEdit('del', +md.dataset.markdel);
+      if (e.target.closest('.dv-markadd') && hooks.markEdit) return hooks.markEdit('add', -1, { filters: packFilters(), page });
       const chip = e.target.closest('.dv-chip');
       if (chip) { filters.splice(+chip.dataset.i, 1); refresh(); }
       else if (e.target.closest('.dv-clear')) { filters = []; refresh(); }
@@ -2888,6 +2934,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       const spec = dVal === undefined ? spec0 : Object.assign({}, spec0, { x: dField, bucket: null, title: '', topN: spec0.topN, o: Object.assign({}, spec0.o, { focus: null, focusNote: '', notes: [], autoHead: false, insightText: '', overviewText: '', multi: false }) });
       const rowsOf = s => { const rs = rowsFor(s); return dVal === undefined ? rs : rs.filter(r => DV.dimKey(r[spec0.x], dBucket) === dVal); };
       const def = DV.CHARTS[spec.type] || {};
+      hints(); shownBy.set(spec0.id, () => [spec, rowsOf(spec)]);
+      const dBtn = card.querySelector('[data-act="csv"]'); if (dBtn) dBtn.hidden = !(hooks.tools ? DV.dataKind(spec.type) : DV.dataKind(spec.type) === 'shown');
       place(card, spec);
       card.className = 'dv-card k-' + spec.type + (def.layout ? ' is-layout t-' + spec.type : '') + (!def.layout && !listens(spec) ? ' unlinked' : '') + (hooks.isSelected && hooks.isSelected(spec.id) ? ' is-selected' : '') + (card.classList.contains('on') ? ' on' : '') + (pageNames() && (spec0.page | 0) !== page ? ' off-page' : '');
       const body = card.querySelector('.dv-card-body'), title = card.querySelector('.dv-card-title');
@@ -2980,14 +3028,24 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       if (s !== sig) {
         sig = s;
         inst.forEach(e => e.chart.dispose()); inst.clear();
-        grid.innerHTML = state.charts.map(c => '<section class="dv-card" tabindex="0" role="group" data-id="' + esc(c.id) + '"><header class="dv-card-head"><h3 class="dv-card-title"></h3><div class="dv-card-tools">' + (hooks.tools ? hooks.tools(c) : '<button class="dv-tool" data-act="png" title="下載這張圖的 PNG 圖片">下載圖片</button>') + '</div></header><p class="dv-card-insight" hidden></p><div class="dv-card-body"></div><p class="dv-card-note" hidden></p></section>').join('');
+        grid.innerHTML = state.charts.map(c => '<section class="dv-card" tabindex="0" role="group" data-id="' + esc(c.id) + '"><header class="dv-card-head"><h3 class="dv-card-title"></h3><div class="dv-card-tools">' + (hooks.tools ? hooks.tools(c) : '<button class="dv-tool" data-act="png" title="下載這張圖的 PNG 圖片">下載圖片</button><button class="dv-tool" data-act="csv" title="下載圖上的數字（CSV，可用 Excel 開啟）">下載資料</button>') + '</div></header><p class="dv-card-insight" hidden></p><div class="dv-card-body"></div><p class="dv-card-note" hidden></p></section>').join('');
       }
       refresh();
     }
     grid.addEventListener('click', e => {
       const b = e.target.closest('[data-act="png"]');
       if (b) { e.stopPropagation(); png(b.closest('.dv-card').dataset.id); }
+      const c = e.target.closest('[data-act="csv"]'); if (c) { e.stopPropagation(); csv(c.closest('.dv-card').dataset.id); }
     });
+    /** 下載這張圖背後的資料（目前篩選與下鑽的狀態）。開頭是 = + @ 的文字加上單引號，避免試算表當成公式執行。 */
+    function csv(id) {
+      const get = shownBy.get(id), spec = state.charts.find(c => c.id === id); if (!get || !spec) return false;
+      const t = DV.chartTable(get()[0], get()[1], ctx), say = m => { if (hooks.say) hooks.say(m); }; if (!t || !t.rows.length) { say('這張圖目前沒有可以下載的資料'); return false; }
+      const cell = v => { if (v === null || v === undefined) return ''; let s = String(v); if (typeof v === 'string' && /^[=+@\t\r]|^-(?!\d)/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+      const el = grid.querySelector('.dv-card[data-id="' + id + '"] .dv-card-title'), name = ((el && el.textContent.trim()) || DV.autoTitle(spec)).replace(/[\\/:*?"<>|]/g, '_').slice(0, 80);
+      DV.download(new Blob(['\uFEFF' + [t.head].concat(t.rows).map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }), name + '.csv');
+      say(t.kind === 'rows' ? '已下載這張圖用到的 ' + fmt(t.rows.length) + ' 筆資料列' : '已下載圖上的數字（' + fmt(t.rows.length) + ' 列）' + (filters.length && listens(spec) ? '，已套用目前的篩選' : '')); return true;
+    }
 
     /** 把圖表連同標題輸出成高解析 PNG。 */
     function png(id) {
@@ -3047,10 +3105,22 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     return { bg: c, ink: 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2] > 0.4 ? '#12161d' : '#ffffff' };
   };
   DV.safeLogo = brand => brand && typeof brand.logo === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(brand.logo) ? brand.logo : '';
+  /** 書籤可能來自別人的專案檔：只留下型態正確、欄位還在的篩選。 */
+  DV.cleanMarks = function (list, columns) {
+    const type = f => { const c = columns.find(c => c.name === f); return c && c.type; };
+    return (Array.isArray(list) ? list : []).slice(0, 20).map(m => {
+      if (!m || typeof m !== 'object' || typeof m.name !== 'string' || !Array.isArray(m.filters)) return null;
+      const ok = v => v === null || (typeof v === 'number' && Number.isFinite(v));
+      const fs = m.filters.slice(0, 30).map(f => { if (!f || typeof f !== 'object' || typeof f.field !== 'string' || !type(f.field)) return null;
+        if (f.range) return type(f.field) === 'number' && Array.isArray(f.range) && f.range.length >= 2 && ok(f.range[0]) && ok(f.range[1]) ? { field: f.field, range: [f.range[0], f.range[1]], last: f.last === undefined ? undefined : !!f.last, manual: f.manual ? true : undefined, label: String(f.label || '').slice(0, 60) } : null;
+        const vs = Array.isArray(f.values) ? f.values.filter(v => typeof v === 'string').slice(0, 500) : []; return vs.length ? { field: f.field, bucket: /^(year|quarter|month|week|day)$/.test(f.bucket) ? f.bucket : null, values: vs } : null; }).filter(Boolean);
+      return fs.length ? { name: m.name.slice(0, 30), page: Number.isInteger(m.page) && m.page > 0 && m.page < 12 ? m.page : 0, filters: fs } : null;
+    }).filter(Boolean);
+  };
   DV.mount = function (el, packed) {
     const names = packed.columns.map(c => c.name);
     const rows = packed.data.map(a => { const r = {}; for (let i = 0; i < names.length; i++) r[names[i]] = a[i]; return r; });
-    const state = { title: packed.title, pages: Array.isArray(packed.pages) ? packed.pages.filter(n => typeof n === 'string').slice(0, 12) : null, columns: packed.columns, rows, charts: packed.charts, filterFields: packed.filterFields || [], theme: packed.theme, style: packed.style, brand: packed.brand || {} };
+    const state = { title: packed.title, pages: Array.isArray(packed.pages) ? packed.pages.filter(n => typeof n === 'string').slice(0, 12) : null, columns: packed.columns, rows, charts: packed.charts, filterFields: packed.filterFields || [], marks: DV.cleanMarks(packed.marks, packed.columns), theme: packed.theme, style: packed.style, brand: packed.brand || {} };
     const brand = packed.brand || {}, logo = DV.safeLogo(brand), org = String(brand.org || '');
     el.innerHTML = '<header class="dv-view-head"><div class="dv-view-in"><div class="dv-brand"' + (logo || org ? '' : ' hidden') + '>' + (logo ? '<img alt="" src="' + logo + '">' : '') + '<span></span></div><h1></h1><p class="dv-view-sub"></p><p class="dv-view-meta"></p>' +
       '<button type="button" class="dv-play" title="一次只看一張圖，用方向鍵換頁">逐張播放</button><button type="button" class="dv-scrollbtn" title="像讀一篇報導：往下捲，圖表跟著文字變化">捲動閱讀</button><button type="button" class="dv-print" title="用瀏覽器的列印功能，目的地選「另存為 PDF」">列印或存成 PDF</button></div></header><div class="dv-view-body"></div>';
@@ -3319,7 +3389,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     const rows = st.rows, col = step.col, c = st.columns.find(x => x.name === col);
     let n = 0;
     switch (step.op) {
-      case 'replace': for (const r of rows) { const v = r[col]; if (!isNull(v) && Object.prototype.hasOwnProperty.call(step.map, v)) { r[col] = step.map[v]; n++; } } break;
+      case 'replace': if (c && Array.isArray(c.order)) c.order = c.order.map(v => Object.prototype.hasOwnProperty.call(step.map, v) ? step.map[v] : v).filter((v, i, a) => a.indexOf(v) === i); for (const r of rows) { const v = r[col]; if (!isNull(v) && Object.prototype.hasOwnProperty.call(step.map, v)) { r[col] = step.map[v]; n++; } } break;
       case 'nullify': { const s = new Set(step.values); for (const r of rows) if (!isNull(r[col]) && s.has(r[col])) { r[col] = null; n++; } break; }
       case 'range': for (const r of rows) { const v = r[col]; if (typeof v === 'number' && ((step.min !== null && v < step.min) || (step.max !== null && v > step.max))) { r[col] = null; n++; } } break;
       case 'toDate': for (const r of rows) { const v = r[col]; if (isNull(v)) continue; const d = DV.toDateLoose(v); if (!d) { r[col] = null; n++; } else r[col] = d; } if (c) c.type = 'date'; break;
@@ -3353,7 +3423,13 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       case 'dedupe': { const seen = new Set(), keep = []; for (const r of rows) { const k = JSON.stringify(st.columns.map(x => r[x.name])); if (seen.has(k)) n++; else { seen.add(k); keep.push(r); } } st.rows = keep; break; }
       case 'dropCol': { const i = st.columns.findIndex(x => x.name === col); if (i >= 0) { st.columns.splice(i, 1); for (const r of rows) delete r[col]; n = rows.length; } break; }
       case 'renameCol': { const to = String(step.to || '').trim(); if (c && to && !st.columns.some(x => x.name === to) && !/^(__proto__|constructor|prototype)$/.test(to)) { c.name = to; for (const r of rows) { r[to] = r[col]; delete r[col]; } n = rows.length; } break; }
-      case 'formula': { const f = C.compile(step.expr, st.columns); if (f && step.name && !st.columns.some(x => x.name === step.name)) { for (const r of rows) { const v = f(r); r[step.name] = v; if (v !== null) n++; } st.columns.push({ name: step.name, type: 'number', card: 0 }); } break; }
+      case 'formula': { const f = C.compile(step.expr, st.columns); if (f && step.name && !st.columns.some(x => x.name === step.name)) { for (const r of rows) { const v = f(r); r[step.name] = v; if (v !== null) n++; } st.columns.push(Object.assign({ name: step.name, type: f.type, card: 0 }, f.order && f.order.length > 1 ? { order: f.order } : {})); } break; }
+      case 'bin': {
+        const cuts = Array.isArray(step.cuts) ? step.cuts : [], lb = Array.isArray(step.labels) ? step.labels : [], nm = String(step.name || '').trim();
+        if (!c || c.type !== 'number' || !nm || /^(__proto__|constructor|prototype)$/.test(nm) || st.columns.some(x => x.name === nm) || !cuts.length || cuts.length > 40 || lb.length !== cuts.length + 1 || cuts.some((v, i) => typeof v !== 'number' || !Number.isFinite(v) || (i && v <= cuts[i - 1])) || lb.some(v => typeof v !== 'string' || !v.trim())) break;
+        for (const r of rows) { const v = r[col]; if (typeof v !== 'number') r[nm] = null; else { r[nm] = lb[C.binOf(v, cuts)]; n++; } }
+        st.columns.push({ name: nm, type: 'category', card: 0, order: lb.filter((v, i, a) => a.indexOf(v) === i) }); break;
+      }
       case 'fill': {
         const have = rows.filter(r => !isNull(r[col])).map(r => r[col]);
         let v = step.value;
@@ -3378,27 +3454,88 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   const recount = st => st.columns.forEach(c => { const s = new Set(); for (const r of st.rows) { if (r[c.name] !== null) s.add(r[c.name]); if (s.size > 1000) break; } c.card = s.size; });
   /**
    * 計算欄位的算式：只認得 [欄名]、數字、+ - * / 與括號，自己解析、不用 eval。
-   * 回傳 row => 數值或 null（用到的欄位有遺漏、或除以 0 時為 null）；算式有錯時回傳 null，錯誤訊息放在 C.compile.error。
+   * 也認得 IF(條件, 結果, 結果)、AND、OR、> < >= <= = <> 與加引號的文字。
+   * 回傳 row => 值或 null（用到的欄位有遺漏、或除以 0 時為 null），.type 是結果的欄位型態、.order 是文字結果的順序；算式有錯時回傳 null，錯誤訊息放在 C.compile.error。
    */
   C.compile = function (expr, columns) {
     const src = String(expr || ''), toks = []; let i = 0; C.compile.error = '';
     const fail = m => { C.compile.error = m; return null; };
+    if (src.length > 2000) return fail('算式太長了，請拆成幾個計算欄位');
+    const ONE = { '＋': '+', '－': '-', '×': '*', '＊': '*', '÷': '/', '／': '/', '（': '(', '）': ')', '，': ',', '＞': '>', '＜': '<', '＝': '=', '！': '!' };
+    const QUOTE = { '"': '"“”＂', '“': '"“”＂', '”': '"“”＂', '＂': '"“”＂', "'": "'‘’", '‘': "'‘’", '’': "'‘’", '「': '」' };
     while (i < src.length) {
       const ch = src[i];
       if (/\s/.test(ch)) { i++; continue; }
-      if (ch === '[' || ch === '［') { const j = src.slice(i + 1).search(/[\]］]/); if (j < 0) return fail('少了右方括號 ]'); const name = src.slice(i + 1, i + 1 + j).trim(), c = columns.find(x => x.name === name); if (!c) return fail('找不到欄位「' + name + '」'); if (c.type !== 'number') return fail('「' + name + '」不是數值欄位，不能拿來計算'); toks.push({ t: 'col', v: name }); i += j + 2; continue; }
+      if (ch === '[' || ch === '［') { const j = src.slice(i + 1).search(/[\]］]/); if (j < 0) return fail('少了右方括號 ]'); const name = src.slice(i + 1, i + 1 + j).trim(), c = columns.find(x => x.name === name); if (!c) return fail('找不到欄位「' + name + '」'); toks.push({ t: 'col', v: name, ty: c.type === 'number' ? 'num' : c.type === 'date' ? 'date' : 'text' }); i += j + 2; continue; }
+      if (QUOTE[ch]) { let j = i + 1; while (j < src.length && !QUOTE[ch].includes(src[j])) j++; if (j >= src.length) return fail('少了右邊的引號'); toks.push({ t: 'str', v: src.slice(i + 1, j).trim() }); i = j + 1; continue; }
       const m = /^\d+(\.\d+)?/.exec(src.slice(i)); if (m) { toks.push({ t: 'num', v: +m[0] }); i += m[0].length; continue; }
-      const op = { '＋': '+', '－': '-', '×': '*', '＊': '*', '÷': '/', '／': '/', '（': '(', '）': ')' }[ch] || ch;
-      if ('+-*/()'.includes(op)) { toks.push({ t: op }); i++; continue; }
-      return fail('看不懂「' + ch + '」。欄位請用方括號包起來，例如 [期中考] * 0.4 + [期末考] * 0.6');
+      const w = /^(IF|AND|OR)(?=\s*[(（])/i.exec(src.slice(i)); if (w) { toks.push({ t: 'fn', v: w[1].toUpperCase() }); i += w[1].length; continue; }
+      if (ch === '≥' || ch === '≤' || ch === '≠') { toks.push({ t: 'cmp', v: { '≥': '>=', '≤': '<=', '≠': '<>' }[ch] }); i++; continue; }
+      const op = ONE[ch] || ch, nx = ONE[src[i + 1]] || src[i + 1];
+      if (op === '>' || op === '<' || op === '=' || (op === '!' && nx === '=')) { const two = nx === '=' || (op === '<' && nx === '>'); toks.push({ t: 'cmp', v: op === '!' ? '<>' : op === '=' ? '=' : two ? op + nx : op }); i += two ? 2 : 1; continue; }
+      if ('+-*/(),'.includes(op)) { toks.push({ t: op }); i++; continue; }
+      return fail('看不懂「' + ch + '」。欄位請用方括號包起來，例如 [期中考] * 0.4 + [期末考] * 0.6；文字請加引號，例如 "及格"');
     }
     if (!toks.length) return fail('請輸入算式');
-    let p = 0; const peek = () => toks[p] && toks[p].t;
-    function atom() { const k = toks[p++]; if (!k) throw new Error('算式不完整'); if (k.t === 'num') { const v = k.v; return () => v; } if (k.t === 'col') { const n = k.v; return r => { const v = r[n]; return typeof v === 'number' ? v : null; }; } if (k.t === '(') { const e = sum(); if (peek() !== ')') throw new Error('少了右括號 )'); p++; return e; } if (k.t === '-') { const e = atom(); return r => { const v = e(r); return v === null ? null : -v; }; } throw new Error('算式裡多了一個「' + k.t + '」'); }
-    const bin = (a, b, f) => r => { const x = a(r), y = b(r); if (x === null || y === null) return null; const v = f(x, y); return Number.isFinite(v) ? +v.toPrecision(13) : null; };
+    // 每個節點：ty 是結果的種類（num 數值、text 文字、date 日期、bool 條件、none 空白），f 是 row => 值
+    let p = 0; const peek = () => toks[p] && toks[p].t, EG = 'IF([分數] >= 60, "及格", "不及格")';
+    const num = n => { if (n.ty === 'num') return n.f; if (n.ty === 'bool') throw new Error('條件要放在 IF 裡面，例如 ' + EG); if (n.col) throw new Error('「' + n.col + '」不是數值欄位，不能拿來計算'); throw new Error('文字不能拿來計算'); };
+    const close = what => { if (peek() !== ')') throw new Error(what); p++; };
+    function fn(name) {
+      p++; const a = [expr0()]; while (peek() === ',') { p++; a.push(expr0()); } close(name + ' 少了右括號 )');
+      if (name !== 'IF') { if (a.length < 2) throw new Error(name + ' 裡面至少要有兩個條件，用逗號隔開'); if (a.some(x => x.ty !== 'bool')) throw new Error(name + ' 裡面每一項都要是條件，例如 [分數] >= 60'); const stop = name === 'OR'; return { ty: 'bool', f: r => { let miss = false; for (const x of a) { const v = x.f(r); if (v === stop) return stop; if (v === null) miss = true; } return miss ? null : !stop; } }; }
+      if (a.length !== 3) throw new Error('IF 需要三個部分：條件、成立時的結果、不成立時的結果，例如 ' + EG);
+      if (a[0].ty !== 'bool') throw new Error('IF 的第一個部分要是條件，例如 [分數] >= 60');
+      const [c, x, y] = a; if (x.ty === 'bool' || y.ty === 'bool') throw new Error('IF 的結果不能是條件');
+      if (x.ty === 'none' && y.ty === 'none') throw new Error('IF 的兩個結果不能都是空白');
+      if (x.ty !== 'none' && y.ty !== 'none' && x.ty !== y.ty) throw new Error('IF 的兩個結果要是同一種：都是數字，或都是加引號的文字');
+      return { ty: x.ty === 'none' ? y.ty : x.ty, vals: x.vals && y.vals ? x.vals.concat(y.vals) : null, f: r => { const v = c.f(r); return v === null ? null : v ? x.f(r) : y.f(r); } };
+    }
+    function atom() {
+      const k = toks[p++]; if (!k) throw new Error('算式不完整');
+      if (k.t === 'num') { const v = k.v; return { ty: 'num', f: () => v }; }
+      if (k.t === 'str') { const v = k.v; return v === '' ? { ty: 'none', vals: [], f: () => null } : { ty: 'text', lit: v, vals: [v], f: () => v }; }
+      if (k.t === 'col') { const n = k.v; return k.ty === 'num' ? { ty: 'num', col: n, f: r => { const v = r[n]; return typeof v === 'number' ? v : null; } } : { ty: k.ty, col: n, f: r => { const v = r[n]; return v === null || v === undefined || v === '' ? null : String(v); } }; }
+      if (k.t === 'fn') return fn(k.v);
+      if (k.t === '(') { const e = expr0(); close('少了右括號 )'); return e; }
+      if (k.t === '-') { const e = num(atom()); return { ty: 'num', f: r => { const v = e(r); return v === null ? null : -v; } }; }
+      throw new Error('算式裡多了一個「' + (k.v !== undefined ? k.v : k.t) + '」');
+    }
+    const bin = (a, b, f) => { const u = num(a), w = num(b); return { ty: 'num', f: r => { const x = u(r), y = w(r); if (x === null || y === null) return null; const v = f(x, y); return Number.isFinite(v) ? +v.toPrecision(13) : null; } }; };
     function prod() { let a = atom(); while (peek() === '*' || peek() === '/') { const o = toks[p++].t, b = atom(); a = bin(a, b, o === '*' ? (x, y) => x * y : (x, y) => y === 0 ? NaN : x / y); } return a; }
     function sum() { let a = prod(); while (peek() === '+' || peek() === '-') { const o = toks[p++].t, b = prod(); a = bin(a, b, o === '+' ? (x, y) => x + y : (x, y) => x - y); } return a; }
-    try { const f = sum(); if (p < toks.length) throw new Error('算式在「' + (toks[p].v !== undefined ? toks[p].v : toks[p].t) + '」附近看不懂，是不是少了運算符號？'); if (!toks.some(k => k.t === 'col')) throw new Error('算式裡至少要用到一個欄位'); return f; } catch (e) { return fail(e.message); }
+    function compare(a, b, o) {
+      if (a.ty === 'bool' || b.ty === 'bool') throw new Error('一次只能比較兩個值。要同時符合兩個條件請用 AND，例如 AND([分數] >= 60, [分數] < 80)');
+      if (a.ty === 'none' || b.ty === 'none') throw new Error('不能和空白比較。沒有填的資料，結果會自動是遺漏值');
+      const lit = (d, t) => { if (t.lit === undefined) return t; const v = DV.toDateLoose(t.lit); if (!v) throw new Error('「' + t.lit + '」看不出是日期，請寫成 "2026-01-31"'); return { ty: 'date', f: () => v }; };
+      if (a.ty === 'date' && b.ty === 'text') b = lit(a, b); else if (b.ty === 'date' && a.ty === 'text') a = lit(b, a);
+      if (a.ty !== b.ty) { const n = a.ty === 'num' ? a : b, t = a.ty === 'num' ? b : a; if (n.ty === 'num' && t.lit !== undefined) throw new Error((n.col ? '「' + n.col + '」是數值欄位，' : '') + '和數字比較時不要加引號'); if (n.ty === 'num' && t.col) throw new Error('「' + t.col + '」不是數值欄位，比較的內容要加引號，例如 [' + t.col + '] = "…"'); throw new Error('不同種類的內容不能比較'); }
+      if (a.ty === 'text' && o !== '=' && o !== '<>') throw new Error('文字只能用 = 或 <> 比較');
+      const fix = a.ty === 'num' ? v => +v.toPrecision(13) : v => v.trim(), T = { '=': (x, y) => x === y, '<>': (x, y) => x !== y, '>': (x, y) => x > y, '<': (x, y) => x < y, '>=': (x, y) => x >= y, '<=': (x, y) => x <= y }[o], u = a.f, w = b.f;
+      return { ty: 'bool', f: r => { const x = u(r), y = w(r); return x === null || y === null ? null : T(fix(x), fix(y)); } };
+    }
+    function expr0() { let a = sum(); while (peek() === 'cmp') { const o = toks[p++].v; a = compare(a, sum(), o); } return a; }
+    try {
+      const n = expr0(); if (p < toks.length) throw new Error('算式在「' + (toks[p].v !== undefined ? toks[p].v : toks[p].t) + '」附近看不懂，是不是少了運算符號？');
+      if (!toks.some(k => k.t === 'col')) throw new Error('算式裡至少要用到一個欄位');
+      if (n.ty === 'bool' || n.col) num(n); if (n.ty === 'none') throw new Error('算式的結果是空白');
+      const f = n.f; f.type = n.ty === 'num' ? 'number' : n.ty === 'date' ? 'date' : 'category'; f.order = n.ty === 'text' && n.vals ? n.vals.filter((v, k, a) => a.indexOf(v) === k) : null; return f;
+    } catch (e) { return fail(e.message); }
+  };
+  /** 數值分組：切點把數線切成幾段，每段一個名稱；剛好等於切點的值算在上面那一組。 */
+  C.binLabels = function (cuts, ints) {
+    const n = v => String(+v.toPrecision(12)), k = cuts.length; if (!k) return [];
+    const whole = ints && cuts.every(Number.isInteger);
+    return ['未滿 ' + n(cuts[0])].concat(cuts.slice(0, -1).map((c, i) => whole ? (cuts[i + 1] - 1 === c ? n(c) : n(c) + '–' + n(cuts[i + 1] - 1)) : n(c) + '～未滿 ' + n(cuts[i + 1])), [n(cuts[k - 1]) + ' 以上']);
+  };
+  C.binOf = (v, cuts) => { let i = 0; while (i < cuts.length && v >= cuts[i]) i++; return i; };
+  /** 建議切點。width：等寬，取整齊的間距；even：每組人數相近。 */
+  C.binCuts = function (vals, method, k) {
+    const s = vals.slice().sort((a, b) => a - b), lo = s[0], hi = s[s.length - 1]; k = Math.max(2, Math.min(12, k | 0)); if (!s.length || lo === hi) return [];
+    if (method === 'even') { const out = []; for (let i = 1; i < k; i++) { const v = s[Math.min(s.length - 1, Math.round(s.length * i / k))]; if (v > lo && !out.includes(v)) out.push(v); } return out; }
+    const raw = (hi - lo) / k, mag = Math.pow(10, Math.floor(Math.log10(raw))); let best = null;
+    for (const m of [1, 2, 2.5, 5, 10, 20]) { const st = m * mag, out = []; for (let c = Math.floor(lo / st) + 1; c * st <= hi && out.length < 40; c++) out.push(+(c * st).toPrecision(12)); if (out.length && (!best || Math.abs(out.length + 1 - k) < Math.abs(best.length + 1 - k))) best = out; }
+    return best || [];
   };
   C.run = function (st, step) {
     if (!st.raw) { st.raw = st.rows.map(r => Object.assign({}, r)); st.baseColumns = JSON.parse(JSON.stringify(st.columns)); st.steps = []; }
@@ -3420,6 +3557,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     for (const s of st.steps) {
       if (s.op === 'renameCol') { if (map.has(s.col)) { map.set(s.to, map.get(s.col)); map.delete(s.col); } else if (derived.has(s.col)) { derived.set(s.to, derived.get(s.col)); derived.delete(s.col); } }
       else if (s.op === 'formula') { const set = new Set(); (String(s.expr).match(/[\[［]([^\]］]+)[\]］]/g) || []).forEach(t => { const n = t.slice(1, -1).trim(), o = map.get(n); if (o) set.add(o); else if (derived.has(n)) derived.get(n).forEach(x => set.add(x)); }); derived.set(s.name, set); set.forEach(x => deps.add(x)); }
+      else if (s.op === 'bin') { need(s.col); derived.set(s.name, new Set(map.get(s.col) ? [map.get(s.col)] : derived.get(s.col) || [])); }
       else if (s.op === 'dropCol') { if (map.has(s.col)) { drops.push({ orig: map.get(s.col), shown: s.col }); map.delete(s.col); } else derived.delete(s.col); }
       else if (s.op === 'fill' && s.by) need(s.by);
       else if (s.op === 'dropNull' || s.op === 'join' || s.op === 'dedupeBy') need(s.col);
@@ -3463,6 +3601,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       case 'dropCol': return '刪除欄位' + q(s.col);
       case 'renameCol': return '欄位' + q(s.col) + '改名為' + q(s.to);
       case 'formula': return '新增計算欄位' + q(s.name) + ' = ' + s.expr;
+      case 'bin': return '把' + q(s.col) + '分成 ' + s.labels.length + ' 組（' + s.labels.slice(0, 4).join('、') + (s.labels.length > 4 ? '…' : '') + '），存成新欄位' + q(s.name);
       case 'fill': return q(s.col) + '的遺漏值：' + ({ mean: '用平均數補', median: '用中位數補', mode: '用最常見的值補', groupMean: '用同一個' + q(s.by) + '的平均數補', value: '補上 ' + q(s.value) })[s.method];
     }
     return s.op;
@@ -3637,24 +3776,26 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   const GLYPH = { number: '數值', category: '文字', date: '日期' };
   const rail = $('#rail'), insp = $('#inspector'), dashEl = $('#dash'), welcome = $('#welcome'), dlg = $('#dlg'), titleIn = $('#dashTitle');
 
-  const state = { title: '未命名儀表板', subtitle: '', theme: 'classic', style: 'clean', brand: { org: '', logo: '', color: '' }, source: '', columns: [], rows: [], charts: [], filterFields: [], raw: null, baseColumns: null, steps: [] };
+  const state = { title: '未命名儀表板', subtitle: '', theme: 'classic', style: 'clean', brand: { org: '', logo: '', color: '' }, source: '', columns: [], rows: [], charts: [], filterFields: [], marks: [], raw: null, baseColumns: null, steps: [] };
   let selId = null, picked = [], hist = [], redo = [], last = '', dirty = false, pending = false;
   const uid = () => 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const cur = () => state.charts.find(c => c.id === selId);
   const col = name => state.columns.find(c => c.name === name);
-  const snap = () => JSON.stringify({ title: state.title, subtitle: state.subtitle, theme: state.theme, style: state.style, brand: state.brand, charts: state.charts, filterFields: state.filterFields, pages: state.pages || null });
+  const snap = () => JSON.stringify({ title: state.title, subtitle: state.subtitle, theme: state.theme, style: state.style, brand: state.brand, charts: state.charts, filterFields: state.filterFields, pages: state.pages || null, marks: state.marks || [] });
 
   const dash = DV.Dashboard(dashEl, state, {
     isSelected: id => id === selId,
     pageEdit: (act, i) => pageEdit(act, i), onPage: () => { selId = null; renderAll(); },
     onNoteMove: (id, i, patch) => { const sp = state.charts.find(c => c.id === id), n = sp && sp.o && sp.o.notes && sp.o.notes[i]; if (!n) return; Object.assign(n, patch); commit(); },
     themeTarget: document.querySelector('.canvas'),
-    tools: () => '<button class="dv-tool" data-act="png" title="下載這張圖的 PNG 圖片">下載圖片</button><button class="dv-tool" data-act="del" title="刪除這張圖表" aria-label="刪除這張圖表">刪除</button>'
+    say: m => toast(m, 4000),
+    markEdit: (act, i, d) => markEdit(act, i, d),
+    tools: () => '<button class="dv-tool" data-act="png" title="下載這張圖的 PNG 圖片">下載圖片</button><button class="dv-tool" data-act="csv" title="下載這張圖背後的數字（CSV，可用 Excel 開啟）">下載資料</button><button class="dv-tool" data-act="del" title="刪除這張圖表" aria-label="刪除這張圖表">刪除</button>'
   });
 
   // ---------- 歷史紀錄與自動暫存 ----------
   function commit() { hist.push(last); if (hist.length > 100) hist.shift(); redo = []; last = snap(); dirty = true; autosave(); buttons(); }
-  function restore(s) { const o = JSON.parse(s); state.title = o.title; state.subtitle = o.subtitle || ''; state.theme = o.theme || 'classic'; state.style = o.style || 'clean'; state.brand = o.brand || { org: '', logo: '', color: '' }; state.charts = o.charts; state.filterFields = o.filterFields; state.pages = Array.isArray(o.pages) ? o.pages : null; if (!cur()) selId = null; dirty = true; autosave(); renderAll(); }
+  function restore(s) { const o = JSON.parse(s); state.title = o.title; state.subtitle = o.subtitle || ''; state.theme = o.theme || 'classic'; state.style = o.style || 'clean'; state.brand = o.brand || { org: '', logo: '', color: '' }; state.charts = o.charts; state.filterFields = o.filterFields; state.pages = Array.isArray(o.pages) ? o.pages : null; state.marks = o.marks || []; if (!cur()) selId = null; dirty = true; autosave(); renderAll(); }
   function undo() { if (!hist.length) return; redo.push(last); last = hist.pop(); restore(last); }
   function redoIt() { if (!redo.length) return; hist.push(last); last = redo.pop(); restore(last); }
   function resetHistory() { hist = []; redo = []; last = snap(); }
@@ -3764,7 +3905,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         '<button class="type" data-type="' + esc(c.name) + '" data-t="' + c.type + '" title="型態：' + GLYPH[c.type] + '。按一下更改" aria-label="' + esc(c.name) + ' 的型態：' + GLYPH[c.type] + '，按一下更改" aria-haspopup="menu">' + TG[c.type] + '</button>' +
         '<button class="more" data-col="' + esc(c.name) + '" title="改名或刪除這個欄位" aria-label="管理欄位 ' + esc(c.name) + '">⋯</button></li>';
     });
-    h += '</ul><div class="tools"><button class="linkbtn fx-add" data-act="formula" title="用現有欄位算出新欄位，例如 BMI">' + IC('<path d="M8 3.5v9M3.5 8h9"/>') + '計算欄位</button><button class="linkbtn fx-add" data-act="join" title="例如把前測和後測、問卷和名冊，依學號接成一張表">' + IC('<rect x="2.5" y="3" width="5" height="10" rx="1"/><rect x="8.5" y="3" width="5" height="10" rx="1"/>') + '合併另一張表</button><button class="linkbtn fx-add" data-act="rows" title="看逐筆資料，直接改一格的內容或刪掉一筆">' + IC('<rect x="2.5" y="3" width="11" height="10" rx="1"/><path d="M2.5 6.5h11M2.5 9.8h11M6.5 3v10"/>') + '看資料、改資料</button><button class="linkbtn fx-add" data-act="unpivot" title="例如把 2021、2022、2023 三個欄位，轉成「年度」和「數值」兩欄">' + IC('<path d="M5 3v10M3 11l2 2 2-2M11 13V3M9 5l2-2 2 2"/>') + '寬表轉長表</button></div>';
+    h += '</ul><div class="tools"><button class="linkbtn fx-add" data-act="formula" title="用現有欄位算出新欄位，例如 BMI，或用 IF 分成及格、不及格">' + IC('<path d="M8 3.5v9M3.5 8h9"/>') + '計算欄位</button><button class="linkbtn fx-add" data-act="bin" title="把數字切成幾段，例如年齡分成 18–25、26–35">' + IC('<path d="M2.5 13V9.5h3.5V13M6 13V6h4v7M10 13V3h3.5v10z"/>') + '數值分組</button><button class="linkbtn fx-add" data-act="join" title="例如把前測和後測、問卷和名冊，依學號接成一張表">' + IC('<rect x="2.5" y="3" width="5" height="10" rx="1"/><rect x="8.5" y="3" width="5" height="10" rx="1"/>') + '合併另一張表</button><button class="linkbtn fx-add" data-act="rows" title="看逐筆資料，直接改一格的內容或刪掉一筆">' + IC('<rect x="2.5" y="3" width="11" height="10" rx="1"/><path d="M2.5 6.5h11M2.5 9.8h11M6.5 3v10"/>') + '看資料、改資料</button><button class="linkbtn fx-add" data-act="unpivot" title="例如把 2021、2022、2023 三個欄位，轉成「年度」和「數值」兩欄">' + IC('<path d="M5 3v10M3 11l2 2 2-2M11 13V3M9 5l2-2 2 2"/>') + '寬表轉長表</button></div>';
     const cols = picked.map(col).filter(Boolean);
     if (cols.length) {
       const rec = DV.recommend(cols);
@@ -4241,6 +4382,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     if (t.dataset.type) return typeMenu(t);
     if (t.dataset.col) return colDialog(t.dataset.col);
     if (t.dataset.act === 'formula') return formulaDialog();
+    if (t.dataset.act === 'bin') return binDialog();
     if (t.dataset.act === 'unpivot') return unpivotDialog();
     if (t.dataset.act === 'join') return joinStart();
     if (t.dataset.act === 'rows') return rowsDialog();
@@ -4257,7 +4399,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   });
   let sumKey = null, sumVal = null;
   function cleanSummary() { const k = state.rows; if (sumKey !== k) { sumKey = k; sumVal = DV.clean.summary(state.rows, state.columns); } return sumVal; }
-  const APP_VERSION = '1.11.0', APP_DATE = '2026-12-23';
+  const APP_VERSION = '1.12.0', APP_DATE = '2026-12-24';
   /** 使用說明、限制、版本與第三方授權。 */
   function about() {
     dlg.classList.add('wide');
@@ -4326,7 +4468,18 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     dlg.onclose = () => { dlg.onclose = null; dlg.onclick = null; dlg.classList.remove('wide'); dlg.classList.remove('xwide'); }; dlg.showModal();
   }
   // 匯出時略過沒有圖表的空白分頁，分頁編號重新排
-  function packPages() { const cs = DV.layout.sort(state.charts.map(c => Object.assign({}, c))); if (!Array.isArray(state.pages) || state.pages.length < 2) return { charts: cs, pages: null }; const used = state.pages.map((n, i) => cs.some(c => (c.page | 0) === i)), map = []; let k = 0; used.forEach((u, i) => { map[i] = u ? k++ : -1; }); cs.forEach(c => { const p = map[c.page | 0]; if (p > 0) c.page = p; else delete c.page; }); const names = state.pages.filter((n, i) => used[i]); return { charts: cs, pages: names.length > 1 ? names : null }; }
+  /** 書籤：存下目前的篩選，之後按一下切回來。 */
+  function markEdit(act, i, d) {
+    const L = state.marks || (state.marks = []);
+    if (act === 'add') { const f = d.filters[0], def = f ? (f.range ? f.field + ' ' + f.label : f.values.join('、')).slice(0, 30) : '書籤 ' + (L.length + 1), n = prompt('這個書籤的名稱', def); if (n === null) return; const t = n.trim().slice(0, 30); if (!t) return; state.marks = L.concat({ name: t, page: d.page, filters: d.filters }); commit(); dash.refresh(); return toast('已存成書籤「' + t + '」。按一下就能切回這組篩選，匯出的網頁也有'); }
+    const m = L[i]; if (!m) return;
+    if (act === 'rename') { const n = prompt('書籤名稱', m.name); if (n === null || !n.trim()) return; state.marks = L.map((x, k) => k === i ? Object.assign({}, x, { name: n.trim().slice(0, 30) }) : x); }
+    else { state.marks = L.filter((x, k) => k !== i); toast('已刪除書籤「' + m.name + '」，可以按「復原」'); }
+    commit(); dash.refresh();
+  }
+  /** 匯出要帶的欄位：圖表、篩選器與書籤用到的。 */
+  const usedFields = () => [...new Set(chartFields().concat(...(state.marks || []).map(m => m.filters.map(f => f.field))))].filter(f => col(f));
+  function packPages() { const cs = DV.layout.sort(state.charts.map(c => Object.assign({}, c))); if (!Array.isArray(state.pages) || state.pages.length < 2) return { charts: cs, pages: null, map: [0] }; const used = state.pages.map((n, i) => cs.some(c => (c.page | 0) === i)), map = []; let k = 0; used.forEach((u, i) => { map[i] = u ? k++ : -1; }); cs.forEach(c => { const p = map[c.page | 0]; if (p > 0) c.page = p; else delete c.page; }); const names = state.pages.filter((n, i) => used[i]); return { charts: cs, pages: names.length > 1 ? names : null, map }; }
   // ---------- 分頁：新增、改名、刪除 ----------
   function pageEdit(act, i) {
     if (act === 'add') { if (!Array.isArray(state.pages) || state.pages.length < 2) state.pages = ['第 1 頁', '第 2 頁']; else if (state.pages.length < 12) state.pages = state.pages.concat('第 ' + (state.pages.length + 1) + ' 頁'); selId = null; commit(); dash.setPage(state.pages.length - 1); renderAll(); toast('已新增分頁。之後新增的圖表會放在目前這一頁；點兩下分頁名稱可以改名'); }
@@ -4341,7 +4494,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   }
   // ---------- 欄位管理：改名、刪除、計算欄位（都記在清理紀錄裡，可以逐步復原） ----------
   const dataChanged = () => { sumKey = null; picked = picked.filter(n => col(n)); state.filterFields = state.filterFields.filter(f => col(f)); dash.dataChanged(); dirty = true; autosave(); renderAll(); };
-  const refs = fn => state.charts.forEach(c => { ['x', 'y', 'group', 'size'].forEach(k => { if (c[k]) c[k] = fn(c[k]); }); if (Array.isArray(c.fields)) c.fields = c.fields.map(fn).filter(Boolean); });
+  const refs = fn => state.charts.forEach(c => { ['x', 'y', 'group', 'size'].forEach(k => { if (c[k]) c[k] = fn(c[k]); }); if (Array.isArray(c.fields)) c.fields = c.fields.map(fn).filter(Boolean); }) || (state.marks = (state.marks || []).map(m => Object.assign({}, m, { filters: m.filters.map(f => { const n = fn(f.field); return n ? Object.assign({}, f, { field: n }) : null; }).filter(Boolean) })).filter(m => m.filters.length));
   // 文字欄位的「整理內容」：列出每一種寫法，直接改成想要的值；改成一樣的值就是合併，清空就是設為遺漏值
   function recodeHtml(c) {
     if (c.type !== 'category') return '';
@@ -4462,11 +4615,14 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     dlg.showModal();
   }
   function formulaDialog() {
-    const nums = state.columns.filter(c => c.type === 'number'); if (!nums.length) return toast('要有數值欄位才能新增計算欄位');
-    dlg.innerHTML = '<form method="dialog"><h2>新增計算欄位</h2><p class="help">用現有的數值欄位算出一個新欄位。欄位用方括號包起來，可以用 + − × ÷ 和括號。用到的欄位只要有一個沒填，結果就是遺漏值。</p>' +
+    if (!state.columns.length) return toast('請先匯入資料'); const nums = state.columns.filter(c => c.type === 'number'), cats = state.columns.filter(c => c.type !== 'number'), n0 = nums[0], c0 = cats.find(c => c.type === 'category' && c.card >= 2 && c.card <= 12), v0 = c0 && state.rows.map(r => r[c0.name]).find(v => v);
+    const cut = n0 ? (() => { const v = DV.clean.binCuts(state.rows.map(r => r[n0.name]).filter(x => typeof x === 'number'), 'width', 2); return v.length ? v[Math.floor(v.length / 2)] : 0; })() : 0;
+    const EGS = [n0 ? ['依數值分兩類', 'IF([' + n0.name + '] >= ' + cut + ', "高", "低")'] : null, c0 && v0 ? ['依類別判斷', 'IF([' + c0.name + '] = "' + v0 + '", "' + v0 + '", "其他")'] : null, n0 && c0 && v0 ? ['兩個條件都要', 'IF(AND([' + c0.name + '] = "' + v0 + '", [' + n0.name + '] >= ' + cut + '), "符合", "不符合")'] : null].filter(Boolean);
+    dlg.innerHTML = '<form method="dialog"><h2>新增計算欄位</h2><p class="help">欄位用方括號包起來，可以用 + − × ÷ 和括號計算，也可以用 IF(條件, 成立時, 不成立時) 分類，文字要加引號。用到的欄位沒有填時，結果是遺漏值。</p>' +
       '<label class="f"><span>新欄位的名稱</span><input type="text" id="fxName" maxlength="60" placeholder="例如：學期成績"></label>' +
-      '<label class="f"><span>算式</span><input type="text" id="fxExpr" maxlength="300" placeholder="例如：[期中考] * 0.4 + [期末考] * 0.6" style="font-family:ui-monospace,Consolas,monospace"></label>' +
-      '<div class="fx-cols"><span>點一下放進算式：</span>' + nums.slice(0, 30).map(c => '<button type="button" class="chip" data-fx="' + esc(c.name) + '">' + esc(c.name) + '</button>').join('') + '</div>' +
+      '<label class="f"><span>算式</span><input type="text" id="fxExpr" maxlength="1000" placeholder="例如：[期中考] * 0.4 + [期末考] * 0.6" style="font-family:ui-monospace,Consolas,monospace"></label>' +
+      '<div class="fx-cols"><span>點一下放進算式：</span>' + nums.concat(cats).slice(0, 40).map(c => '<button type="button" class="chip" data-fx="' + esc(c.name) + '">' + esc(c.name) + '</button>').join('') + '</div>' +
+      (EGS.length ? '<div class="fx-cols fx-eg"><span>條件的寫法，點一下試試：</span>' + EGS.map((g, i) => '<button type="button" class="chip" data-eg="' + i + '">' + esc(g[0]) + '</button>').join('') + '</div>' : '') +
       '<p class="help" id="fxPrev" role="status">&nbsp;</p>' +
       '<div class="dlg-actions"><button class="btn" value="cancel">取消</button><button class="btn primary" value="ok" id="fxOk" disabled>新增欄位</button></div></form>';
     const nameIn = $('#fxName'), exprIn = $('#fxExpr'), prev = $('#fxPrev'), okBtn = $('#fxOk');
@@ -4474,14 +4630,36 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       const nm = nameIn.value.trim(), f = exprIn.value.trim() ? DV.clean.compile(exprIn.value, state.columns) : null; let msg = '', ok = false;
       if (!exprIn.value.trim()) msg = '';
       else if (!f) msg = DV.clean.compile.error;
-      else { const vals = state.rows.slice(0, 200).map(f), got = vals.filter(v => v !== null); msg = got.length ? '前幾筆的結果：' + got.slice(0, 4).map(v => fmt(v)).join('、') + (got.length < vals.length ? '（前 200 筆裡有 ' + (vals.length - got.length) + ' 筆算不出來，會是遺漏值）' : '') : '前 200 筆都算不出結果（用到的欄位有遺漏，或除以 0）'; ok = got.length > 0; }
+      else { const vals = state.rows.slice(0, 200).map(f), got = vals.filter(v => v !== null); msg = got.length ? '前幾筆的結果：' + got.slice(0, 4).map(v => typeof v === 'number' ? fmt(v) : '「' + v + '」').join('、') + (got.length < vals.length ? '（前 200 筆裡有 ' + (vals.length - got.length) + ' 筆算不出來，會是遺漏值）' : '') : '前 200 筆都算不出結果（用到的欄位有遺漏，或除以 0）'; ok = got.length > 0; }
       if (ok && !nm) { ok = false; msg += '。請填新欄位的名稱'; } else if (ok && (col(nm) || /^(__proto__|constructor|prototype)$/.test(nm))) { ok = false; msg = '已經有一個欄位叫「' + nm + '」，請換一個名稱'; }
       prev.textContent = msg || '\u00a0'; prev.classList.toggle('warn', !!msg && !ok && !!exprIn.value.trim()); okBtn.disabled = !ok;
     };
     nameIn.addEventListener('input', check); exprIn.addEventListener('input', check);
     dlg.querySelector('.fx-cols').addEventListener('click', e => { const b = e.target.closest('[data-fx]'); if (!b) return; const s = exprIn.selectionStart === null ? exprIn.value.length : exprIn.selectionStart; exprIn.value = exprIn.value.slice(0, s) + '[' + b.dataset.fx + ']' + exprIn.value.slice(exprIn.selectionEnd === null ? s : exprIn.selectionEnd); exprIn.focus(); check(); });
+    const eg = dlg.querySelector('.fx-eg'); if (eg) eg.addEventListener('click', e => { const b = e.target.closest('[data-eg]'); if (!b) return; exprIn.value = EGS[+b.dataset.eg][1]; exprIn.focus(); check(); });
     dlg.onclose = () => { dlg.onclose = null; if (dlg.returnValue !== 'ok') return; const nm = nameIn.value.trim(), ex = exprIn.value.trim(); if (!nm || col(nm) || !DV.clean.compile(ex, state.columns)) return; const n = DV.clean.run(state, { op: 'formula', name: nm, expr: ex }); dataChanged(); toast('已新增欄位「' + nm + '」，' + fmt(n) + ' 筆有值'); };
     dlg.returnValue = ''; dlg.showModal(); nameIn.focus();
+  }
+  /** 數值分組：把一個數值欄位切成幾段，存成新的文字欄位。 */
+  function binDialog(name) {
+    const nums = state.columns.filter(c => c.type === 'number'); if (!nums.length) return toast('要有數值欄位才能分組');
+    dlg.innerHTML = '<form method="dialog"><h2>數值分組</h2><p class="help">把數字切成幾段，存成新的文字欄位，例如把年齡分成「18–25、26–35」。原本的欄位會保留。</p>' +
+      '<div class="bin-row"><label class="f"><span>要分組的欄位</span><select id="bnCol">' + nums.map(c => '<option' + (c.name === name ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select></label><label class="f"><span>分法</span><select id="bnHow"><option value="width">間距相同</option><option value="even">每組筆數相近</option><option value="own">自己訂切點</option></select></label><label class="f" id="bnKBox"><span>大約分成幾組</span><input type="number" id="bnK" min="2" max="12" value="4"></label></div>' +
+      '<label class="f" id="bnOwnBox" hidden><span>切點（用逗號或空白隔開，剛好等於切點的算上面那組）</span><input type="text" id="bnOwn" maxlength="300" placeholder="例如：60, 70, 80"></label>' +
+      '<label class="f"><span>新欄位的名稱</span><input type="text" id="bnName" maxlength="60"></label><div class="bin-list" id="bnList"></div><p class="help" id="bnMsg" role="status">&nbsp;</p>' +
+      '<div class="dlg-actions"><button class="btn" value="cancel">取消</button><button class="btn primary" value="ok" id="bnOk">新增欄位</button></div></form>';
+    const F = id => $('#' + id); let cuts = [], named = false;
+    const ready = () => { const nm = F('bnName').value.trim(), lb = [...F('bnList').querySelectorAll('input')].map(i => i.value.trim()), m = !cuts.length ? (F('bnHow').value === 'own' ? '請填切點，例如 60, 70, 80' : '這一欄的值都一樣，沒辦法分組') : lb.some(v => !v) ? '每一組都要有名稱' : !nm ? '請填新欄位的名稱' : col(nm) || /^(__proto__|constructor|prototype)$/.test(nm) ? '已經有一個欄位叫「' + nm + '」，請換一個名稱' : ''; F('bnMsg').textContent = m || '組名可以直接改，例如改成「不及格、及格、優良」。'; F('bnMsg').classList.toggle('warn', !!m); F('bnOk').disabled = !!m; return !m; };
+    const calc = () => {
+      const f = F('bnCol').value, how = F('bnHow').value, vals = []; for (const r of state.rows) { const v = r[f]; if (typeof v === 'number') vals.push(v); }
+      F('bnOwnBox').hidden = how !== 'own'; F('bnKBox').hidden = how === 'own'; if (!named) F('bnName').value = bare(f) + '分組';
+      cuts = how === 'own' ? [...new Set((F('bnOwn').value.normalize('NFKC').match(/-?\d+(\.\d+)?/g) || []).map(Number))].sort((a, b) => a - b).slice(0, 40) : DV.clean.binCuts(vals, how, +F('bnK').value || 4);
+      const lb = DV.clean.binLabels(cuts, vals.every(Number.isInteger)), n = lb.map(() => 0); if (lb.length) vals.forEach(v => n[DV.clean.binOf(v, cuts)]++); const top = Math.max(1, ...n), miss = state.rows.length - vals.length;
+      F('bnList').innerHTML = lb.map((t, i) => '<div><input type="text" maxlength="40" value="' + esc(t) + '" aria-label="第 ' + (i + 1) + ' 組的名稱，範圍 ' + esc(t) + '"><span class="rg">' + esc(t) + '</span><span class="bk"><i style="width:' + (n[i] / top * 100).toFixed(1) + '%"></i></span><span class="n">' + fmt(n[i]) + ' 筆</span></div>').join('') + (miss ? '<p class="help">另有 ' + fmt(miss) + ' 筆沒有填，分組後仍是遺漏值。</p>' : ''); ready();
+    };
+    F('bnName').addEventListener('input', () => { named = true; ready(); }); F('bnList').addEventListener('input', ready); ['bnCol', 'bnHow'].forEach(k => F(k).addEventListener('change', calc)); ['bnK', 'bnOwn'].forEach(k => F(k).addEventListener('input', calc));
+    dlg.onclose = () => { dlg.onclose = null; if (dlg.returnValue !== 'ok' || !ready()) return; const nm = F('bnName').value.trim(), n = DV.clean.run(state, { op: 'bin', col: F('bnCol').value, name: nm, cuts, labels: [...F('bnList').querySelectorAll('input')].map(i => i.value.trim()) }); dataChanged(); toast('已新增欄位「' + nm + '」，' + fmt(n) + ' 筆分好組了。可以拿它當圖表的類別或篩選'); };
+    dlg.returnValue = ''; dlg.showModal(); calc();
   }
   const minW = sp => /^(heading|note|kpi)$/.test(sp.type) ? 2 : 3;
   /** 左側欄的整理：專案與教師工具放到最下面，推薦圖表出現時捲進視線，起始卡的主按鈕依資料狀況決定。 */
@@ -4718,6 +4896,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     const keep = state.charts.length && chartFields().every(f => names.includes(f));
     if (state.charts.length && !keep && !confirm('新資料的欄位和目前的圖表對不上，匯入後會清空現有圖表。要繼續嗎？')) return;
     unlink(); DV.importNotes = []; state.columns = DV.inferColumns(rows, names); const notes = DV.importNotes.slice(0, 3); DV.importNotes = null; state.rows = rows; state.source = source; state.raw = null; state.baseColumns = null; state.steps = []; sumKey = null;
+    state.marks = keep ? DV.cleanMarks(state.marks, state.columns) : [];
     if (!keep) { state.charts = []; state.pages = null; state.filterFields = []; selId = null; if (state.title === '未命名儀表板' || !state.title) state.title = source.replace(/\.[^.]+$/, ''); }
     picked = picked.filter(p => names.includes(p));
     dash.dataChanged(); resetHistory(); dirty = true; autosave(); renderAll();
@@ -4798,7 +4977,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   function saveProject() {
     const safe = slim ? { raw: null, baseColumns: null, steps: [], removed: [], kept: [] } : DV.clean.forSave(state);
     const rowCut = !slim && (state.steps || []).some(x => x.op === 'dropRows' || x.op === 'dropNull' || x.op === 'dedupe' || x.op === 'setCell');
-    const out = { app: 'databoard', version: 1, title: state.title, subtitle: state.subtitle, theme: state.theme, style: state.style, brand: state.brand, source: state.source, importNote: state.importNote || '', columns: state.columns, rows: state.rows, charts: state.charts, filterFields: state.filterFields, pages: state.pages || null, raw: safe.raw, baseColumns: safe.baseColumns, steps: safe.steps };
+    const out = { app: 'databoard', version: 1, title: state.title, subtitle: state.subtitle, theme: state.theme, style: state.style, brand: state.brand, source: state.source, importNote: state.importNote || '', columns: state.columns, rows: state.rows, charts: state.charts, filterFields: state.filterFields, pages: state.pages || null, marks: state.marks || [], raw: safe.raw, baseColumns: safe.baseColumns, steps: safe.steps };
     DV.download(new Blob([JSON.stringify(out)], { type: 'application/json' }), safeName(state.title) + '.databoard.json');
     const pii = state.columns.map(c => c.name).filter(n => /姓名|名字|學號|身分證|身份證|電話|手機|電子郵件|信箱|e-?mail|地址|生日|出生/i.test(n));
     dirty = false; toast('專案檔已下載。下次用「開啟專案」可以接著編輯' + (rowCut ? '。注意：你刪掉或改掉的資料仍保留在專案檔的原始資料裡（這樣才能復原）；要完全拿掉，請勾選左側「儲存專案時不保留原始資料」再存一次' : '') + (slim ? '。這份專案檔不含原始資料與清理紀錄' : '') + (pii.length ? '。注意：專案檔含完整資料，「' + pii.slice(0, 4).join('」「') + '」看起來是個人資料，交給別人之前請先刪除這些欄位' : '') + (safe.removed.length ? '。你刪除的欄位（' + safe.removed.join('、') + '）沒有存進專案檔' : '') + (safe.kept.length ? '。注意：' + safe.kept.join('、') + ' 雖然已刪除，但有計算欄位或補值步驟用到它，原始內容仍在專案檔裡' : ''), pii.length || safe.removed.length || safe.kept.length ? 9000 : 0);
@@ -4846,7 +5025,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     // 儲存格只能是該欄型態的值：數值欄放數字、日期欄放 YYYY-MM-DD、文字欄放字串，其餘一律當成遺漏。物件一律重建，只留欄位清單上的鍵。
     const cell = (v, t) => v === null || v === undefined ? null : t === 'number' ? (typeof v === 'number' && Number.isFinite(v) ? v : null) : t === 'date' ? (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null) : (typeof v === 'string' ? v : typeof v === 'number' || typeof v === 'boolean' ? String(v) : null);
     const rebuild = (rows, cols) => rows.map(r => { const n = {}; for (const c of cols) n[c.name] = cell(Object.prototype.hasOwnProperty.call(r, c.name) ? r[c.name] : null, c.type); return n; });
-    out.columns = out.columns.filter(c => c.name !== '__proto__');
+    out.columns = out.columns.filter(c => c.name !== '__proto__').map(c => { if (c.order === undefined) return c; const n = Object.assign({}, c); if (Array.isArray(c.order)) n.order = c.order.filter(v => typeof v === 'string').slice(0, 60); else delete n.order; return n; });
+    out.marks = DV.cleanMarks(o.marks, out.columns);
     out.rows = rebuild(o.rows, out.columns);
     if (Array.isArray(out.raw)) { const bc = Array.isArray(o.baseColumns) ? o.baseColumns.filter(c => isObj(c) && typeof c.name === 'string' && GLYPH[c.type] && c.name !== '__proto__') : null; if (bc && bc.length) { out.baseColumns = bc; out.raw = rebuild(out.raw, bc); } else { out.raw = null; out.baseColumns = null; out.steps = []; } }
     const seen = new Set(); out.charts.forEach(c => { while (seen.has(c.id)) c.id = uid(); seen.add(c.id); });
@@ -4860,7 +5040,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     const ob = o.brand || {}; state.brand = { org: String(ob.org || '').slice(0, 60), logo: DV.safeLogo(ob), color: DV.brandColor(ob) ? ob.color : '' };
     state.columns = o.columns.filter(c => c && typeof c.name === 'string' && GLYPH[c.type]); state.rows = o.rows;
     state.charts = o.charts.filter(c => c && DV.CHARTS[c.type]).map(c => Object.assign(c, { id: String(c.id || uid()) }));
-    state.filterFields = (o.filterFields || []).filter(f => col(f));
+    state.filterFields = (o.filterFields || []).filter(f => col(f)); state.marks = DV.cleanMarks(o.marks, state.columns);
     state.pages = Array.isArray(o.pages) && o.pages.length > 1 ? o.pages.filter(n => typeof n === 'string').map(n => n.slice(0, 30)).slice(0, 12) : null; state.charts.forEach(c => { c.page = Number.isFinite(+c.page) ? Math.max(0, Math.min(11, Math.round(+c.page))) : 0; if (!c.page) delete c.page; });
     selId = null; picked = []; dash.dataChanged(); resetHistory(); autosave(); renderAll();
   }
@@ -4869,7 +5049,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   // ---------- 匯出互動網頁 ----------
   function exportDialog() {
     if (!state.charts.length) return toast('先加入至少一張圖表');
-    const used = chartFields().filter(f => col(f));
+    const used = usedFields();
     const isPii = n => /姓名|名字|學號|座號|身分證|身份證|證號|手機|電話|e-?mail|電子郵件|信箱|地址|住址|生日|出生|line\s*id/i.test(n), pii = used.filter(isPii), piiAll = state.columns.map(c => c.name).filter(isPii);
     const R = (x, y, w, h, f, r) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (r === undefined ? 2 : r) + '" fill="' + f + '"/>';
     const PIC = {
@@ -4900,7 +5080,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     DV.layout.ensure(state.charts);
     const packed = {
       title: state.title, subtitle: state.subtitle, theme: state.theme, style: state.style, brand: { org: state.brand.org || '', logo: DV.safeLogo(state.brand), color: DV.brandColor(state.brand) ? state.brand.color : '' }, source: state.source, exportedAt: new Date().toLocaleDateString('zh-TW'),
-      columns: cols, data: state.rows.map(r => cols.map(c => r[c.name])), charts: packPages().charts, filterFields: state.filterFields, pages: packPages().pages
+      columns: cols, data: state.rows.map(r => cols.map(c => r[c.name])), charts: packPages().charts, filterFields: state.filterFields, pages: packPages().pages, marks: DV.cleanMarks(state.marks, cols).map(m => Object.assign(m, { page: Math.max(0, packPages().map[m.page] || 0) }))
     };
     if (scrolly) packed.mode = 'scroll';
     const src = id => document.getElementById(id).textContent;
@@ -4931,7 +5111,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   $('#btnUndo').addEventListener('click', undo); $('#btnRedo').addEventListener('click', redoIt);
   $('#btnSave').addEventListener('click', saveProject); $('#btnOpen').addEventListener('click', () => $('#fileProj').click());
   $('#btnExport').addEventListener('click', exportDialog);
-  $('#btnPlay').addEventListener('click', () => { if (!state.charts.length) return toast('先加入至少一張圖表'); doExport(true, chartFields().filter(f => col(f)), 'story'); });
+  $('#btnPlay').addEventListener('click', () => { if (!state.charts.length) return toast('先加入至少一張圖表'); doExport(true, usedFields(), 'story'); });
   $('#coverMini').addEventListener('click', () => { lookOpen = true; pageTab = 'brand'; selId = null; renderAll(); const el = insp.querySelector('[data-brand="org"]'); if (el) { el.scrollIntoView({ block: 'center' }); el.focus(); } });
   dlg.addEventListener('input', e => { if (e.target.id !== 'pickQ') return; const q = e.target.value.trim().toLowerCase();
     dlg.querySelectorAll('.picker .tiles[data-cat]').forEach(g => { let any = false; g.querySelectorAll('.tile').forEach(t => { const hit = !q || (t.textContent + g.dataset.cat).toLowerCase().includes(q); t.hidden = !hit; any = any || hit; }); g.hidden = !any; if (g.previousElementSibling) g.previousElementSibling.hidden = !any; }); });
