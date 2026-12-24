@@ -1369,9 +1369,10 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   DV.stageStyle = s => Object.assign({}, s, { fs: Math.max(s.fs, 17), barW: 84, lineW: s.lineW * 1.5, sym: s.sym ? s.sym + 4 : 0, split: 3, stage: true });
   let ST = DV.STYLES.clean, FONT = SANS;
   const MUTED = '#9aa3ad';
-  // 八個色相固定，各主題只改變排列順序；每種順序都用色盲模擬檢查過相鄰顏色分得開。
-  const HUE = { blue: '#257de0', orange: '#e8621c', aqua: '#00a383', yellow: '#c88700', magenta: '#e0609a', green: '#008a17', violet: '#6a4ce2', red: '#ec4647' };
-  const HUE_DARK = { blue: '#338ced', orange: '#e76624', aqua: '#00a888', yellow: '#d28e05', magenta: '#e24d8b', green: '#0aac23', violet: '#9887ef', red: '#eb6263' };
+  // 八個色相固定，各主題只改變排列順序。每一組都用紅、綠色弱模擬檢查過：前六色任兩色的 OKLab 距離至少 9，
+  // 加上後兩色也至少 7（`tests/palette.cjs`）。改顏色時要重跑，不能只看一般視覺。
+  const HUE = { blue: '#257de0', orange: '#f56819', aqua: '#16a180', yellow: '#8c5d0c', magenta: '#ab0869', green: '#034b1a', violet: '#6c2efe', red: '#e9044c' };
+  const HUE_DARK = { blue: '#338ced', orange: '#ff7e0c', aqua: '#10af90', yellow: '#986b14', magenta: '#c22f8c', green: '#64ec6e', violet: '#ab9dfc', red: '#e25358' };
   const pal = (order, dark) => order.split(',').map(h => (dark ? HUE_DARK : HUE)[h]);
   const LIGHT = { card: '#ffffff', ink: '#16202b', ink2: '#5b6672', line: '#dfe3ea', grid: '#eceef2', axis: '#c9cfd8', mark: '#ffd84d', coverInk: '#ffffff', div: ['#dc3c3d', '#f3b1b1', '#efefef', '#9dc8f7', '#1b64be'] };
   const theme = (name, order, extra) => Object.assign({ name, palette: pal(order, extra.dark) }, LIGHT, extra);
@@ -2618,7 +2619,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     option.series = ranges.map((r, i) => ({ type: 'heatmap', coordinateSystem: 'calendar', calendarIndex: i, name: ml, itemStyle: { borderColor: SURF, borderWidth: 1 }, data: pts.filter(p => short || p[0].slice(0, 4) === r).map(p => ({ value: p, itemStyle: dimStyle(sel && !sel.has(p[0])) })) }));
     option.dvFit = (w, h) => {
       const n = ranges.length, cell = Math.max(9, Math.min(26, Math.floor((h - 44 - n * 34) / (n * 7))));
-      option.calendar.forEach((c, i) => { c.top = 26 + i * (cell * 7 + 34); if (short) { const span = Math.ceil(((new Date(Date.UTC(+b.slice(0, 4), +b.slice(5, 7), 0))) - Date.parse(a.slice(0, 7) + '-01')) / 864e5 / 7) + 1; c.cellSize = [Math.max(9, Math.min(cell * 1.7, (w - 60) / span)), cell]; delete c.right; c.left = 34; } else c.cellSize = ['auto', cell]; });
+      option.calendar.forEach((c, i) => { c.top = 26 + i * (cell * 7 + 34); if (short) { const span = Math.ceil(((new Date(Date.UTC(+b.slice(0, 4), +b.slice(5, 7), 0))) - Date.parse(a.slice(0, 7) + '-01')) / 864e5 / 7) + 1; c.cellSize = [Math.max(9, Math.min(cell * 1.7, (w - 60) / span)), cell]; delete c.right; c.left = 34; } else { c.cellSize = ['auto', cell]; // 手機寬度：一個月不到三十個像素，放不下「10月」，改成只寫數字；再窄就隔月標
+        const mw = (w - 68) / 12.2; if (mw < 30) c.monthLabel = Object.assign({}, c.monthLabel, { fontSize: 10.5, nameMap: mon.map((x, i) => mw < 17 && i % 2 ? '' : String(i + 1)) }); } });
     };
     return { option, minH: Math.min(560, ranges.length * (7 * 13 + 34) + 50), flat: { head: [spec.x, ml], rows: pts.slice() }, note: '一格是一天，由上到下是星期一到星期日。空白的格子是沒有資料的日子，不是 0。' + (yrs.length > 3 ? '資料有 ' + yrs.length + ' 年，只畫出最近 3 年（' + pts.length + ' / ' + total + ' 天）。' : ''),
       click: p => p.componentType === 'series' ? [{ field: spec.x, bucket: 'day', value: p.value[0] }] : null };
@@ -5965,7 +5967,7 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
   });
   let sumKey = null, sumVal = null;
   function cleanSummary() { const k = state.rows; if (sumKey !== k) { sumKey = k; sumVal = DV.clean.summary(state.rows, state.columns); } return sumVal; }
-  const APP_VERSION = '1.16.0', APP_DATE = '2026-12-25';
+  const APP_VERSION = '1.16.1', APP_DATE = '2026-12-25';
   /** 使用說明、限制、版本與第三方授權。 */
   function about() {
     dlg.classList.add('wide');
@@ -6592,8 +6594,8 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
     picked = picked.filter(p => names.includes(p));
     dash.dataChanged(); resetHistory(); dirty = true; autosave(); renderAll();
     const mixed = state.columns.filter(c => c.type === 'number' && DV.mixedScale(rows, c.name)).map(c => c.name);
-    state.importNote = [extra].concat(notes).concat(skipLabels.length && lastFile ? ['被略過的列開頭是：「' + skipLabels.filter((v, i, a) => a.indexOf(v) === i).slice(0, 8).join('」「') + '」。如果它們其實是資料，請按左側的「重新匯入並保留所有列」'] : []).concat(mixed.length ? ['「' + mixed.slice(0, 3).join('」「') + '」同時有 0.63 和 63 這兩種寫法，可能混用了小數與百分比，平均會失真。請先到「看資料、改資料」統一寫法'] : []).filter(Boolean).join('；'); renderRail();
-    toast('已匯入 ' + fmt(rows.length) + ' 筆資料' + (extra ? '。' + extra : '') + (keep ? '，圖表已用新資料更新' : '') + (rows.length > 200000 ? '。資料量很大，操作可能會變慢' : '') + (notes.length ? '。' + notes.join('；') : ''), notes.length ? 9000 : 0);
+    state.importNote = [extra].concat(notes).concat(skipLabels.length && lastFile ? ['被略過的列開頭是：「' + skipLabels.filter((v, i, a) => a.indexOf(v) === i).slice(0, 8).join('」「') + '」。如果它們其實是資料，請按左側的「重新匯入並保留所有列」'] : []).concat(mixed.length ? ['「' + mixed.slice(0, 3).join('」「') + '」同時有 0.63 和 63 這兩種寫法，可能混用了小數與百分比，平均會失真。請先到「看資料、改資料」統一寫法'] : []).filter(Boolean).join('；'); noteSeen = ''; renderRail();
+    toast('已匯入 ' + fmt(rows.length) + ' 筆資料' + (keep ? '，圖表已用新資料更新' : '') + (rows.length > 200000 ? '。資料量很大，操作可能會變慢' : '') + (state.importNote ? '。需要注意的地方寫在畫面上方' : ''), state.importNote ? 4000 : 0);
   }
   function chartFields() {
     const s = new Set(state.filterFields);
