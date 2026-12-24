@@ -310,6 +310,31 @@ body:not(:has(.app)) .dv-pages:not(:has(.dv-page))+.dv-filters:not(:empty){paddi
 .dv-tp .n:empty{display:none}
 @media (max-width:640px){.dv-tp{box-sizing:border-box;gap:8px}.dv-tp label{min-width:0}.dv-tp input{min-width:40px}.dv-tp output{min-width:0}.dv-tp .n{min-width:0;white-space:nowrap}}
 
+/* 1.15：圖表的下載與刪除收成一個選單，標題不會被蓋住 */
+.dv-card-head{padding-right:30px}
+.dv-card-tools,.dv-card:hover .dv-card-tools,.dv-card:focus-within .dv-card-tools{position:absolute;top:10px;right:10px;padding:0;border:0;box-shadow:none;background:none;pointer-events:auto;margin:0}
+.dv-card.is-selected .dv-card-tools,.dv-card.menu-on .dv-card-tools{opacity:1}
+.dv-more{width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:8px;background:none;color:var(--ink2);cursor:pointer}.dv-more svg{width:16px;height:16px;fill:currentColor}
+.dv-more:hover,.dv-more[aria-expanded="true"]{background:var(--paper);color:var(--ink)}.dv-more:focus-visible{outline:2px solid var(--lead);outline-offset:1px}
+.dv-card.menu-on{z-index:20;overflow:visible}
+.dv-menu{position:absolute;top:34px;right:0;min-width:128px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--card);box-shadow:0 8px 24px rgba(16,24,40,.16)}.dv-menu[hidden]{display:none}
+.dv-menu .dv-tool{display:block;width:100%;height:34px;padding:0 12px;border:0;border-radius:6px;background:none;color:var(--ink);font:inherit;font-size:13.5px;text-align:left;cursor:pointer}.dv-menu .dv-tool[hidden]{display:none}.dv-menu .dv-tool:hover,.dv-menu .dv-tool:focus-visible{background:var(--paper);outline:0}
+.dv-printing .dv-card-head,.dv-story .dv-card-head,.dv-scroll .dv-card-head{padding-right:0}.dv-printing .dv-card-tools{display:none}
+/* 指標卡：矮的卡片用一行排完 */
+.dv-kpi-unit{font-size:.42em}
+@container (max-height:72px){
+  .dv-kpi:not(.has-trend){flex-direction:row;align-items:baseline;justify-content:flex-start;gap:0 12px;padding:0;height:auto}
+  .dv-kpi:not(.has-trend) .dv-kpi-value{font-size:32px;line-height:1.2;flex:none}
+  .dv-kpi:not(.has-trend) :is(.dv-kpi-label,.dv-kpi-cmp){min-width:0;min-height:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dv-kpi:not(.has-trend) .dv-kpi-cmp.none,.dv-kpi:not(.has-trend) .dv-kpi-label:has(~.dv-kpi-cmp:not(.none)),.dv-kpi:not(.has-trend) .dv-kpi-hi~.dv-kpi-label{display:none}
+}
+@container (max-height:72px) and (max-width:190px){.dv-kpi:not(.has-trend) .dv-kpi-label{display:none}}
+@media (max-width:760px){
+  .dv-grid{flex-direction:row;flex-wrap:wrap}.dv-card{flex:0 0 100%}
+  .dv-card.k-kpi{flex:1 1 30%;min-width:0;padding-left:12px;padding-right:8px}.dv-card.k-kpi .dv-card-title{font-size:13px}.dv-card.k-kpi .dv-card-head{padding-right:0}
+  .dv-card.k-kpi .dv-kpi-value{font-size:24px!important}
+}
+
 </style>
 <style id="app-css">
 /* 編輯器介面。圖表畫布（.canvas）內的顏色由主題決定，這裡的 --u-* 只管操作介面本身。 */
@@ -685,13 +710,46 @@ dialog.xwide:not(:has(.grade-wrap)):not(:has(.rows-wrap)){width:min(760px,94vw)}
 .cl-fit{margin:6px 0 12px;font-size:13.5px;line-height:1.6}.cl-fit.weak b{color:var(--u-red)}.cl-draw{align-self:end;margin-bottom:12px}
 .band-t{font-weight:600}
 
+/* 1.15：左側欄分成上段、中段、下段，起點與推薦不必捲動 */
+.rail{display:flex;flex-direction:column;overflow:hidden auto;padding:0;position:relative}
+.rail-top{flex:none;padding:14px 16px 0}
+.rail-body{flex:1 0 0;min-height:150px;overflow:auto;padding:12px 16px 12px;scrollbar-gutter:stable}
+.rail-foot{flex:none;padding:10px 16px 14px;border-top:1px solid var(--u-line);background:var(--u-panel)}
+.src-menu{position:relative;margin:0 0 8px;background:var(--u-surface);border:1px solid var(--u-line);border-radius:var(--u-r)}
+.src-menu>summary{display:flex;align-items:center;gap:10px;padding:8px 10px;cursor:pointer;list-style:none;border-radius:var(--u-r)}.src-menu>summary::-webkit-details-marker{display:none}
+.src-menu>summary:hover{background:var(--u-field)}.src-menu>summary:focus-visible{outline:2px solid var(--u-blue);outline-offset:1px}
+.src-menu .fi{width:30px;height:30px;border-radius:9px;background:var(--u-field);display:grid;place-items:center;flex:none}.src-menu .st{flex:1;min-width:0}
+.src-menu .st b{display:block;font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.src-menu .st span{display:block;font-size:12px;color:var(--u-ink2);font-variant-numeric:tabular-nums}
+.src-menu .chev{flex:none;color:var(--u-ink2);display:grid}.src-menu[open] .chev{transform:rotate(180deg)}
+.src-body{position:absolute;z-index:30;top:calc(100% + 6px);left:-1px;right:-1px;padding:12px;background:var(--u-surface);border:1px solid var(--u-line2);border-radius:var(--u-r);box-shadow:0 12px 32px rgba(16,24,40,.18);display:flex;flex-direction:column;align-items:flex-start}.src-body .row{width:100%;margin-bottom:6px}
+.shared-ask{display:flex;align-items:center;gap:6px;margin:0 0 8px;padding:5px 6px 5px 12px;font-size:13px}.shared-ask b{flex:1;font-size:13px}.shared-ask .btn{height:30px;padding:0 10px;font-size:13px}
+.clean-btn{margin:0 0 8px;height:38px}.rail .row.starts{margin:0 0 6px}.starts .btn{padding:0 8px;width:auto;margin:0}
+.rtabs{display:flex;gap:4px;border-bottom:1px solid var(--u-line);margin:0 -16px;padding:0 16px}
+.rtabs button{flex:1;height:38px;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;color:var(--u-ink2);font:inherit;font-size:13.5px;font-weight:500;cursor:pointer}
+.rtabs button:hover{color:var(--u-ink)}.rtabs button[aria-selected="true"]{color:var(--u-ink);font-weight:700;border-bottom-color:var(--u-ink)}.rtabs button:focus-visible{outline:2px solid var(--u-blue);outline-offset:-2px}
+.rail-body .fields{margin-bottom:0}.rail-body .tools{margin-bottom:18px}.rail-body .tools .fx-add{height:38px;font-size:13px}
+.reco{position:static;margin:0 0 10px;padding:0;border:0;box-shadow:none;background:none}
+.reco .tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.rail-foot .all-btn{width:100%;margin:0}
+.fields .more,.ff{color:var(--u-ink2)}.ff.on{color:#fff}
+.title-wrap{display:flex;align-items:center;gap:8px}
+.cover-chip{flex:none;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 10px;border:1px solid var(--u-line2);border-radius:9px;background:var(--u-surface);color:var(--u-ink);font:inherit;font-size:13px;cursor:pointer}.cover-chip[hidden]{display:none}
+.cover-chip i{width:14px;height:14px;border-radius:4px}.cover-chip img{height:18px;max-width:40px;object-fit:contain}.cover-chip:hover{border-color:var(--u-ink)}.cover-chip:focus-visible{outline:2px solid var(--u-blue);outline-offset:1px}
+.app:has(.inspector:not(.closed):not(:empty)) .canvas .dv-hint{display:none}
+.ask{min-height:44px}.canvas .dv-filters{padding:4px 2px;margin-bottom:8px}
+.tpl b,.tpl h3,.ex-card h3{color:var(--u-ink);letter-spacing:0}
+.reco .tile.first::after{display:none}.reco .tile.first{border-width:2px}
+.src-body>.linkbtn{margin:0;padding:6px 0;min-height:32px}.src-body .nosave{margin:4px 0 0}
+.rail-body .tools .fx-add{padding:0 8px;gap:6px}
+.reco .tile{padding:10px 0 9px}.reco .tile span{white-space:nowrap}
+
 </style>
 </head>
 <body>
 <div class="app">
   <header class="topbar">
     <div class="brand"><span class="logo"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="9" width="3.4" height="7" rx="1" fill="#fff"/><rect x="7.3" y="2" width="3.4" height="14" rx="1" fill="#ffd84d"/><rect x="12.6" y="6" width="3.4" height="10" rx="1" fill="#fff"/></svg></span>資料看板<small>課堂版</small></div>
-    <div class="title-wrap"><input id="dashTitle" class="title-input" aria-label="儀表板名稱" placeholder="儀表板名稱"></div>
+    <div class="title-wrap"><input id="dashTitle" class="title-input" aria-label="儀表板名稱" placeholder="儀表板名稱"><button type="button" class="cover-chip" id="coverMini" hidden title="修改封面：單位名稱、標誌、主色與說明"></button></div>
     <div class="actions">
       <button class="btn icon ghost" id="btnUndo" title="復原（Ctrl+Z）" aria-label="復原"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6.5h6.5a3.5 3.5 0 010 7H6"/><path d="M5.5 4L3 6.5 5.5 9"/></svg></button>
       <button class="btn icon ghost" id="btnRedo" title="重做（Ctrl+Y）" aria-label="重做"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 6.5H6.5a3.5 3.5 0 000 7H10"/><path d="M10.5 4L13 6.5 10.5 9"/></svg></button>
@@ -714,7 +772,7 @@ dialog.xwide:not(:has(.grade-wrap)):not(:has(.rows-wrap)){width:min(760px,94vw)}
         <button class="link" id="btnLink" style="display:block">連結 Dropbox 等同步資料夾裡的檔案，存檔後圖表自動更新</button>
         <button class="link" data-act="dirty">想練習資料清理？載入一份含錯誤的範例</button>
         <div class="drop"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5V10M5 7l3 3 3-3"/><path d="M3 12.5h10"/></svg>也可以把檔案直接拖進這個視窗。資料只在你的瀏覽器裡處理，不會上傳。</div>
-        <ul class="points"><li><b>檢查</b>遺漏值、錯字、極端值，每一步都有紀錄</li><li><b>視覺化</b>32 種圖表，點一下就互相篩選</li><li><b>分享</b>匯出單一網頁檔，手機也能看</li></ul>
+        <ul class="points"><li><b>檢查</b>遺漏值、錯字、極端值，每一步都有紀錄</li><li><b>視覺化</b><span id="nCharts">多</span> 種圖表，點一下就互相篩選</li><li><b>分享</b>匯出單一網頁檔，手機也能看</li></ul>
       </div>
       <button type="button" class="preview" data-act="sample" aria-label="載入範例資料，看看做出來的儀表板" title="按一下載入範例資料"><svg viewBox="0 0 520 380" aria-hidden="true">
         <rect width="520" height="380" rx="12" fill="#f4f5f7"/>
@@ -728,9 +786,8 @@ dialog.xwide:not(:has(.grade-wrap)):not(:has(.rows-wrap)){width:min(760px,94vw)}
         <g fill="none" stroke-width="20" transform="rotate(-90 422 276)"><circle cx="422" cy="276" r="44" stroke="#e3e6eb"/><circle cx="422" cy="276" r="44" stroke="#257de0" stroke-dasharray="88 277"/></g>
       </svg></button>
     </section>
-    <button type="button" class="cover-mini" id="coverMini" hidden title="按一下修改單位名稱、標誌、主色與封面說明"></button>
     <div id="importNote" class="import-note" hidden></div>
-    <div id="canvasHint" class="starter" hidden><h2>資料已經準備好了，接下來？</h2><p>讓工具先掃過整份資料，把最明顯的規律排出來，一鍵做成可以播放的故事；也可以套用範本、在上方用一句話描述想看的圖，或在左側勾選欄位一張一張加。</p><div class="row"><button class="btn primary" data-act="discover">自動找重點</button><button class="btn" data-act="templates">從範本開始</button><button class="btn" data-act="clean">先檢查資料</button></div></div>
+    <div id="canvasHint" class="starter" hidden><h2>資料已經準備好了，接下來？</h2><p>讓工具先掃過整份資料，把最明顯的規律排出來，一鍵做成可以播放的故事；也可以套用範本、在下方用一句話描述想看的圖，或在左側勾選欄位一張一張加。</p><div class="row"><button class="btn primary" data-act="discover">自動找重點</button><button class="btn" data-act="templates">從範本開始</button><button class="btn" data-act="clean">先檢查資料</button></div></div>
     <form id="ask" class="ask" hidden autocomplete="off"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.4 10.4L14 14"/></svg><input type="text" id="askIn" maxlength="80" aria-label="用一句話描述想看的圖表" placeholder="用一句話說想看什麼"><button class="btn primary" type="submit">畫出來</button><div class="ask-msg" id="askMsg" role="status" hidden></div><div class="ask-eg" id="askEg"></div></form>
     <div id="dash" hidden></div>
   </main>
@@ -1272,7 +1329,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   const safeColor = (c, d) => /^#[0-9a-fA-F]{6}$/.test(c || '') ? c : d;
   /** 類別欄位且類別數不超過色盤時，每個類別固定一個顏色（所有圖表一致）。 */
   // 長條這類圖的類別已經寫在座標軸上，預設只用一個顏色；顏色留給「強調焦點」或使用者明確要求時。
-  const SINGLE_FIRST = new Set(['bar', 'hbar', 'lollipop', 'boxplot', 'violin', 'strip']);
+  const SINGLE_FIRST = new Set(['bar', 'hbar', 'lollipop', 'boxplot', 'violin', 'strip', 'pie', 'donut']);
   DV.colorByOf = spec => (spec.o || {}).colorBy || (SINGLE_FIRST.has(spec.type) ? 'single' : 'category');
   const catColors = (spec, ctx, field, bucket) => ((spec.o || {}).focus && field === spec.x && DV.canFocus(spec.type)) || DV.colorByOf(spec) !== 'single' && !!field && ctx.type(field) === 'category' && ctx.keyCount(field, bucket) <= ctx.palette.length;
   const MAX_SERIES = 8;
@@ -1402,7 +1459,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     // 圓餅／環圈：算出圖例實際佔幾列，把圓往上移、縮小，兩者不重疊；放不下就讓圖例可以翻頁
     if (s0.type === 'pie' && option.legend && option.legend.show && option.legend.type === 'plain' && height > 0) {
       const lg = option.legend, fs = fsOf(lg.textStyle), fmtN = lg.formatter || (n => n), usable = Math.max(120, width - 24), gap = lg.itemGap || 16;
-      const count = f => { let rows = 1, x = 0; for (const d of s0.data || []) { const k = Math.min(wOf(f(d.name), fs) + 26 + gap, usable); if (x + k > usable) { rows++; x = 0; } x += k; } return rows; };
+      const count = f => { let rows = 1, x = 0; for (const d of s0.data || []) { const k = Math.min(wOf(f(d.name), fs) + 26 + gap, usable); if (x > 0 && x + k - gap > usable) { rows++; x = 0; } x += k; } return rows; };
       let rows = count(fmtN);
       // 一列放不下兩個名稱時，把名稱再截短一點，讓圖例排成兩欄
       if (rows > 3 && (s0.data || []).length > 3) { const keep = Math.max(4, Math.floor((usable / 2 - 26 - gap - fs * 3.2) / fs)), orig = fmtN, f2 = n => { const full = String(orig(n)), cut = full.lastIndexOf('  '), tail = cut >= 0 ? full.slice(cut) : '', nm = [...String(n)]; return (nm.length > keep ? nm.slice(0, keep - 1).join('') + '…' : nm.join('')) + tail; }; const r2 = count(f2); if (r2 < rows) { lg.formatter = f2; rows = r2; } }
@@ -1554,11 +1611,19 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   }
 
   // ---------- 占比 ----------
+  /** 同色系深淺：順序依整份資料的排名，篩選後同一類仍是同一個深淺。 */
+  const blendHex = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), x = p(a), y = p(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+  function shadesOf(spec, ctx, cats) {
+    const o = spec.o || {}, base0 = safeColor(o.color, ctx.palette[0]), base1 = /^#[0-9a-f]{6}$/i.test(base0) ? base0 : '#247de0', dark = !!ctx.theme.dark;
+    let order = catData(spec, ctx.rows(), ctx, false).cats.filter(c => c !== OTHER); order = order.concat(cats.filter(c => c !== OTHER && !order.includes(c)));
+    const n = Math.max(1, order.length - 1), from = blendHex(base1, dark ? '#ffffff' : '#0b1a33', dark ? 0.35 : 0.42), to = blendHex(base1, dark ? '#10141b' : '#ffffff', 0.68);
+    return c => { const t = order.length < 2 ? 0.45 : order.indexOf(c) / n; return t < 0.4 ? blendHex(from, base1, t / 0.4) : blendHex(base1, to, (t - 0.4) / 0.6); };
+  }
   function pie(donut) {
     return function (spec, rows, ctx) {
       const o = spec.o || {};
       const d = catData(spec, rows, ctx, false);
-      const pc0 = d.cats.map(c => c === OTHER ? null : ctx.color(spec.x, c, d.bx)).filter(Boolean), pcDup = new Set(pc0).size < pc0.length, pieColor = (c, i) => pcDup ? ctx.palette[i % ctx.palette.length] : ctx.color(spec.x, c, d.bx);
+      const pc0 = d.cats.map(c => c === OTHER ? null : ctx.color(spec.x, c, d.bx)).filter(Boolean), pcDup = new Set(pc0).size < pc0.length, shade = DV.colorByOf(spec) === 'single' && d.cats.length ? shadesOf(spec, ctx, d.cats) : null, pieColor = (c, i) => shade ? shade(c) : pcDup ? ctx.palette[i % ctx.palette.length] : ctx.color(spec.x, c, d.bx);
       if (!d.cats.length) return empty('目前的篩選條件下沒有資料');
       const sel = ctx.selected(spec.x, d.bx), vals = d.groups[0].values, ml = measureLabel(spec);
       const option = base(ctx, o, true);
@@ -1855,12 +1920,15 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     if (!spec.y) return rows.length;
     return AGG[spec.agg || 'mean'](rows.map(r => r[spec.y]).filter(v => v !== null && v !== undefined));
   }
+  /** 欄名括號裡是認得的單位時，直接接在數字後面；「身高(前測)」這種說明文字不算單位。 */
+  const KNOWN_UNIT = /^(公分|公尺|公里|毫米|公斤|公克|克|毫克|公升|毫升|秒|毫秒|分|分鐘|小時|時|天|日|週|周|月|年|歲|次|下|組|人|人次|元|千元|萬元|億元|步|度|卡|大卡|千卡|瓦|瓦特|點|%|％|°C|℃|mm|cm|m|km|mg|g|kg|ml|mL|L|ms|s|sec|min|h|hr|bpm|kcal|W|N|Nm|mmHg|m\/s|km\/h|kg\/m2|kg\/m²|ml\/kg\/min|mL\/kg\/min|次\/分|次\/週|元\/月)$/;
+  const autoUnit = spec => { if (!spec.y || !['mean', 'median', 'sum', 'min', 'max', 'sd', undefined].includes(spec.agg)) return ''; const m = /[\(（]([^()（）]{1,10})[\)）]\s*$/.exec(String(spec.y)); return m && KNOWN_UNIT.test(m[1].trim()) ? m[1].trim() : ''; };
   function kpi(spec, rows, ctx) {
-    const o = spec.o || {}, v = measure(spec, rows), color = safeColor(o.color, ctx.palette[0]);
+    const o = spec.o || {}, v = measure(spec, rows), color = safeColor(o.color, ctx.palette[0]), unit = o.unit || autoUnit(spec);
     const all = ctx.rows(), isCount = !spec.y, kd = o.decimals === undefined || o.decimals === null || o.decimals === '' ? (typeof v === 'number' && !Number.isInteger(v) ? (Math.abs(v) >= 10 ? 1 : 2) : undefined) : o.decimals, f = x => esc(fmt(x, kd));
     const arrow = d => d > 0 ? '▲' : d < 0 ? '▼' : '';
     const full = fmt(v, kd), shortV = typeof v === 'number' && full.length > 9 ? (Math.abs(v) >= 1e8 ? fmt(v / 1e8, 2) + ' 億' : Math.abs(v) >= 1e4 ? fmt(v / 1e4, 1) + ' 萬' : full) : full;
-    let h = '<div class="dv-kpi" style="--kc:' + color + '"><div class="dv-kpi-value" data-len="' + Math.min(12, shortV.length) + '"' + (shortV !== full ? ' title="' + esc(full) + '"' : '') + '>' + esc(shortV) + (o.unit ? '<span class="dv-kpi-unit">' + esc(o.unit) + '</span>' : '') + '</div>';
+    let h = '<div class="dv-kpi" style="--kc:' + color + '"><div class="dv-kpi-value" data-len="' + Math.min(12, shortV.length) + '"' + (shortV !== full ? ' title="' + esc(full) + '"' : '') + '>' + esc(shortV) + (unit ? '<span class="dv-kpi-unit">' + esc(unit) + '</span>' : '') + '</div>';
     const ml = measureLabel(spec), titled = (spec.title || ml) !== ml;
     h += '<div class="dv-kpi-label">' + (titled ? esc(ml) : '') + (titled && !isCount ? ' · ' : '') + (isCount ? '每一列算一筆' : '共 ' + fmt(rows.filter(r => r[spec.y] !== null && r[spec.y] !== undefined).length) + ' 筆有值') + '</div>';
     let cmp = '', trend = '';
@@ -1884,7 +1952,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           '<div class="dv-kpi-range"><span>' + esc(pts[0].k) + '</span><span>' + esc(last.k) + '</span></div></div>';
       }
     }
-    return { html: h + (cmp || '<div class="dv-kpi-cmp">&nbsp;</div>') + trend + '</div>' };
+    return { html: (trend ? h.replace('class="dv-kpi"', 'class="dv-kpi has-trend"') : h) + (cmp || '<div class="dv-kpi-cmp none">&nbsp;</div>') + trend + '</div>' };
   }
   // ---------- 版面元素 ----------
   const paras = t => String(t || '').split(/\n{2,}/).map(x => x.trim()).filter(Boolean).map(x => '<p>' + esc(x).replace(/\n/g, '<br>') + '</p>').join('');
@@ -2494,7 +2562,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   /** 這張圖本身沒有被標亮的欄位時，把那一群的數字疊在原圖上。回傳有沒有疊上去。 */
   DV.overlay = function (spec, res, sub, ctx, label) {
     const t = spec.type, o = spec.o || {}, op = res && res.option;
-    if (t === 'kpi' && res && res.html) { const v = measure(spec, sub); res.html = res.html.replace('<div class="dv-kpi-label">', '<div class="dv-kpi-cmp dv-kpi-hi">標亮的部分 <b>' + (v === null || v === undefined ? '沒有資料' : esc(autoNum(v, o)) + (o.unit ? ' ' + esc(o.unit) : '')) + '</b></div><div class="dv-kpi-label">'); return true; }
+    if (t === 'kpi' && res && res.html) { const v = measure(spec, sub); res.html = res.html.replace('<div class="dv-kpi-label">', '<div class="dv-kpi-cmp dv-kpi-hi">標亮的部分 <b>' + (v === null || v === undefined ? '沒有資料' : esc(autoNum(v, o)) + (o.unit || autoUnit(spec) ? ' ' + esc(o.unit || autoUnit(spec)) : '')) + '</b></div><div class="dv-kpi-label">'); return true; }
     if (!op || !Array.isArray(op.series) || !op.series.length) return false;
     const color = o.color || ctx.palette[0], fade = s => { s.itemStyle = Object.assign({}, s.itemStyle, { opacity: 0.26 }); if (s.lineStyle) s.lineStyle = Object.assign({}, s.lineStyle, { opacity: 0.35 }); if (s.areaStyle) s.areaStyle = { color, opacity: 0.1 }; if (Array.isArray(s.data)) s.data = s.data.map(d => d && typeof d === 'object' && !Array.isArray(d) && d.itemStyle ? Object.assign({}, d, { itemStyle: Object.assign({}, d.itemStyle, { opacity: 0.26 }) }) : d); }, HI = '標亮的部分', s0 = op.series[0];
     const say = () => { res.note = '淡色是全部，深色是標亮的部分（' + label + '）。' + (res.note || ''); return true; };
@@ -2554,8 +2622,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     bump: { label: '排名變化圖', cat: '趨勢', slots: [sx('時間或階段', ['date', 'category', 'number']), sg('排名的對象（每個一條線）', true), sy], own: ['group'], opts: ['decimals', 'rank'], build: bump, init: { gw: 6, gh: 12 } },
     calendar: { label: '行事曆熱力圖', cat: '趨勢', slots: [sx('日期', ['date']), sy], own: ['x'], opts: ['decimals'], build: calendar, init: { gw: 8, gh: 9 } },
     step: { label: '階梯圖', cat: '趨勢', slots: [sx('橫軸', TIME), sy, sg('分組（多條線）')], own: ['x', 'group'], opts: STYLE_CAT, build: cartesian('step') },
-    pie: { label: '圓餅圖', cat: '占比', slots: [sx(), sy], own: ['x'], opts: ['label', 'legend', 'decimals'], build: pie(false), sortable: true, init: { sort: 'value', topN: 8, agg: 'sum' } },
-    donut: { label: '環圈圖', cat: '占比', slots: [sx(), sy], own: ['x'], opts: ['label', 'legend', 'decimals'], build: pie(true), sortable: true, init: { sort: 'value', topN: 8, agg: 'sum' } },
+    pie: { label: '圓餅圖', cat: '占比', byCat: true, slots: [sx(), sy], own: ['x'], opts: ['label', 'legend', 'color', 'decimals'], build: pie(false), sortable: true, init: { sort: 'value', topN: 8, agg: 'sum' } },
+    donut: { label: '環圈圖', cat: '占比', byCat: true, slots: [sx(), sy], own: ['x'], opts: ['label', 'legend', 'color', 'decimals'], build: pie(true), sortable: true, init: { sort: 'value', topN: 8, agg: 'sum' } },
     sunburst: { label: '旭日圖', cat: '占比', slots: [sx('內圈類別'), sg('外圈類別', true), sy], own: ['x', 'group'], opts: ['decimals'], build: sunburst, noAgg: true },
     treemap: { label: '矩形樹狀圖', cat: '占比', slots: [sx(), sy], own: ['x'], opts: ['color', 'decimals'], build: treemap, sortable: true, byCat: true, init: { sort: 'value' } },
     histogram: { label: '直方圖', cat: '分布', slots: [sx('數值欄位', NUM)], own: ['x'], opts: ['label', 'color', 'bins', 'names'], build: histogram, noAgg: true },
@@ -2699,11 +2767,12 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   }
   function compareMeans(gs, name, dec, u, field) {
     u = u || '';
+    const secs = /秒/.test(name + u);
     const everyG = gs.filter(x => x.n >= 1), singles = everyG.filter(x => x.n < 2);
     gs = gs.filter(x => x.n >= 2); if (gs.length < 2) return null;
     const hi = everyG.reduce((a, b) => b.m > a.m ? b : a), lo = everyG.reduce((a, b) => b.m < a.m ? b : a), pd = pctDiff(hi.m, lo.m);
-    const out = { head: K(field, hi.key) + '的' + name + (/秒|時間|耗時|失誤|錯誤/.test(name) ? '數值最大' : '最高'), stats: '',
-      text: K(field, hi.key) + '的' + name + (/秒|時間|耗時|分鐘|小時|時數/.test(name) ? '平均最長（' : '平均最高（') + fm(hi.m, dec) + u + '）' + (lo.m === 0 ? '。' : (/秒|時間|耗時|分鐘|小時|時數/.test(name) ? '，比最短的' : '，比最低的') + K(field, lo.key) + '（' + fm(lo.m, dec) + u + '）多 ' + fm(hi.m - lo.m, dec) + u + (pd !== null && lo.m > 0 ? (pd >= 100 ? '，是它的 ' + fmt(hi.m / lo.m, 1) + ' 倍' : '，約 ' + fmt(pd, pd < 10 ? 1 : 0) + '%') : '') + '。') };
+    const out = { head: K(field, hi.key) + '的' + name + (secs ? '秒數最多' : /時間|耗時|失誤|錯誤/.test(name) ? '數值最大' : '最高'), stats: '',
+      text: K(field, hi.key) + '的' + name + (/秒|時間|耗時|分鐘|小時|時數/.test(name + u) ? '平均最長（' : '平均最高（') + fm(hi.m, dec) + u + '）' + (lo.m === 0 ? '。' : (/秒|時間|耗時|分鐘|小時|時數/.test(name + u) ? '，比最短的' : '，比最低的') + K(field, lo.key) + '（' + fm(lo.m, dec) + u + '）多 ' + fm(hi.m - lo.m, dec) + u + (pd !== null && lo.m > 0 ? (pd >= 100 ? '，是它的 ' + fmt(hi.m / lo.m, 1) + ' 倍' : '，約 ' + fmt(pd, pd < 10 ? 1 : 0) + '%') : '') + '。') + (secs && /衝刺|短跑|跑步|折返|游泳|競速|敏捷|反應/.test(name) ? '秒數越少代表越快。' : '') };
     if (hi.n < 2 || lo.n < 2) { /* 最高或最低的組只有 1 筆：不做檢定 */ }
     else if (gs.length === 2) {
       const va = Math.pow(sdOf(hi.v), 2), vb = Math.pow(sdOf(lo.v), 2), se = Math.sqrt(va / hi.n + vb / lo.n);
@@ -2773,8 +2842,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       const c = pearson(rows, spec.x, spec.y); if (!c) return null;
       const stats = 'r = ' + fmt(c.r, 2) + '，' + P(c.p) + '，n = ' + fmt(c.n);
       if (c.p >= 0.05 || Math.abs(c.r) < 0.1) return { head: q(spec.x) + '和' + q(spec.y) + '看不出關聯', text: '從這些資料看不出' + q(spec.x) + '和' + q(spec.y) + '有一起變高或變低的趨勢。', stats };
-      return { head: q(spec.x) + '越高，' + q(spec.y) + (c.r > 0 ? '也越高' : '反而越低'), stats,
-        text: q(spec.x) + '越高的，' + q(spec.y) + '通常' + (c.r > 0 ? '也越高' : '越低') + '，' + strength(c.r) + '：' + q(spec.x) + '每多 1' + U(spec.x) + '，' + q(spec.y) + '平均' + (c.slope > 0 ? '多 ' : '少 ') + fmt(Math.abs(c.slope), 2) + U(spec.y) + '。兩者一起變動，不代表是其中一個造成另一個。' };
+      return { head: q(spec.x) + '越高，' + q(spec.y) + (/秒/.test(U(spec.y) + q(spec.y)) ? (c.r > 0 ? '的秒數也越多' : '的秒數反而越少') : c.r > 0 ? '也越高' : '反而越低'), stats,
+        text: q(spec.x) + '越高的，' + q(spec.y) + (/秒/.test(U(spec.y) + q(spec.y)) ? '的秒數通常' + (c.r > 0 ? '也越多' : '越少') : '通常' + (c.r > 0 ? '也越高' : '越低')) + '，' + strength(c.r) + '：' + q(spec.x) + '每多 1' + U(spec.x) + '，' + q(spec.y) + '平均' + (c.slope > 0 ? '多 ' : '少 ') + fmt(Math.abs(c.slope), 2) + U(spec.y) + '。兩者一起變動，不代表是其中一個造成另一個。' };
     }
     if (t === 'corr') {
       const f = (spec.fields || []).filter(isNum); let best = null;
@@ -3408,7 +3477,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       return els;
     }
     function applyNotes(e) { const els = noteEls(e); if (els.length) e.chart.setOption({ graphic: els }); }
-    function fit(e) { e.chart.resize(); const w = e.chart.getWidth(), h = e.chart.getHeight(); if (e.spec0 && e.w && !e.busy && (Math.abs(w - e.w) / e.w > 0.12 || Math.abs(h - e.h) / e.h > 0.25)) { e.busy = true; try { draw(e.spec0); } finally { e.busy = false; } return; } applyNotes(e); }
+    function fit(e) { e.chart.resize(); const w = e.chart.getWidth(), h = e.chart.getHeight(); if (e.spec0 && e.w && !e.busy && (Math.abs(w - e.w) / e.w > 0.12 || Math.abs(h - e.h) / e.h > (/^(pie|donut)$/.test(e.spec0.type) ? 0.02 : 0.25))) { e.busy = true; try { draw(e.spec0); } finally { e.busy = false; } return; } applyNotes(e); }
     function draw(spec0) {
       const card = grid.querySelector('.dv-card[data-id="' + spec0.id + '"]'); if (!card) return;
       // 下鑽：設定了「下一層」而且使用者點過某個類別時，改畫那個類別底下的下一層
@@ -3438,6 +3507,12 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       let crumb = card.querySelector('.dv-drill');
       if (dVal !== undefined) { if (!crumb) { crumb = document.createElement('button'); crumb.type = 'button'; crumb.className = 'dv-drill'; body.parentNode.insertBefore(crumb, body); crumb.addEventListener('click', () => { drill.delete(spec0.id); const cur = state.charts.find(c => c.id === spec0.id); if (cur) draw(cur); }); } crumb.textContent = '← 回到全部' + spec0.x + '　目前展開：' + dVal; }
       else if (crumb) crumb.remove();
+      // 說明文字先放好，圖表才量得到真正剩下的高度
+      const ins = card.querySelector('.dv-card-insight');
+      ins.textContent = res.insight || ''; ins.hidden = !res.insight;
+      const note = card.querySelector('.dv-card-note');
+      const dNote = dField && res.option ? (dVal === undefined ? '點一下任一項，可以展開看它的' + dField + '。' : '') : '';
+      note.textContent = (res.note || '') + dNote; note.hidden = !(res.note || dNote);
       let e = inst.get(spec.id);
       if (res.option) {
         if (!e) { body.innerHTML = ''; e = { chart: g.echarts.init(body), click: null }; inst.set(spec.id, e); boxSelect(e); if (RO) RO.observe(body); e.chart.on('click', p => { const it = e.click && e.click(p); if (it) toggle(it); }); }
@@ -3460,11 +3535,6 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         card.classList.add('is-custom');
         if (res.bind) res.bind(body, emits(spec) ? api : { redraw: api.redraw, toggle() {} });
       }
-      const ins = card.querySelector('.dv-card-insight');
-      ins.textContent = res.insight || ''; ins.hidden = !res.insight;
-      const note = card.querySelector('.dv-card-note');
-      const dNote = dField && res.option ? (dVal === undefined ? '點一下任一項，可以展開看它的' + dField + '。' : '') : '';
-      note.textContent = (res.note || '') + dNote; note.hidden = !(res.note || dNote);
     }
 
     function applyTheme() {
@@ -3519,11 +3589,15 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       if (s !== sig) {
         sig = s;
         inst.forEach(e => e.chart.dispose()); inst.clear();
-        grid.innerHTML = state.charts.map(c => '<section class="dv-card" tabindex="0" role="group" data-id="' + esc(c.id) + '"><header class="dv-card-head"><h3 class="dv-card-title"></h3><div class="dv-card-tools">' + (hooks.tools ? hooks.tools(c) : '<button class="dv-tool" data-act="png" title="下載這張圖的 PNG 圖片">下載圖片</button><button class="dv-tool" data-act="csv" title="下載圖上的數字（CSV，可用 Excel 開啟）">下載資料</button>') + '</div></header><p class="dv-card-insight" hidden></p><div class="dv-card-body"></div><p class="dv-card-note" hidden></p></section>').join('');
+        grid.innerHTML = state.charts.map(c => '<section class="dv-card" tabindex="0" role="group" data-id="' + esc(c.id) + '"><header class="dv-card-head"><h3 class="dv-card-title"></h3><div class="dv-card-tools"><button type="button" class="dv-more" aria-label="這張圖的更多動作" title="下載或刪除" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="12.5" cy="8" r="1.3"/></svg></button><div class="dv-menu" hidden>' + (hooks.tools ? hooks.tools(c) : '<button class="dv-tool" data-act="png" title="下載這張圖的 PNG 圖片">下載圖片</button><button class="dv-tool" data-act="csv" title="下載圖上的數字（CSV，可用 Excel 開啟）">下載資料</button>') + '</div></div></header><p class="dv-card-insight" hidden></p><div class="dv-card-body"></div><p class="dv-card-note" hidden></p></section>').join('');
       }
       refresh();
     }
+    const closeMenus = but => grid.querySelectorAll('.dv-more[aria-expanded="true"]').forEach(m => { if (m !== but) { m.setAttribute('aria-expanded', 'false'); m.nextElementSibling.hidden = true; m.closest('.dv-card').classList.remove('menu-on'); } });
+    document.addEventListener('click', e => { const m = e.target.closest && e.target.closest('.dv-more'); closeMenus(m); }, true);
+    grid.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const m = grid.querySelector('.dv-more[aria-expanded="true"]'); if (m) { e.stopPropagation(); closeMenus(); m.focus(); } });
     grid.addEventListener('click', e => {
+      const mo = e.target.closest('.dv-more'); if (mo) { e.stopPropagation(); const on = mo.getAttribute('aria-expanded') !== 'true'; mo.setAttribute('aria-expanded', String(on)); mo.nextElementSibling.hidden = !on; mo.closest('.dv-card').classList.toggle('menu-on', on); if (on) { const f = mo.nextElementSibling.querySelector('button:not([hidden])'); if (f && e.detail === 0) f.focus(); } return; }
       const b = e.target.closest('[data-act="png"]');
       if (b) { e.stopPropagation(); png(b.closest('.dv-card').dataset.id); }
       const c = e.target.closest('[data-act="csv"]'); if (c) { e.stopPropagation(); csv(c.closest('.dv-card').dataset.id); }
@@ -4321,7 +4395,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   // ---------- 畫面 ----------
   function renderCover() {
     const has = state.columns.length > 0, cm = $('#coverMini'), logo = DV.safeLogo(state.brand); cm.hidden = !(has && state.charts.length);
-    cm.innerHTML = (logo ? '<img alt="" src="' + logo + '">' : '') + '<span>' + (state.brand.org ? '<span class="cm-org">' + esc(state.brand.org) + '</span>' : '') + '<b>' + esc(state.title) + '</b>' + (state.subtitle ? '<span class="cm-sub">' + esc(state.subtitle) + '</span>' : '') + '</span><span class="cm-edit">編輯封面與品牌</span>';
+    cm.innerHTML = (logo ? '<img alt="" src="' + logo + '">' : '<i aria-hidden="true" style="background:' + (DV.brandColor(state.brand) ? state.brand.color : dash.ctx.theme.cover) + '"></i>') + '<span>封面</span>';
   }
   function renderAll() {
     if (document.activeElement !== titleIn) titleIn.value = state.title;
@@ -4388,36 +4462,59 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     slides: '<path d="M6 20h52" stroke="#d5d9e0"/><rect x="8" y="18" width="14" height="20" rx="4" fill="#257de0"/><rect x="25" y="8" width="14" height="30" rx="4" fill="#ffd84d"/><rect x="42" y="24" width="14" height="14" rx="4" fill="#257de0"/>'
   };
   let lookOpen = false, pageTab = 'look';
+  // 左側欄分成固定的上段（資料、起點、分頁）、可捲動的中段、固定的下段（推薦圖表），不必捲動就看得到起點與推薦
+  let railTab = 'fields', srcOpen = false, colsWere = 0;
+  function railFocusKey() {
+    const a = document.activeElement; if (!a || !rail.contains(a)) return null;
+    if (a.id) return '#' + a.id; if (a.tagName === 'SUMMARY') return '.src-menu>summary';
+    for (const k of ['pick', 'ff', 'type', 'col', 'rtab', 'act']) if (a.dataset[k]) return '[data-' + k + '="' + CSS.escape(a.dataset[k]) + '"]';
+    return null;
+  }
   function renderRail() {
-    let h = '<h2 class="sec-title">資料</h2><div class="row"><button class="btn" data-act="import">' + IC('<path d="M8 10V2.5M5 5l3-3 3 3"/><path d="M3 9.5V13h10V9.5"/>') + '匯入檔案</button><button class="btn" data-act="sample">範例資料</button></div><button class="linkbtn" data-act="grade" title="一次讀入多位同學的專案檔，整理成一張檢核表">批改多份專案檔（教師）</button>' + (state.rows.length ? '<button class="linkbtn" data-act="new" title="清掉畫面上的內容，以及這台電腦上的自動暫存">開始新專案</button>' : '') + (state.rows.length && !noSave() && !askedShared() ? '<div class="shared-ask" role="group" aria-label="共用電腦"><b>這台是共用電腦嗎？</b><span>電腦教室或借來的電腦，資料預設會暫存在這個瀏覽器，下一位使用者看得到。</span><div><button class="btn" data-shared="yes">是，不要留下暫存</button><button class="btn" data-shared="no">不是，這是我的電腦</button></div></div>' : '') + '<label class="nosave" title="電腦教室或借來的電腦請勾選：關掉分頁後，這台電腦不會留下任何資料。離開前記得按「儲存專案」"><input type="checkbox" id="chkNoSave"' + (noSave() ? ' checked' : '') + '>這是共用電腦，不要留下暫存</label>' + (state.rows.length ? '<label class="nosave" title="勾選後，專案檔只存目前看到的資料：刪掉的資料列與改掉的內容不會留在檔案裡。代價是重新開啟後，清理步驟不能再復原"><input type="checkbox" id="chkSlim"' + (slim ? ' checked' : '') + '>儲存專案時不保留原始資料</label>' : '');
-    if (!state.columns.length) { rail.innerHTML = h + '<p class="help">支援 Excel（.xlsx、.xls）與 CSV。資料只在這台電腦的瀏覽器裡處理，不會上傳到任何地方。</p>'; return; }
-    if (lastFile && /被略過的列開頭是/.test(state.importNote || '')) h += '<button class="linkbtn" data-keepall="1" title="匯入時有幾列被當成合計或附註而略過。如果它們其實是資料，按這裡重新匯入">重新匯入並保留所有列</button>';
-    h += '<div class="source"><span class="fi">' + IC('<path d="M3 2.5h7l3 3v8H3z"/><path d="M5.5 8h5M5.5 10.5h5"/>') + '</span><div><b title="' + esc(state.source) + '">' + esc(state.source) + '</b><span>' + fmt(state.rows.length) + ' 筆 · ' + state.columns.length + ' 欄</span></div></div>';
-    if (link) h += '<div class="linked" role="status"><b>' + IC('<path d="M6.5 9.5l3-3M7 4.5l1-1a2.8 2.8 0 014 4l-1 1M9 11.5l-1 1a2.8 2.8 0 01-4-4l1-1"/>') + (link.sheet ? '已連結 Google 試算表' : '已連結檔案，存檔後自動更新') + '</b><span>上次更新 ' + link.at.toTimeString().slice(0, 5) + '</span>' + (link.warn ? '<span class="w">' + esc(link.warn) + '</span>' : '') + (link.sheet ? '<span>每分鐘檢查一次</span><button class="linkbtn" data-act="relink" style="margin-right:14px">立即更新</button>' : '') + '<button class="linkbtn" data-act="unlink">停止連結</button></div>';
-    else if (canSheet) h += '<button class="linkbtn link-btn" data-act="sheet">連結 Google 試算表，自動更新</button>';
+    const box = rail.querySelector('.rail-body'), top = box ? box.scrollTop : 0, was = railTab, fk = railFocusKey();
+    if (!state.columns.length) { colsWere = 0; railTab = 'fields'; srcOpen = false; rail.innerHTML = ''; railTidy(); return; }
+    // 新增了欄位就回到「欄位」分頁，讓人看得到剛做好的那一欄
+    const added = colsWere && state.columns.length > colsWere && railTab === 'prep'; if (added) railTab = 'fields'; colsWere = state.columns.length;
+    const sum = cleanSummary(), warn = sum.missing + sum.issues;
+    let h = '<div class="rail-top"><details class="src-menu"' + (srcOpen ? ' open' : '') + '><summary title="換資料、連結檔案、開始新專案"><span class="fi">' + IC('<path d="M3 2.5h7l3 3v8H3z"/><path d="M5.5 8h5M5.5 10.5h5"/>') + '</span><span class="st"><b title="' + esc(state.source) + '">' + esc(state.source) + '</b><span>' + fmt(state.rows.length) + ' 筆 · ' + state.columns.length + ' 欄</span></span><span class="chev">' + IC('<path d="M4.5 6.5L8 10l3.5-3.5"/>') + '</span></summary><div class="src-body"><div class="row"><button class="btn" data-act="import">' + IC('<path d="M8 10V2.5M5 5l3-3 3 3"/><path d="M3 9.5V13h10V9.5"/>') + '匯入檔案</button><button class="btn" data-act="sample">範例資料</button></div>';
+    if (!link && canSheet) h += '<button class="linkbtn link-btn" data-act="sheet">連結 Google 試算表，自動更新</button>';
     if (!link && canLink) h += '<button class="linkbtn link-btn" data-act="link" title="選 Dropbox、Google 雲端硬碟或 OneDrive 同步資料夾裡的 Excel 或 CSV。檔案改了，圖表會自動更新">連結檔案，自動更新</button>';
-    const sum = cleanSummary();
-    h += '<button class="btn clean-btn" data-act="clean">' + IC('<path d="M6.5 8.5l1.5 1.500 3-3.500"/><path d="M8 2l5 2v4c0 3-2.200 5-5 6-2.800-1-5-3-5-6V4z"/>').replace(/(\d)\.(\d)00/g, '$1.$2') + '檢查與清理資料' + (sum.missing + sum.issues ? '<span class="badge" title="有遺漏值的欄位數與可疑項目數">' + (sum.missing + sum.issues) + '</span>' : '') + '</button>' +
-      ((state.steps || []).length ? '<p class="help">已做 ' + state.steps.length + ' 個清理步驟，圖表使用清理後的資料。</p>' : '');
-    h += '<h2 class="sec-title">欄位</h2><p class="help">勾選想看的欄位，下方會推薦合適的圖表。</p><ul class="fields">';
-    state.columns.forEach(c => {
-      const on = picked.includes(c.name), ff = state.filterFields.includes(c.name);
-      h += '<li class="' + (on ? 'on' : '') + '"><label><input type="checkbox" data-pick="' + esc(c.name) + '"' + (on ? ' checked' : '') + '><span class="name" title="' + esc(c.name) + '">' + esc(c.name) + '</span></label>' +
-        '<button class="ff' + (ff ? ' on' : '') + '" data-ff="' + esc(c.name) + '" title="' + (ff ? '從儀表板上方移除這個篩選器' : c.type === 'number' ? '放到儀表板上方，用最小值與最大值篩選' : '放到儀表板上方當篩選器') + '" aria-label="' + (ff ? '移除篩選器 ' : '加入篩選器 ') + esc(c.name) + '" aria-pressed="' + ff + '">' + IC('<path d="M2.5 3.5h11L9.5 8.5v4l-3 1.2v-5.2z"/>') + '</button>' +
-        '<button class="type" data-type="' + esc(c.name) + '" data-t="' + c.type + '" title="型態：' + GLYPH[c.type] + '。按一下更改" aria-label="' + esc(c.name) + ' 的型態：' + GLYPH[c.type] + '，按一下更改" aria-haspopup="menu">' + TG[c.type] + '</button>' +
-        '<button class="more" data-col="' + esc(c.name) + '" title="改名或刪除這個欄位" aria-label="管理欄位 ' + esc(c.name) + '">⋯</button></li>';
-    });
-    h += '</ul><div class="tools"><button class="linkbtn fx-add" data-act="formula" title="用現有欄位算出新欄位，例如 BMI，或用 IF 分成及格、不及格">' + IC('<path d="M8 3.5v9M3.5 8h9"/>') + '計算欄位</button><button class="linkbtn fx-add" data-act="bin" title="把數字切成幾段，例如年齡分成 18–25、26–35">' + IC('<path d="M2.5 13V9.5h3.5V13M6 13V6h4v7M10 13V3h3.5v10z"/>') + '數值分組</button><button class="linkbtn fx-add" data-act="whatif" title="加一支滑桿，看某個數字變了之後結果是多少">' + IC('<path d="M2.5 5h11M2.5 11h11"/><circle cx="6" cy="5" r="1.6" fill="var(--u-surface)"/><circle cx="10.5" cy="11" r="1.6" fill="var(--u-surface)"/>') + '假設分析</button><button class="linkbtn fx-add" data-act="join" title="例如把前測和後測、問卷和名冊，依學號接成一張表">' + IC('<rect x="2.5" y="3" width="5" height="10" rx="1"/><rect x="8.5" y="3" width="5" height="10" rx="1"/>') + '合併另一張表</button><button class="linkbtn fx-add" data-act="rows" title="看逐筆資料，直接改一格的內容或刪掉一筆">' + IC('<rect x="2.5" y="3" width="11" height="10" rx="1"/><path d="M2.5 6.5h11M2.5 9.8h11M6.5 3v10"/>') + '看資料、改資料</button><button class="linkbtn fx-add" data-act="unpivot" title="例如把 2021、2022、2023 三個欄位，轉成「年度」和「數值」兩欄">' + IC('<path d="M5 3v10M3 11l2 2 2-2M11 13V3M9 5l2-2 2 2"/>') + '寬表轉長表</button><button class="linkbtn fx-add" data-act="merge" title="把幾個類別合成一組，例如籃球、排球、足球合成球類">' + IC('<path d="M2.5 3.5h3.500l3 4.500h4.500M2.500 12.500h3.500l3-4.500M11.500 6l2 2-2 2"/>') + '合併類別</button><button class="linkbtn fx-add" data-act="gmean" title="算出每一筆和自己那一組的平均差多少">' + IC('<path d="M2.500 8h11" stroke-dasharray="2 1.500"/><path d="M5 8V4M11 8v4.500"/><circle cx="5" cy="3.500" r="1.400"/><circle cx="11" cy="12.500" r="1.400"/>') + '和同組比</button><button class="linkbtn fx-add" data-act="cluster" title="把數字相近的資料自動歸成幾群">' + IC('<circle cx="4.500" cy="5" r="2.300"/><circle cx="11" cy="4.500" r="2.300"/><circle cx="8" cy="11.500" r="2.300"/>') + '自動分群</button><button class="linkbtn fx-add" data-act="timeplay" title="按播放，看圖表逐年或逐月變化">' + IC('<circle cx="8" cy="8" r="5.500"/><path d="M6.800 5.800l3.600 2.200-3.600 2.200z"/>') + '時間播放</button></div>';
-    const cols = picked.map(col).filter(Boolean);
-    if (cols.length) {
-      const rec = DV.recommend(cols);
-      h += '<div class="reco"><p>依勾選的 ' + cols.length + ' 個欄位，推薦這些圖表：</p><div class="tiles">' + rec.slice(0, 4).map((t, i) => tile(t, i === 0)).join('') + '</div></div>';
+    h += '<button class="linkbtn" data-act="new" title="清掉畫面上的內容，以及這台電腦上的自動暫存">開始新專案</button><button class="linkbtn" data-act="grade" title="一次讀入多位同學的專案檔，整理成一張檢核表">批改多份專案檔（教師）</button><button class="linkbtn" data-act="about">使用說明與版本資訊</button>' +
+      '<label class="nosave" title="電腦教室或借來的電腦請勾選：關掉分頁後，這台電腦不會留下任何資料。離開前記得按「儲存專案」"><input type="checkbox" id="chkNoSave"' + (noSave() ? ' checked' : '') + '>這是共用電腦，不要留下暫存</label>' +
+      '<label class="nosave" title="勾選後，專案檔只存目前看到的資料：刪掉的資料列與改掉的內容不會留在檔案裡。代價是重新開啟後，清理步驟不能再復原"><input type="checkbox" id="chkSlim"' + (slim ? ' checked' : '') + '>儲存專案時不保留原始資料</label></div></details>';
+    if (link) h += '<div class="linked" role="status"><b>' + IC('<path d="M6.5 9.5l3-3M7 4.5l1-1a2.8 2.8 0 014 4l-1 1M9 11.5l-1 1a2.8 2.8 0 01-4-4l1-1"/>') + (link.sheet ? '已連結 Google 試算表' : '已連結檔案，存檔後自動更新') + '</b><span>上次更新 ' + link.at.toTimeString().slice(0, 5) + '</span>' + (link.warn ? '<span class="w">' + esc(link.warn) + '</span>' : '') + (link.sheet ? '<span>每分鐘檢查一次</span><button class="linkbtn" data-act="relink" style="margin-right:14px">立即更新</button>' : '') + '<button class="linkbtn" data-act="unlink">停止連結</button></div>';
+    if (lastFile && /被略過的列開頭是/.test(state.importNote || '')) h += '<button class="linkbtn" data-keepall="1" title="匯入時有幾列被當成合計或附註而略過。如果它們其實是資料，按這裡重新匯入">重新匯入並保留所有列</button>';
+    if (!noSave() && !askedShared()) h += '<div class="shared-ask" role="group" aria-label="這台是共用電腦嗎" title="電腦教室或借來的電腦，資料預設會暫存在這個瀏覽器，下一位使用者看得到。"><b>共用電腦？</b><button class="btn" data-shared="yes" aria-label="是，不要留下暫存">是，不留暫存</button><button class="btn" data-shared="no" aria-label="不是，這是我的電腦">不是</button></div>';
+    h += '<button class="btn clean-btn" data-act="clean">' + IC('<path d="M6.5 8.5l1.5 1.500 3-3.500"/><path d="M8 2l5 2v4c0 3-2.200 5-5 6-2.800-1-5-3-5-6V4z"/>').replace(/(\d)\.(\d)00/g, '$1.$2') + '檢查與清理資料' + (warn ? '<span class="badge" title="有遺漏值的欄位數與可疑項目數">' + warn + '</span>' : '') + '</button>' +
+      '<div class="row starts"><button class="btn find-btn" data-act="discover">' + IC('<path d="M8 1.8l1.5 3.7 3.7 1.5-3.7 1.5L8 12.2 6.500 8.500 2.800 7l3.700-1.500z"/><path d="M12.5 11.500v2.500M11.250 12.750h2.500"/>').replace(/(\d)\.(\d)00/g, '$1.$2').replace(/\.(\d\d)0/g, '.$1') + '自動找重點</button><button class="btn" data-act="templates">從範本開始</button></div>';
+    const tab = (id, t) => '<button type="button" role="tab" data-rtab="' + id + '" aria-selected="' + (railTab === id) + '">' + t + '</button>';
+    h += '<div class="rtabs" role="tablist" aria-label="左側欄分頁">' + tab('fields', '欄位') + tab('prep', '整理資料') + '</div></div><div class="rail-body">';
+    if (railTab === 'fields') {
+      h += '<p class="help">勾選想看的欄位，下方會推薦合適的圖表。</p><ul class="fields">';
+      state.columns.forEach(c => {
+        const on = picked.includes(c.name), ff = state.filterFields.includes(c.name);
+        h += '<li class="' + (on ? 'on' : '') + '"><label><input type="checkbox" data-pick="' + esc(c.name) + '"' + (on ? ' checked' : '') + '><span class="name" title="' + esc(c.name) + '">' + esc(c.name) + '</span></label>' +
+          '<button class="ff' + (ff ? ' on' : '') + '" data-ff="' + esc(c.name) + '" title="' + (ff ? '從儀表板上方移除這個篩選器' : c.type === 'number' ? '放到儀表板上方，用最小值與最大值篩選' : '放到儀表板上方當篩選器') + '" aria-label="' + (ff ? '移除篩選器 ' : '加入篩選器 ') + esc(c.name) + '" aria-pressed="' + ff + '">' + IC('<path d="M2.5 3.5h11L9.5 8.5v4l-3 1.2v-5.2z"/>') + '</button>' +
+          '<button class="type" data-type="' + esc(c.name) + '" data-t="' + c.type + '" title="型態：' + GLYPH[c.type] + '。按一下更改" aria-label="' + esc(c.name) + ' 的型態：' + GLYPH[c.type] + '，按一下更改" aria-haspopup="menu">' + TG[c.type] + '</button>' +
+          '<button class="more" data-col="' + esc(c.name) + '" title="改名或刪除這個欄位" aria-label="管理欄位 ' + esc(c.name) + '">⋯</button></li>';
+      });
+      h += '</ul>';
+    } else {
+      const g = (t, b) => '<h2 class="sec-title">' + t + '</h2><div class="tools">' + b + '</div>';
+      h += ((state.steps || []).length ? '<p class="help">已做 ' + state.steps.length + ' 個清理步驟，圖表使用清理後的資料。</p>' : '') +
+        g('新增一個欄位', '<button class="linkbtn fx-add" data-act="formula" title="用現有欄位算出新欄位，例如 BMI，或用 IF 分成及格、不及格">' + IC('<path d="M8 3.5v9M3.5 8h9"/>') + '計算欄位</button><button class="linkbtn fx-add" data-act="bin" title="把數字切成幾段，例如年齡分成 18–25、26–35">' + IC('<path d="M2.5 13V9.5h3.5V13M6 13V6h4v7M10 13V3h3.5v10z"/>') + '數值分組</button><button class="linkbtn fx-add" data-act="merge" title="把幾個類別合成一組，例如籃球、排球、足球合成球類">' + IC('<path d="M2.5 3.5h3.500l3 4.500h4.500M2.500 12.500h3.500l3-4.500M11.500 6l2 2-2 2"/>') + '合併類別</button><button class="linkbtn fx-add" data-act="gmean" title="算出每一筆和自己那一組的平均差多少">' + IC('<path d="M2.500 8h11" stroke-dasharray="2 1.500"/><path d="M5 8V4M11 8v4.500"/><circle cx="5" cy="3.500" r="1.400"/><circle cx="11" cy="12.500" r="1.400"/>') + '和同組比</button><button class="linkbtn fx-add" data-act="cluster" title="把數字相近的資料自動歸成幾群">' + IC('<circle cx="4.500" cy="5" r="2.300"/><circle cx="11" cy="4.500" r="2.300"/><circle cx="8" cy="11.500" r="2.300"/>') + '自動分群</button>') +
+        g('整張資料表', '<button class="linkbtn fx-add" data-act="rows" title="看逐筆資料，直接改一格的內容或刪掉一筆">' + IC('<rect x="2.5" y="3" width="11" height="10" rx="1"/><path d="M2.5 6.5h11M2.5 9.8h11M6.5 3v10"/>') + '看資料、改資料</button><button class="linkbtn fx-add" data-act="join" title="例如把前測和後測、問卷和名冊，依學號接成一張表">' + IC('<rect x="2.5" y="3" width="5" height="10" rx="1"/><rect x="8.5" y="3" width="5" height="10" rx="1"/>') + '合併另一張表</button><button class="linkbtn fx-add" data-act="unpivot" title="例如把 2021、2022、2023 三個欄位，轉成「年度」和「數值」兩欄">' + IC('<path d="M5 3v10M3 11l2 2 2-2M11 13V3M9 5l2-2 2 2"/>') + '寬表轉長表</button>') +
+        g('整份儀表板', '<button class="linkbtn fx-add" data-act="whatif" title="加一支滑桿，看某個數字變了之後結果是多少">' + IC('<path d="M2.5 5h11M2.5 11h11"/><circle cx="6" cy="5" r="1.6" fill="var(--u-surface)"/><circle cx="10.5" cy="11" r="1.6" fill="var(--u-surface)"/>') + '假設分析</button><button class="linkbtn fx-add" data-act="timeplay" title="按播放，看圖表逐年或逐月變化">' + IC('<circle cx="8" cy="8" r="5.500"/><path d="M6.800 5.800l3.600 2.200-3.600 2.200z"/>') + '時間播放</button>');
     }
-    h += '<button class="btn find-btn" data-act="discover">' + IC('<path d="M8 1.8l1.5 3.7 3.7 1.5-3.7 1.5L8 12.2 6.500 8.500 2.800 7l3.700-1.500z"/><path d="M12.5 11.500v2.500M11.250 12.750h2.500"/>').replace(/(\d)\.(\d)00/g, '$1.$2').replace(/\.(\d\d)0/g, '.$1') + '自動找重點</button>';
-    h += '<button class="btn" data-act="templates" style="width:100%;margin-bottom:8px">從範本開始</button>';
-    h += '<button class="btn all-btn" data-act="picker">瀏覽全部 ' + Object.keys(DV.CHARTS).filter(k => !DV.CHARTS[k].layout).length + ' 種圖表與版面元素</button>';
-    h += '<button class="linkbtn" data-act="about">使用說明與版本資訊</button>';
-    rail.innerHTML = h; railTidy();
+    h += '</div><div class="rail-foot">';
+    const cols = picked.map(col).filter(Boolean);
+    if (cols.length) h += '<div class="reco"><p>依勾選的 ' + cols.length + ' 個欄位推薦，第一個最適合：</p><div class="tiles">' + DV.recommend(cols).slice(0, 4).map((t, i) => tile(t, i === 0)).join('') + '</div></div>';
+    h += '<button class="btn all-btn" data-act="picker">瀏覽全部 ' + Object.keys(DV.CHARTS).filter(k => !DV.CHARTS[k].layout).length + ' 種圖表與版面元素</button></div>';
+    rail.innerHTML = h;
+    const nb = rail.querySelector('.rail-body'); nb.scrollTop = added ? nb.scrollHeight : was === railTab ? top : 0;
+    if (fk && !dlg.open) { const f = rail.querySelector(fk); if (f) f.focus({ preventScroll: true }); }
+    rail.querySelector('.src-menu').addEventListener('toggle', ev => { if (ev.target.isConnected) srcOpen = ev.target.open; });
+    railTidy();
   }
 
   function fieldSelect(spec, s) {
@@ -4479,7 +4576,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     const withCur = (list, v) => list.some(x => x[0] === v) ? list : list.concat([[v, '自訂（' + v + ' 格）']]);
     h += '<div class="f2">' + sel('寬度', 'data-k="gw" data-t="num" data-lay="1"', spec.gw, withCur(WS, spec.gw)) + sel('高度', 'data-k="gh" data-t="num" data-lay="1"', spec.gh, withCur(HS, spec.gh)) + '</div><p class="help">也可以直接在畫面上拖曳：拖標題列移動位置，拖右下角調整大小。</p>';
     const canCat = def.byCat && spec.x && col(spec.x) && col(spec.x).type === 'category';
-    if (canCat) h += sel('上色方式', 'data-o="colorBy" data-struct="1"', DV.colorByOf(spec), [['single', '單一顏色（建議）'], ['category', '每個類別一個顏色']]) + (dash.ctx.keyCount(spec.x, null) > dash.ctx.palette.length ? '<p class="help">「' + esc(spec.x) + '」超過 ' + dash.ctx.palette.length + ' 個類別，顏色會難以分辨，所以維持單一顏色。</p>' : '');
+    if (canCat) h += sel('上色方式', 'data-o="colorBy" data-struct="1"', DV.colorByOf(spec), [['single', ['pie', 'donut'].includes(spec.type) ? '同一色系深淺（建議）' : '單一顏色（建議）'], ['category', '每個類別一個顏色']]) + (dash.ctx.keyCount(spec.x, null) > dash.ctx.palette.length ? '<p class="help">「' + esc(spec.x) + '」超過 ' + dash.ctx.palette.length + ' 個類別，顏色會難以分辨，所以維持單一顏色。</p>' : '');
     if (has('facet')) h += sel('每一格的圖形', 'data-o="facetKind"', o.facetKind || '', [['', '自動'], ['bar', '長條'], ['line', '折線']]);
     if (DV.hasInsight(spec.type) || DV.canFocus(spec.type)) {
       h += '</div><div class="insp-sec"><h2 class="sec-title">說故事</h2>';
@@ -4587,13 +4684,13 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   const TEMPLATES = [
     { id: 'overview', name: '總覽儀表板', desc: '三個重點數字、各組比較、占比、趨勢與交叉表。適合第一次認識一份資料。', tag: '簡潔風格', style: 'clean', theme: 'classic',
       need: r => r.cats.length ? '' : '需要至少一個可分組的文字欄位',
-      pic: CARD(8, 8, 42, 22) + CARD(54, 8, 42, 22) + CARD(100, 8, 42, 22) + B(13, 13, 3, 12, '#257de0', 1) + B(59, 13, 3, 12, '#00a383', 1) + B(105, 13, 3, 12, '#e8621c', 1) + CARD(8, 34, 80, 34) + B(16, 50, 8, 14, '#257de0', 2) + B(28, 42, 8, 22, '#e8621c', 2) + B(40, 46, 8, 18, '#00a383', 2) + B(52, 54, 8, 10, '#c88700', 2) + B(64, 44, 8, 20, '#e0609a', 2) + CARD(92, 34, 50, 34) + '<circle cx="117" cy="51" r="9" fill="none" stroke="#257de0" stroke-width="6"/><circle cx="117" cy="51" r="9" fill="none" stroke="#ffd84d" stroke-width="6" stroke-dasharray="18 39"/>' + CARD(8, 72, 66, 28) + '<path d="M14 92l10-6 10 3 10-10 10 4 12-6" fill="none" stroke="#257de0" stroke-width="2"/>' + CARD(78, 72, 64, 28) + B(83, 77, 54, 4, '#12161d', 1) + B(83, 84, 54, 3, '#d5d9e0', 1) + B(83, 90, 54, 3, '#d5d9e0', 1),
+      pic: CARD(8, 8, 42, 22) + CARD(54, 8, 42, 22) + CARD(100, 8, 42, 22) + B(14, 16, 18, 7, '#12161d', 2) + B(60, 16, 22, 7, '#12161d', 2) + B(106, 16, 16, 7, '#12161d', 2) + CARD(8, 34, 80, 34) + B(16, 41, 8, 23, '#257de0', 2) + B(28, 44, 8, 20, '#257de0', 2) + B(40, 47, 8, 17, '#257de0', 2) + B(52, 50, 8, 14, '#257de0', 2) + B(64, 54, 8, 10, '#257de0', 2) + CARD(92, 34, 50, 34) + '<circle cx="117" cy="51" r="9" fill="none" stroke="#257de0" stroke-width="6"/><circle cx="117" cy="51" r="9" fill="none" stroke="#a9ccf3" stroke-width="6" stroke-dasharray="18 39"/>' + CARD(8, 72, 66, 28) + '<path d="M14 92l10-6 10 3 10-10 10 4 12-6" fill="none" stroke="#257de0" stroke-width="2"/>' + CARD(78, 72, 64, 28) + B(83, 77, 54, 4, '#12161d', 1) + B(83, 84, 54, 3, '#d5d9e0', 1) + B(83, 90, 54, 3, '#d5d9e0', 1),
       build(r) {
         const c1 = r.cats[0], c2 = r.cats[1], n1 = r.nums[0], n2 = r.nums[1], L = [];
-        L.push(['kpi', [], [0, 0, 4, 4]]); if (n1) L.push(['kpi', [n1], [4, 0, 4, 4], { agg: 'mean' }]); if (n2) L.push(['kpi', [n2], [8, 0, 4, 4], { agg: 'mean' }]);
-        L.push(['bar', n1 ? [c1, n1] : [c1], [0, 4, 7, 12], { sort: 'value' }]); L.push(['donut', [c1], [7, 4, 5, 12], { y: null }]);
-        if (r.date && n1) L.push(['line', [r.date, n1], [0, 16, 6, 10]]); else if (n1) L.push(['histogram', [n1], [0, 16, 6, 10]]);
-        if (c2) L.push(['pivot', [c1, c2], [6, 16, 6, 10], { y: null }]); else L.push(['table', [], [6, 16, 6, 10]]);
+        L.push(['kpi', [], [0, 0, 4, 3]]); if (n1) L.push(['kpi', [n1], [4, 0, 4, 3], { agg: 'mean' }]); if (n2) L.push(['kpi', [n2], [8, 0, 4, 3], { agg: 'mean' }]);
+        L.push(['bar', n1 ? [c1, n1] : [c1], [0, 3, 7, 10], { sort: 'value' }]); L.push(['donut', [c1], [7, 3, 5, 10], { y: null }]);
+        if (r.date && n1) L.push(['line', [r.date, n1], [0, 13, 6, 10]]); else if (n1) L.push(['histogram', [n1], [0, 13, 6, 10]]);
+        if (c2) L.push(['pivot', [c1, c2], [6, 13, 6, 10], { y: null }]); else L.push(['table', [], [6, 13, 6, 10]]);
         return L;
       } },
     { id: 'compare', name: '組間比較報告', desc: '提出研究問題，用箱形圖與平均數比較各組，附檢定結果的文字解讀與結論欄。', tag: '學術風格', style: 'academic', theme: 'classic',
@@ -4639,7 +4736,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       } },
     { id: 'brief', name: '一頁簡報', desc: '字大、圖少，只留三個數字、一張排名和一張占比，適合投影或放進簡報。', tag: '簡報風格', style: 'slides', theme: 'ocean',
       need: r => r.cats.length ? '' : '需要至少一個可分組的文字欄位',
-      pic: CARD(8, 8, 42, 30) + CARD(54, 8, 42, 30) + CARD(100, 8, 42, 30) + B(14, 16, 22, 9, '#12161d', 2) + B(60, 16, 26, 9, '#12161d', 2) + B(106, 16, 20, 9, '#12161d', 2) + CARD(8, 42, 80, 58) + B(16, 50, 62, 9, '#ffd84d', 3) + B(16, 63, 48, 9, '#257de0', 3) + B(16, 76, 36, 9, '#257de0', 3) + B(16, 89, 22, 7, '#257de0', 3) + CARD(92, 42, 50, 58) + '<circle cx="117" cy="71" r="13" fill="none" stroke="#257de0" stroke-width="9"/><circle cx="117" cy="71" r="13" fill="none" stroke="#ffd84d" stroke-width="9" stroke-dasharray="26 56"/>',
+      pic: CARD(8, 8, 42, 30) + CARD(54, 8, 42, 30) + CARD(100, 8, 42, 30) + B(14, 16, 22, 9, '#12161d', 2) + B(60, 16, 26, 9, '#12161d', 2) + B(106, 16, 20, 9, '#12161d', 2) + CARD(8, 42, 80, 58) + B(16, 50, 62, 9, '#257de0', 3) + B(16, 63, 48, 9, '#257de0', 3) + B(16, 76, 36, 9, '#257de0', 3) + B(16, 89, 22, 7, '#257de0', 3) + CARD(92, 42, 50, 58) + '<circle cx="117" cy="71" r="13" fill="none" stroke="#257de0" stroke-width="9"/><circle cx="117" cy="71" r="13" fill="none" stroke="#a9ccf3" stroke-width="9" stroke-dasharray="26 56"/>',
       build(r) {
         const c1 = r.cats[0], n1 = r.nums[0], n2 = r.nums[1], L = [];
         L.push(['kpi', [], [0, 0, 4, 5]]); if (n1) L.push(['kpi', [n1], [4, 0, 4, 5], { agg: 'mean' }]); if (n2) L.push(['kpi', [n2], [8, 0, 4, 5], { agg: 'mean' }]);
@@ -4881,6 +4978,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   rail.addEventListener('change', e => { const t = e.target; if (t.id !== 'chkNoSave') return;     try { if (t.checked) { localStorage.setItem(NOSAVE, '1'); forget(); toast('已開啟共用電腦模式：這台電腦不會留下暫存，原本的暫存也清掉了。離開前請按「儲存專案」', 8000); } else { localStorage.removeItem(NOSAVE); autosave(); toast('已關閉共用電腦模式：之後會自動暫存在這台電腦的瀏覽器裡'); } } catch (e) { toast('這個瀏覽器不允許儲存設定'); } });
   rail.addEventListener('click', e => {
     const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.rtab) { railTab = t.dataset.rtab; renderRail(); return; }
+    if (t.dataset.act && t.closest('.src-body')) { srcOpen = false; t.closest('.src-menu').open = false; }
     if (t.dataset.add) return addChart(t.dataset.add, picked.map(col).filter(Boolean));
     if (t.dataset.ff) { const f = t.dataset.ff; state.filterFields = state.filterFields.includes(f) ? state.filterFields.filter(x => x !== f) : state.filterFields.concat(f); commit(); renderAll(); return; }
     if (t.dataset.act === 'link') return linkFile();
@@ -4912,7 +5011,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   });
   let sumKey = null, sumVal = null;
   function cleanSummary() { const k = state.rows; if (sumKey !== k) { sumKey = k; sumVal = DV.clean.summary(state.rows, state.columns); } return sumVal; }
-  const APP_VERSION = '1.14.0', APP_DATE = '2026-12-24';
+  const APP_VERSION = '1.15.0', APP_DATE = '2026-12-24';
   /** 使用說明、限制、版本與第三方授權。 */
   function about() {
     dlg.classList.add('wide');
@@ -5286,13 +5385,11 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   const minW = sp => /^(heading|note|kpi)$/.test(sp.type) ? 2 : 3;
   /** 左側欄的整理：專案與教師工具放到最下面，推薦圖表出現時捲進視線，起始卡的主按鈕依資料狀況決定。 */
   function railTidy() {
-    const proj = document.createElement('div'); proj.className = 'rail-proj'; proj.innerHTML = '<h2 class="sec-title">專案</h2>';
-    rail.querySelectorAll('[data-act="new"],[data-act="grade"],.nosave').forEach(el => proj.appendChild(el)); if (proj.children.length > 1) rail.appendChild(proj);
     const sum = state.rows.length ? cleanSummary() : { missing: 0, issues: 0 }, n = sum.missing + sum.issues, hint = $('#canvasHint');
     const bd = hint.querySelector('[data-act="discover"]'), bc = hint.querySelector('[data-act="clean"]');
     bc.textContent = n ? '先檢查資料（' + n + '）' : '先檢查資料'; bc.classList.toggle('primary', !!n); bd.classList.toggle('primary', !n);
     if (n) hint.querySelector('.row').prepend(bc); else hint.querySelector('.row').prepend(bd);
-    hint.querySelector('p').textContent = n ? '這份資料有 ' + n + ' 個地方值得先看一眼（遺漏值、可能的錯字或極端值）。先檢查，圖表和結論才站得住；看完再讓工具找重點、套用範本，或在上方用一句話描述想看的圖。' : '讓工具先掃過整份資料，把最明顯的規律排出來，一鍵做成可以播放的故事；也可以套用範本、在上方用一句話描述想看的圖，或在左側勾選欄位一張一張加。';
+    hint.querySelector('p').textContent = n ? '這份資料有 ' + n + ' 個地方值得先看一眼（遺漏值、可能的錯字或極端值）。先檢查，圖表和結論才站得住；看完再讓工具找重點、套用範本，或在下方用一句話描述想看的圖。' : '讓工具先掃過整份資料，把最明顯的規律排出來，一鍵做成可以播放的故事；也可以套用範本、在下方用一句話描述想看的圖，或在左側勾選欄位一張一張加。';
     const note = $('#importNote'), txt = state.rows.length ? String(state.importNote || '') : '';
     if (txt && noteSeen !== txt) { note.hidden = false; note.innerHTML = '<p>' + esc(txt) + '</p><button class="btn" data-note="clean">去檢查</button><button class="btn ghost" data-note="x" aria-label="關閉這則匯入說明">知道了</button>'; } else note.hidden = true;
   }
@@ -5602,7 +5699,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     const out = { app: 'databoard', version: 1, title: state.title, subtitle: state.subtitle, theme: state.theme, style: state.style, brand: state.brand, source: state.source, importNote: state.importNote || '', columns: state.columns, rows: state.rows, charts: state.charts, filterFields: state.filterFields, pages: state.pages || null, marks: state.marks || [], params: state.params || [], click: state.click || 'filter', play: state.play || null, raw: safe.raw, baseColumns: safe.baseColumns, steps: safe.steps };
     DV.download(new Blob([JSON.stringify(out)], { type: 'application/json' }), safeName(state.title) + '.databoard.json');
     const pii = state.columns.map(c => c.name).filter(n => /姓名|名字|學號|身分證|身份證|電話|手機|電子郵件|信箱|e-?mail|地址|生日|出生/i.test(n));
-    dirty = false; toast('專案檔已下載。下次用「開啟專案」可以接著編輯' + (rowCut ? '。注意：你刪掉或改掉的資料仍保留在專案檔的原始資料裡（這樣才能復原）；要完全拿掉，請勾選左側「儲存專案時不保留原始資料」再存一次' : '') + (slim ? '。這份專案檔不含原始資料與清理紀錄' : '') + (pii.length ? '。注意：專案檔含完整資料，「' + pii.slice(0, 4).join('」「') + '」看起來是個人資料，交給別人之前請先刪除這些欄位' : '') + (safe.removed.length ? '。你刪除的欄位（' + safe.removed.join('、') + '）沒有存進專案檔' : '') + (safe.kept.length ? '。注意：' + safe.kept.join('、') + ' 雖然已刪除，但有計算欄位或補值步驟用到它，原始內容仍在專案檔裡' : ''), pii.length || safe.removed.length || safe.kept.length ? 9000 : 0);
+    dirty = false; toast('專案檔已下載。下次用「開啟專案」可以接著編輯' + (rowCut ? '。注意：你刪掉或改掉的資料仍保留在專案檔的原始資料裡（這樣才能復原）；要完全拿掉，請按左上角的資料名稱，勾選「儲存專案時不保留原始資料」再存一次' : '') + (slim ? '。這份專案檔不含原始資料與清理紀錄' : '') + (pii.length ? '。注意：專案檔含完整資料，「' + pii.slice(0, 4).join('」「') + '」看起來是個人資料，交給別人之前請先刪除這些欄位' : '') + (safe.removed.length ? '。你刪除的欄位（' + safe.removed.join('、') + '）沒有存進專案檔' : '') + (safe.kept.length ? '。注意：' + safe.kept.join('、') + ' 雖然已刪除，但有計算欄位或補值步驟用到它，原始內容仍在專案檔裡' : ''), pii.length || safe.removed.length || safe.kept.length ? 9000 : 0);
   }
   function openProject(text) {
     let o; try { o = JSON.parse(text); } catch (e) { return toast('這不是資料看板的專案檔'); }
@@ -5735,6 +5832,10 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   $('#btnSave').addEventListener('click', saveProject); $('#btnOpen').addEventListener('click', () => $('#fileProj').click());
   $('#btnExport').addEventListener('click', exportDialog);
   $('#btnPlay').addEventListener('click', () => { if (!state.charts.length) return toast('先加入至少一張圖表'); doExport(true, usedFields(), 'story'); });
+  const closeSrc = () => { const d = rail.querySelector('.src-menu[open]'); srcOpen = false; if (d) d.open = false; return !!d; };
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('.src-menu')) closeSrc(); });
+  rail.addEventListener('keydown', e => { if (e.key === 'Escape' && closeSrc()) { e.stopPropagation(); rail.querySelector('.src-menu>summary').focus(); } });
+  $('#nCharts').textContent = Object.keys(DV.CHARTS).filter(k => !DV.CHARTS[k].layout).length;
   $('#coverMini').addEventListener('click', () => { lookOpen = true; pageTab = 'brand'; selId = null; renderAll(); const el = insp.querySelector('[data-brand="org"]'); if (el) { el.scrollIntoView({ block: 'center' }); el.focus(); } });
   dlg.addEventListener('input', e => { if (e.target.id !== 'pickQ') return; const q = e.target.value.trim().toLowerCase();
     dlg.querySelectorAll('.picker .tiles[data-cat]').forEach(g => { let any = false; g.querySelectorAll('.tile').forEach(t => { const hit = !q || (t.textContent + g.dataset.cat).toLowerCase().includes(q); t.hidden = !hit; any = any || hit; }); g.hidden = !any; if (g.previousElementSibling) g.previousElementSibling.hidden = !any; }); });
