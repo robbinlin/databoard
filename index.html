@@ -774,6 +774,8 @@ dialog input[type=checkbox]:not(.sw),dialog input[type=radio]{min-width:18px;min
 dialog:has(#exAgg:not([hidden])) .ex-card>svg{display:none}
 .warn-line{padding:10px 12px;border-radius:8px;background:#fff6d6;color:#4a3b00}
 .look-row{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--u-line)}.look-row svg{width:40px;height:auto}.look-row~.sec-title,.look-row~.btn+.sec-title,.help~.btn+.sec-title{margin-top:24px}.look-row~.btn,.look-row~.help+.btn{margin-top:12px}.look-row .sw{display:grid;justify-content:center;grid-template-columns:repeat(2,10px);gap:2px}.look-row .sw i{width:10px;height:10px;border-radius:3px}.look-row b{display:block;font-size:13.5px}.look-row div>span{display:block;font-size:12.5px;line-height:1.5;color:var(--u-ink2,#5b6672)}.look-act{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 10px;max-width:92px}.look-act .linkbtn{min-height:24px}
+.wh{border:1px solid var(--u-line);border-radius:10px;padding:10px;margin-bottom:10px;display:grid;gap:8px}.wh select,.wh input[type=number],.wh input[type=date]{width:100%;min-width:0;height:34px;border:1px solid var(--u-line2);border-radius:8px;background:var(--u-surface);padding:0 8px;font:inherit;font-size:13px;color:var(--u-ink)}.wh-top{display:grid;grid-template-columns:1fr auto;gap:6px}.wh-row{display:flex;gap:6px;align-items:center;font-size:13px}.wh .multi{max-height:170px;margin:0}.wh-n{margin-left:auto;color:var(--u-ink2);font-size:12px}
+[data-act=whereAdd]{margin-bottom:8px}
 
 </style>
 </head>
@@ -1349,6 +1351,89 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     if (m / n >= 0.2 || /複選|多選|multiple|select all/i.test(name)) return true;
     return m / n >= 0.05 && tok.size <= raw.size * 0.8; };
 })(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script id="src-where">
+// 單張圖的資料條件（spec.where）與問句裡的條件。只影響那一張圖；整份儀表板共用的條件仍用上方的篩選器。
+// 一個條件：{ f: 欄位, op, v, v2 }（數值與日期）或 { f, op: 'in' | 'not', vs: [類別…] }。沒填完整的條件不起作用。
+(function (g) {
+  const DV = g.DV, bare = s => String(s).replace(/[（(].*?[）)]/g, '').trim() || String(s);
+  const NUM = DV.WHERE_NUM = { gt: '超過', ge: '至少', lt: '低於', le: '不超過', eq: '等於', between: '介於' };
+  const isDay = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v), isN = v => typeof v === 'number' && Number.isFinite(v);
+  /** 只留下欄位存在、內容完整而且型態正確的條件。 */
+  DV.cleanWhere = function (list, columns, loose) {
+    if (!Array.isArray(list)) return []; const by = new Map((columns || []).map(c => [c.name, c.type]));
+    return list.slice(0, 4).map(w => {
+      if (!w || typeof w !== 'object' || typeof w.f !== 'string' || !by.has(w.f)) return null; const t = by.get(w.f);
+      if (t === 'category') { const vs = Array.isArray(w.vs) ? [...new Set(w.vs.filter(v => typeof v === 'string'))].slice(0, 200) : []; return vs.length || loose ? { f: w.f, op: w.op === 'not' ? 'not' : 'in', vs } : null; }
+      const ok = t === 'number' ? isN : isDay, op = t === 'date' ? 'between' : Object.prototype.hasOwnProperty.call(NUM, w.op) ? w.op : 'ge', o = { f: w.f, op }; if (ok(w.v)) o.v = w.v; if (op === 'between' && ok(w.v2)) o.v2 = w.v2;
+      return o.v !== undefined || o.v2 !== undefined || loose ? o : null;
+    }).filter(Boolean);
+  };
+  const test = w => {
+    if (w.vs) { const s = new Set(w.vs), inn = w.op === 'in'; return v => (v !== null && v !== undefined && s.has(String(v))) === inn; }
+    const { v: a, v2: b } = w, has = v => v !== null && v !== undefined;
+    return ({ gt: v => has(v) && v > a, ge: v => has(v) && v >= a, lt: v => has(v) && v < a, le: v => has(v) && v <= a, eq: v => has(v) && v === a, between: v => has(v) && (a === undefined || v >= a) && (b === undefined || v <= b) })[w.op];
+  };
+  const done = new WeakMap();
+  /** 套用條件後的資料列。重複套用結果相同，已經套用過的陣列直接回傳。 */
+  DV.whereRows = function (spec, rows, columns) {
+    if (!spec.where || !spec.where.length) return rows; const ws = DV.cleanWhere(spec.where, columns); if (!ws.length) return rows;
+    const key = JSON.stringify(ws); if (done.get(rows) === key) return rows;
+    const fs = ws.map(w => [w.f, test(w)]), out = rows.filter(r => fs.every(x => x[1](r[x[0]]))); done.set(out, key); return out;
+  };
+  const dayText = (a, b) => { const y = a && b && a.slice(0, 4) === b.slice(0, 4) ? a.slice(0, 4) : ''; if (y && a.slice(5) === '01-01' && b.slice(5) === '12-31') return y + ' 年'; if (y && a.slice(0, 7) === b.slice(0, 7) && a.slice(8) === '01' && +b.slice(8) === new Date(Date.UTC(+y, +b.slice(5, 7), 0)).getUTCDate()) return y + ' 年 ' + +a.slice(5, 7) + ' 月'; return a && b ? a + ' 到 ' + b : a ? a + ' 以後' : b + ' 以前'; };
+  DV.whereText = function (spec, columns) {
+    if (!columns) columns = (Array.isArray(spec.where) ? spec.where : []).filter(Boolean).map(w => ({ name: w.f, type: w.vs ? 'category' : typeof (w.v === undefined ? w.v2 : w.v) === 'string' ? 'date' : 'number' }));
+    return DV.cleanWhere(spec.where, columns).map(w => {
+      const n = bare(w.f), L = v => DV.fmt(v);
+      if (w.vs) return n + (w.op === 'not' ? '不含' : '是') + w.vs.slice(0, 3).join('、') + (w.vs.length > 3 ? '等 ' + w.vs.length + ' 類' : '');
+      if (typeof (w.v === undefined ? w.v2 : w.v) === 'string') return n + '在 ' + dayText(w.v, w.v2);
+      return w.op === 'between' ? n + (w.v === undefined ? '不超過 ' + L(w.v2) : w.v2 === undefined ? '至少 ' + L(w.v) : ' ' + L(w.v) + ' 到 ' + L(w.v2)) : n + NUM[w.op] + ' ' + L(w.v);
+    }).join('，');
+  };
+
+  // ---------- 問句裡的條件 ----------
+  const D = { 零: 0, 一: 1, 二: 2, 兩: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 }, U = { 十: 10, 百: 100, 千: 1000 };
+  const toNum = (s, unit) => { let n; if (/\d/.test(s)) n = +s.replace(/,/g, ''); else if (s === '半') n = 0.5; else { n = 0; let c = 0; for (const ch of s) { if (ch in D) c = D[ch]; else if (ch in U) { n += (c || 1) * U[ch]; c = 0; } else return NaN; } n += c; } return n * (unit === '萬' ? 1e4 : unit === '億' ? 1e8 : unit === '千' ? 1e3 : 1); };
+  const N = '(\\d[\\d,]*(?:\\.\\d+)?|[零一二兩三四五六七八九十百千半]+)\\s*(萬|億|千)?', UN = '\\s*(公斤|公分|公尺|公里|分鐘|小時|大卡|歲|分|秒|次|元|塊|個|人|天|年|步|度|%|％|kg|cm)?';
+  const OPS = { 不超過: 'le', 不高於: 'le', 不多於: 'le', 至多: 'le', 小於等於: 'le', 不低於: 'ge', 不少於: 'ge', 不小於: 'ge', 至少: 'ge', 大於等於: 'ge', 達到: 'ge', 超過: 'gt', 大於: 'gt', 高於: 'gt', 多於: 'gt', 小於: 'lt', 低於: 'lt', 少於: 'lt', 不到: 'lt', 未滿: 'lt', 等於: 'eq', 剛好: 'eq' };
+  const SYN = { 歲: /年齡|歲/, 公斤: /體重|公斤|kg/i, kg: /體重|公斤|kg/i, 公分: /身高|公分|cm/i, cm: /身高|公分|cm/i, 元: /元|金額|花費|費用|收入/, 塊: /元|金額|花費|費用|收入/, 分鐘: /分鐘/, 小時: /小時|時數/, 分: /分數|成績|得分/, 秒: /秒/, 次: /次/, 步: /步/, 天: /天/ };
+  const NEG = /不是|不含|不包括|不包含|排除|除了|扣掉|扣除|不算/, lastDay = (y, m) => String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0'), p2 = n => String(n).padStart(2, '0');
+  /** t：欄名已用 \\0 蓋掉的句子；found：句子裡認得的欄位與位置。回傳條件、剩下的句子，和被當成條件的數值欄。 */
+  DV.askWhere = function (t, found, columns, rows) {
+    const where = [], used = new Set(), blank = (i, n) => { t = t.slice(0, i) + '\u0000'.repeat(n) + t.slice(i + n); }, nums = columns.filter(c => c.type === 'number');
+    const pick = (at, unit) => {
+      const cs = found.filter(f => f.c.type === 'number'), before = cs.filter(f => f.at < at).sort((a, b) => b.at - a.at)[0], after = cs.filter(f => f.at > at).sort((a, b) => a.at - b.at)[0];
+      if (unit && SYN[unit] && !(before && SYN[unit].test(before.c.name))) { const u = nums.filter(c => SYN[unit].test(c.name)); if (u.length === 1) return u[0]; if (u.length > 1 && !before) return null; }
+      if (before) return before.c; if (after) return after.c; const real = nums.filter(c => !DV.idLike || !DV.idLike(c, rows)); return real.length === 1 ? real[0] : null;
+    };
+    const lost = s => ({ why: '看不出「' + s.replace(/\u0000/g, '') + '」是指哪一個欄位。請把欄位名稱也寫出來' + (nums.length ? '，例如「' + bare(nums[0].name) + s.replace(/\u0000/g, '') + '」' : '') });
+    const run = (re, make) => { for (let i = 0; i < 4; i++) { const m = t.match(re); if (!m) return null; const r = make(m); if (!r) return null; const c = pick(m.index, r.unit); if (!c) return lost(m[0]); if (r.w.some(v => typeof v === 'number' && !Number.isFinite(v))) return null; used.add(c); where.push(Object.assign({ f: c.name, op: r.op }, r.op === 'between' ? { v: Math.min(...r.w), v2: Math.max(...r.w) } : { v: r.w[0] })); blank(m.index, m[0].length); } return null; };
+    t = t.replace(/前\s*(\d+|[一二兩三四五六七八九十]+)/g, s => '前' + '\u0001'.repeat(s.length - 1)); // 「前 3 名」不是條件
+    let bad = run(new RegExp('介於\\s*' + N + UN + '\\s*(?:到|至|~|～|-|–|和|與|跟)\\s*' + N + UN + '(?:\\s*之間)?|' + N + UN + '\\s*(?:到|至|~|～|-|–|和|與|跟)\\s*' + N + UN + '\\s*之間'), m => { const k = m[1] !== undefined ? 1 : 7; return { op: 'between', w: [toNum(m[k], m[k + 1] || m[k + 4]), toNum(m[k + 3], m[k + 4])], unit: m[k + 5] || m[k + 2] }; });
+    if (!bad) bad = run(new RegExp('(' + Object.keys(OPS).sort((a, b) => b.length - a.length).join('|') + ')\\s*' + N + UN), m => ({ op: OPS[m[1]], w: [toNum(m[2], m[3])], unit: m[4] }));
+    if (!bad) bad = run(new RegExp(N + UN + '\\s*(以上|以下|以內)'), m => ({ op: m[4] === '以上' ? 'ge' : 'le', w: [toNum(m[1], m[2])], unit: m[3] }));
+    if (bad) return bad;
+    // 年、年月
+    const ys = [...t.matchAll(/((?:19|20)\d{2})\s*年(?!資|級|齡|紀)(?:\s*(\d{1,2})\s*月(?:份)?(?!經))?/g)];
+    if (ys.length === 1 || ys.length === 2) {
+      const a = ys[0], b = ys[ys.length - 1], dc = (found.find(f => f.c.type === 'date') || {}).c || columns.find(c => c.type === 'date'), okM = x => x[2] === undefined || (+x[2] >= 1 && +x[2] <= 12), near = ys.length === 1 || /到|至|~|～|-/.test(t.slice(a.index + a[0].length, b.index)) || +b[1] - +a[1] === 1 && a[2] === undefined && b[2] === undefined;
+      const yc = !dc && columns.find(c => c.type !== 'date' && DV.yearCol && DV.yearCol(rows, c.name));
+      if (near && okM(a) && okM(b) && dc) { where.push({ f: dc.name, op: 'between', v: a[1] + '-' + p2(a[2] || 1) + '-01', v2: b[1] + '-' + p2(b[2] || 12) + '-' + lastDay(+b[1], +(b[2] || 12)) }); }
+      else if (near && yc && a[2] === undefined && b[2] === undefined) { if (yc.type === 'number') where.push({ f: yc.name, op: 'between', v: +a[1], v2: +b[1] }); else { const vs = [...new Set(rows.map(r => r[yc.name]).filter(v => typeof v === 'string' && +(v.match(/\d{4}/) || [0])[0] >= +a[1] && +(v.match(/\d{4}/) || [9999])[0] <= +b[1]))]; if (vs.length) where.push({ f: yc.name, op: 'in', vs }); } if (yc.type === 'number') used.add(yc); }
+      if (where.length && (dc || yc)) ys.forEach(m => blank(m.index, m[0].length));
+    }
+    // 排除某些類別
+    const ng = t.match(NEG), tail = ng ? null : t.match(/以外/);
+    if (ng || tail) {
+      const i0 = ng ? ng.index + ng[0].length : 0, rest = t.slice(i0, ng ? undefined : tail.index), cut = ng ? rest.search(/以外|之外|的|[，,。]/) : -1, seg = cut >= 0 ? rest.slice(0, cut) : rest; let best = null;
+      for (const c of columns) { if (c.type !== 'category' || c.card > 200) continue; const vs = [...new Set(rows.map(r => r[c.name]).filter(v => typeof v === 'string' && v && ([...v].length > 1 ? seg.includes(v) : ['生', '性', '組', '隊', '班'].some(x => seg.includes(v + x)))))], n = vs.reduce((k, v) => k + v.length, 0); if (vs.length && (!best || n > best.n)) best = { c, vs, n }; }
+      if (best) { const v0 = best.vs.filter(v => !best.vs.some(o => o !== v && o.includes(v) && !seg.split(o).join('').includes(v))); where.push({ f: best.c.name, op: 'not', vs: v0 }); blank(i0, seg.length); if (ng) blank(ng.index, ng[0].length); const w = t.search(/以外|之外/); if (w >= 0) blank(w, 2); }
+    }
+    return { where, t: t.replace(/\u0001/g, ' '), used };
+  };
+})(window);
 
 </script>
 <script id="src-charts">
@@ -2453,6 +2538,79 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     return { option, note: '每根長條從前一項的累計值開始：藍色為增加，紅色為減少，最右邊灰色為合計。', click: p => p.value && p.value[0] !== last && cats[p.value[0]] !== OTHER ? [{ field: spec.x, bucket: d.bx, value: cats[p.value[0]] }] : null };
   }
 
+  // ---------- 文字雲：開放題裡常出現的詞 ----------
+  const STOPS = new Set('我們 你們 他們 她們 自己 大家 這個 那個 這些 那些 這樣 那樣 什麼 怎麼 因為 所以 但是 可是 而且 或是 或者 以及 還有 還是 如果 雖然 然後 就是 不是 沒有 可以 可能 應該 覺得 認為 希望 需要 比較 非常 很多 一些 一個 一下 一點 有點 時候 目前 現在 已經 一直 都是 只是 也是 不會 不能 不要 其他 並且 對於 關於 the and for are but not you all any can had her was one our out has have this that with from they will would there their what about which when your more some into them than then'.split(' '));
+  const SEGR = (() => { try { return new Intl.Segmenter('zh-Hant', { granularity: 'word' }); } catch (e) { return null; } })(), list0 = s => String(s || '').split(/[,，、;；\n]/).map(x => x.trim()).filter(Boolean);
+  /** 每個詞有幾筆提到（同一筆重複寫只算一次）。短答案（6 個字以內、沒有標點）整個當成一個詞。 */
+  const words = DV.wordCounts = function (rows, f, o) {
+    const stop = new Set(list0(o && o.stop).map(x => x.toLowerCase())), keep = list0(o && o.keep).map(x => x.toLowerCase()).sort((a, b) => b.length - a.length), m = new Map(); let n = 0;
+    for (const r of rows) {
+      let v = r[f]; if (v === null || v === undefined || !String(v).trim()) continue; n++; v = String(v).trim().replace(/[A-Z]+/g, x => x.toLowerCase()); const set = new Set(), whole = v;
+      keep.forEach(k => { if (v.includes(k)) { set.add(k); v = v.split(k).join(' '); } });
+      v.split(/[\s,，、;；。.!！?？:：()（）「」『』"'\/|~～…\-]+/).forEach(p => { if (!p) return; if ([...p].length <= 6 || !SEGR) return void set.add(p); for (const s of SEGR.segment(p)) if (s.isWordLike) set.add(s.segment); });
+      set.forEach(w => { const k = w; if (([...k].length < 2 && k !== whole) || /^[\d.%]+$/.test(k) || (STOPS.has(k) && !keep.includes(k)) || stop.has(k)) return; m.set(k, (m.get(k) || 0) + 1); });
+    }
+    return { n, list: [...m].map(x => ({ w: x[0], n: x[1] })).sort((a, b) => b.n - a.n || (a.w < b.w ? -1 : 1)) };
+  };
+  function wordcloud(spec, rows, ctx) {
+    const o = spec.o || {}, all = words(rows, spec.x, o); if (!all.list.length) return empty(all.n ? '這一欄沒有可以計算的詞（數字、常見的虛詞和你排除的詞不算）' : '目前的篩選條件下沒有資料');
+    const L = all.list.slice(0, 60), hi = L[0].n, lo = L[L.length - 1].n, col = safeColor(o.color, ctx.palette[0]), hex = /^#[0-9a-f]{6}$/i.test(col), option = base(ctx, o, false); let key = '', pos = [];
+    const em = w => [...w].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 1 : 0.58), 0), k = x => hi === lo ? 0.5 : Math.sqrt((x.n - lo) / (hi - lo));
+    // 由大到小，從中心沿螺線往外找第一個放得下的位置；不旋轉，才好讀
+    const lay = (W, H) => { for (let z = 1; z > 0.3; z *= 0.88) { lay1(W, H, z); if (pos.length === L.length && pos.every(Boolean)) return; } const cut = pos.findIndex(x => !x); if (cut >= 0) pos = pos.map((x, i) => i < cut ? x : null); }; // 放不下就整體縮小；還是放不下時，從最少提到的開始捨去，不會漏掉中間的
+    const lay1 = (W, H, z) => { pos = []; const put = []; const max = z * Math.max(20, Math.min(72, H * 0.24, W / Math.max(3, em(L[0].w)) * 0.8)), min = Math.min(12, max); L.forEach((x, i) => { const s = min + (max - min) * k(x), w = em(x.w) * s + 8, h = s * 1.2 + 4; for (let t = 0; t < 900; t++) { const a = t * 0.35, q = t / 900 * Math.hypot(W, H) * 0.5, cx = W / 2 + q * Math.cos(a) * Math.min(1.6, Math.max(1, W / H)), cy = H / 2 + q * Math.sin(a), b = [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2]; if (b[0] < 2 || b[1] < 2 || b[2] > W - 2 || b[3] > H - 2 || put.some(p => p[0] < b[2] && p[2] > b[0] && p[1] < b[3] && p[3] > b[1])) continue; put.push(b); pos[i] = [cx, cy, s]; return; } pos[i] = null; }); };
+    delete option.grid; option.tooltip.trigger = 'item'; option.tooltip.formatter = p => '「' + esc(L[p.dataIndex].w) + '」<br><b>' + fmt(L[p.dataIndex].n) + '</b> 筆提到（' + fmt(L[p.dataIndex].n / all.n * 100, 1) + '%）';
+    option.series = [{ type: 'custom', coordinateSystem: 'none', animation: false, name: spec.x, data: L.map(x => ({ name: x.w, value: x.n })), renderItem: (params, api) => { const W = api.getWidth(), H = api.getHeight(), q = W + 'x' + H; if (q !== key) { key = q; pos = []; lay(W, H); } const i = params.dataIndex, p = pos[i]; if (!p) return null; return { type: 'text', x: p[0], y: p[1], style: { text: L[i].w, align: 'center', verticalAlign: 'middle', fill: hex ? blendHex(col, SURF_HEX(ctx), 0.34 * (1 - k(L[i]))) : col, font: (i < 8 ? 700 : 500) + ' ' + Math.round(p[2]) + 'px ' + FONT } }; } }];
+    return { option, minH: 240, note: '字越大，提到的筆數越多；位置沒有意義。圖小的時候，較少提到的詞可能放不下，「下載資料」有完整的清單。' + (all.list.length > 60 ? '共 ' + fmt(all.list.length) + ' 個詞，只畫最常出現的 60 個。' : '') + (SEGR ? '長句子由瀏覽器自動斷詞，切錯的詞可以在右側修正。' : '這個瀏覽器不支援中文斷詞，長句子只依標點切開。'), flat: { head: ['詞', '提到的筆數', '占有填寫的 %'], rows: all.list.slice(0, 500).map(x => [x.w, x.n, +(x.n / all.n * 100).toFixed(1)]) } };
+  }
+  const SURF_HEX = ctx => /^#[0-9a-f]{6}$/i.test((ctx.theme || {}).card || '') ? ctx.theme.card : '#ffffff';
+
+  // ---------- 甘特圖：每項工作一條，從開始日期到結束日期 ----------
+  const dayMs = s => { const p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).getTime(); }, dayGap = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5) + 1;
+  function ganttData(spec, rows) {
+    const T = []; let bad = 0, miss = 0; for (const r of rows) { const a = r[spec.start], b = r[spec.end], w = r[spec.x]; if (!a || !b || w === null || w === undefined) { miss++; continue; } if (b < a) { bad++; continue; } T.push({ w: String(w), a, b, d: dayGap(a, b), g: spec.group ? DV.dimKey(r[spec.group], null) : '_' }); }
+    T.sort((p, q) => p.a < q.a ? -1 : p.a > q.a ? 1 : p.b < q.b ? -1 : p.b > q.b ? 1 : 0); const names = [...new Set(T.map(t => t.w))]; return { T, names, bad, miss };
+  }
+  function gantt(spec, rows, ctx) {
+    const o = spec.o || {}, G = ganttData(spec, rows); if (!G.T.length) return empty(G.bad ? '每一筆的結束日期都早於開始日期，請檢查兩個欄位是不是選反了' : '沒有同時填了開始與結束日期的資料');
+    const names = G.names.slice(0, 40), at = new Map(names.map((n, i) => [n, i])), T = G.T.filter(t => at.has(t.w)), bg = spec.group ? ctx.bucket(spec.group) : null, keys = DV.orderKeys([...new Set(T.map(t => t.g))], false).slice(0, 60), option = base(ctx, o, !!spec.group), sel = ctx.selected(spec.x, null);
+    option.grid.left = 8; option.yAxis = Object.assign(catAxis(names, o, ''), { inverse: true }); option.yAxis.axisLabel = Object.assign({}, option.yAxis.axisLabel, { width: 138, overflow: 'truncate', ellipsis: '…' });
+    option.xAxis = { type: 'time', axisLine: { lineStyle: { color: AXIS } }, axisTick: { show: false }, splitLine: { show: true, lineStyle: { color: GRID } }, axisLabel: { color: INK2, fontSize: Math.max(11, ST.fs - 1), hideOverlap: true, formatter: { year: '{yyyy} 年', month: '{M} 月', day: '{M}/{d}', hour: '', minute: '', second: '', millisecond: '' } } };
+    option.tooltip.trigger = 'item'; option.tooltip.formatter = p => { const t = p.data.t; return '<b>' + esc(t.w) + '</b>' + (spec.group ? '（' + esc(t.g) + '）' : '') + '<br>' + t.a + ' 到 ' + t.b + '<br>' + fmt(t.d) + ' 天'; };
+    option.series = keys.map(k => ({ type: 'custom', name: spec.group ? k : '時程', clip: true, itemStyle: { color: spec.group ? ctx.color(spec.group, k, bg) : safeColor(o.color, ctx.palette[0]) }, encode: { x: [0, 1], y: 2 }, data: T.filter(t => t.g === k).map(t => ({ name: t.w, value: [dayMs(t.a), dayMs(t.b) + 864e5, at.get(t.w)], t })),
+      renderItem: (params, api) => { const a = api.coord([api.value(0), api.value(2)]), b = api.coord([api.value(1), api.value(2)]), h = Math.min(22, api.size([0, 1])[1] * 0.58), c = params.coordSys, x0 = Math.max(a[0], c.x), x1 = Math.min(b[0], c.x + c.width); if (x1 < x0) return null; return { type: 'rect', shape: { x: x0, y: a[1] - h / 2, width: Math.max(3, x1 - x0), height: h, r: Math.min(4, ST.radius) }, style: { fill: api.visual('color'), opacity: sel && !sel.has(names[api.value(2)]) ? 0.22 : 1 } }; } }));
+    return { option, minH: Math.min(420, names.length * 26 + 70), note: '長度是從開始到結束的天數，頭尾兩天都算。' + (G.names.length > 40 ? '共 ' + G.names.length + ' 項，只列出最早開始的 40 項。' : '') + (G.bad ? '有 ' + G.bad + ' 筆的結束日期早於開始日期，沒有畫。' : '') + (G.miss ? '有 ' + G.miss + ' 筆沒有填完整，沒有畫。' : ''), click: p => p.componentType === 'series' && p.name ? [{ field: spec.x, bucket: null, value: p.name }] : null,
+      flat: { head: [spec.x, spec.start, spec.end, '天數'].concat(spec.group ? [spec.group] : []), rows: G.T.map(t => [t.w, t.a, t.b, t.d].concat(spec.group ? [t.g] : [])) } };
+  }
+
+  // ---------- 關係網路圖：兩個欄位裡的名稱，同一筆出現就連起來 ----------
+  function netData(spec, rows) {
+    const E = new Map(), N = new Map(), L = new Set(), Rr = new Set(); let self = 0;
+    for (const r of rows) { const a = r[spec.x], b = r[spec.group]; if (a === null || a === undefined || b === null || b === undefined) continue; const A = String(a), B = String(b), w = spec.y ? r[spec.y] : 1; if (typeof w !== 'number' || !(w > 0)) continue; if (A === B) { self++; continue; } L.add(A); Rr.add(B); const k = A < B ? A + '\u0001' + B : B + '\u0001' + A; E.set(k, (E.get(k) || 0) + w); }
+    E.forEach((w, k) => k.split('\u0001').forEach((n, i, p) => { let x = N.get(n); if (!x) N.set(n, x = { name: n, deg: 0, w: 0, to: [] }); x.deg++; x.w += w; x.to.push(p[1 - i]); }));
+    const nodes = [...N.values()].sort((p, q) => q.deg - p.deg || q.w - p.w || (p.name < q.name ? -1 : 1)); let two = true; L.forEach(n => { if (Rr.has(n)) two = false; });
+    return { nodes, E, two, L, self };
+  }
+  /** 固定的起點與步數，所以同一份資料每次排出來都一樣。 */
+  function netLayout(ns, es) {
+    const n = ns.length, P = ns.map((_, i) => { const a = i * 2.399963, r = Math.sqrt((i + 0.5) / n); return [r * Math.cos(a), r * Math.sin(a)]; }), at = new Map(ns.map((x, i) => [x.name, i])), k = 1.1 / Math.sqrt(n);
+    for (let t = 0; t < 260; t++) { const D = P.map(() => [0, 0]), hot = 0.12 * (1 - t / 260); for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const dx = P[i][0] - P[j][0], dy = P[i][1] - P[j][1], d2 = Math.max(1e-5, dx * dx + dy * dy), f = k * k / d2; D[i][0] += dx * f; D[i][1] += dy * f; D[j][0] -= dx * f; D[j][1] -= dy * f; }
+      es.forEach(e => { const i = at.get(e[0]), j = at.get(e[1]), dx = P[i][0] - P[j][0], dy = P[i][1] - P[j][1], d = Math.sqrt(dx * dx + dy * dy) || 1e-3, f = d / k; D[i][0] -= dx * f; D[i][1] -= dy * f; D[j][0] += dx * f; D[j][1] += dy * f; });
+      P.forEach((p, i) => { D[i][0] -= p[0] * 0.6; D[i][1] -= p[1] * 0.6; const d = Math.hypot(D[i][0], D[i][1]) || 1, m = Math.min(d, hot); p[0] += D[i][0] / d * m; p[1] += D[i][1] / d * m; }); }
+    return P;
+  }
+  function network(spec, rows, ctx) {
+    const o = spec.o || {}, Q = netData(spec, rows); if (!Q.nodes.length) return empty('沒有可以連起來的資料');
+    const ns = Q.nodes.slice(0, 60), inn = new Set(ns.map(x => x.name)), es = [...Q.E].map(e => e[0].split('\u0001').concat(e[1])).filter(e => inn.has(e[0]) && inn.has(e[1])), P = netLayout(ns, es), dm = ns[0].deg, wm = Math.max(...es.map(e => e[2]), 1), unit = spec.y || '筆數', option = base(ctx, o, false), xs = P.map(p => p[0]), ys = P.map(p => p[1]), sx0 = Math.max(...xs) - Math.min(...xs) || 1, sy0 = Math.max(...ys) - Math.min(...ys) || 1;
+    option.grid = { left: 46, right: 46, top: 24, bottom: 34 }; option.xAxis = { type: 'value', min: 0, max: 1, show: false }; option.yAxis = { type: 'value', min: 0, max: 1, show: false }; // 用隱藏的座標軸，位置可以攤滿整張圖，點仍是正圓
+    option.tooltip.trigger = 'item'; option.tooltip.formatter = p => p.dataType === 'edge' ? esc(p.data.source) + ' — ' + esc(p.data.target) + '<br>' + esc(unit) + '：<b>' + fmt(p.data.value, o.decimals) + '</b>' : '<b>' + esc(p.name) + '</b><br>和 ' + fmt(p.data.deg) + ' 個對象有連結<br>' + esc(unit) + '合計：' + fmt(p.data.w, o.decimals);
+    const lab = new Set(ns.slice(0, 24).map(x => x.name));
+    option.series = [{ type: 'graph', layout: 'none', coordinateSystem: 'cartesian2d', roam: false, emphasis: { focus: 'adjacency', label: { show: true } }, label: { show: true, position: 'bottom', color: INK, fontSize: Math.max(11, ST.fs - 1), textBorderColor: SURF, textBorderWidth: 3, formatter: p => lab.has(p.name) ? ([...p.name].length > 8 ? [...p.name].slice(0, 7).join('') + '…' : p.name) : '' }, labelLayout: { hideOverlap: true }, lineStyle: { color: AXIS, opacity: 0.7 },
+      data: ns.map((x, i) => ({ name: x.name, value: [(P[i][0] - Math.min(...xs)) / sx0, (P[i][1] - Math.min(...ys)) / sy0], deg: x.deg, w: x.w, symbolSize: 9 + 25 * Math.sqrt(x.deg / dm), itemStyle: { color: Q.two && !Q.L.has(x.name) ? ctx.palette[1] : safeColor(o.color, ctx.palette[0]), borderColor: SURF, borderWidth: 1.5 } })), links: es.map(e => ({ source: e[0], target: e[1], value: +e[2].toPrecision(12), lineStyle: { width: 1 + 5 * Math.sqrt(e[2] / wm) } })) }];
+    return { option, minH: 300, note: (Q.two ? '一種顏色是「' + spec.x + '」，另一種是「' + spec.group + '」。' : '') + '點越大，連結的對象越多；線越粗，' + unit + '越多。位置和遠近是為了好讀而排的，不是測量出來的距離；連結也不分方向。' + (Q.nodes.length > 60 ? '共 ' + fmt(Q.nodes.length) + ' 個點，只畫連結最多的 60 個。' : '') + (Q.self ? '有 ' + fmt(Q.self) + ' 筆是連到自己，沒有畫。' : ''),
+      flat: { head: ['名稱', '對象', unit], rows: [...Q.E].sort((a, b) => b[1] - a[1]).map(e => e[0].split('\u0001').concat(+e[1].toPrecision(12))) } };
+  }
+
   // ---------- 圖表目錄 ----------
   const ANY = ['category', 'date', 'number'], TIME = ['date', 'number', 'category'], NUM = ['number'], CAT = ['category', 'date', 'number'];
   const sx = (label, types) => ({ key: 'x', label: label || '類別', types: types || ANY, required: true });
@@ -2774,6 +2932,9 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     radar: { label: '雷達圖', cat: '多維比較', slots: [{ key: 'fields', label: '數值欄位', types: NUM, multi: true, min: 3 }, sg('分組')], own: ['group'], opts: ['legend', 'color', 'decimals'], build: radar, aggOnly: true },
     table: { label: '資料表', cat: '表格與指標', slots: [{ key: 'fields', label: '顯示欄位', types: ANY, multi: true }], own: [], opts: ['decimals'], build: table, noAgg: true, custom: true },
     pivot: { label: '樞紐分析表／列聯表', cat: '表格與指標', slots: [sx('列'), sg('欄'), sy], own: [], opts: ['decimals', 'pivot'], build: pivot, custom: true },
+    wordcloud: { label: '文字雲', cat: '分布', slots: [{ key: 'x', label: '文字欄位', types: ['category'], required: true }], own: [], opts: ['color', 'words'], build: wordcloud, noAgg: true, init: { gw: 8, gh: 10 } },
+    gantt: { label: '甘特圖', cat: '趨勢', slots: [{ key: 'x', label: '工作項目', types: ['category'], required: true }, { key: 'start', label: '開始日期', types: ['date'], required: true }, { key: 'end', label: '結束日期', types: ['date'], required: true }, { key: 'group', label: '分組（顏色）', types: ['category'] }], own: ['x'], opts: ['legend', 'color'], build: gantt, noAgg: true, init: { gw: 12, gh: 10 } },
+    network: { label: '關係網路圖', cat: '關聯', slots: [{ key: 'x', label: '名稱', types: ['category'], required: true }, { key: 'group', label: '連結的對象', types: ['category'], required: true }, { key: 'y', label: '連結強度（留空為筆數）', types: NUM }], own: [], opts: ['color', 'decimals'], build: network, noAgg: true, init: { gw: 8, gh: 12 } },
     kpi: { label: '指標卡', cat: '表格與指標', slots: [sy, { key: 'x', label: '趨勢小圖的日期欄位（可留空）', types: ['date'] }], own: [], opts: ['color', 'decimals', 'unit'], build: kpi, custom: true, init: { w: 2, h: 's' } },
     gauge: { label: '儀表圖', cat: '表格與指標', slots: [sy], own: [], opts: ['color', 'decimals', 'unit', 'range'], build: gauge, init: { w: 2 } },
     heading: { label: '段落標題', cat: '版面', slots: [], own: [], opts: ['text'], build: heading, custom: true, layout: true, noAgg: true, init: { w: 6 } },
@@ -2783,13 +2944,17 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 
   /** 自動標題不帶單位（單位留在座標軸與數字旁），「（依…）」這種說明則保留。 */
   const cut = f => typeof f === 'string' && [...f].length > 16 ? [...f].slice(0, 15).join('') + '…' : f; // 問卷題目常是一整句，標題只取前面
-  DV.autoTitle = spec => String(autoTitle0(['x', 'y', 'group', 'size'].some(k => cut(spec[k]) !== spec[k]) ? Object.assign({}, spec, { x: cut(spec.x), y: cut(spec.y), group: cut(spec.group), size: cut(spec.size) }) : spec) || '').replace(/\s*[\(（](?!依)[^()（）]{1,8}[\)）]/g, '');
+  DV.autoTitle = spec => autoTitle1(spec) + (spec.where && spec.where.length ? (t => t ? '（只看' + (t.length > 40 ? t.slice(0, 39) + '…' : t) + '）' : '')(DV.whereText(spec)) : '');
+  const autoTitle1 = spec => String(autoTitle0(['x', 'y', 'group', 'size'].some(k => cut(spec[k]) !== spec[k]) ? Object.assign({}, spec, { x: cut(spec.x), y: cut(spec.y), group: cut(spec.group), size: cut(spec.size) }) : spec) || '').replace(/\s*[\(（](?!依)[^()（）]{1,8}[\)）]/g, '');
   /** 「各每週運動次數」「各最常做的運動」讀起來不通：欄名本身帶「每、最、是否」或很長時，改用「不同」。 */
   const each = DV.eachOf = f => /^(是否|有無|有沒有|我|您|你|請)/.test(String(f)) || [...String(f)].length > 12 ? '「' + f + '」各選項' : (/^(每|各|最)/.test(String(f)) || String(f).length > 7 ? '不同' : '各') + f;
   function autoTitle0(spec) {
     const t = spec.type, ml = measureLabel(spec), x = spec.x, gname = spec.group;
     switch (t) {
       case 'histogram': return x + '的分布';
+      case 'wordcloud': return x + '裡常出現的詞';
+      case 'gantt': return each(x) + '的時程';
+      case 'network': return x + '和' + gname + '的連結';
       case 'boxplot': case 'strip': return spec.y + '的分布' + (x ? '（依' + x + '）' : '');
       case 'scatter': case 'bubble': return x + '與' + spec.y + '的關係';
       case 'corr': return '數值欄位的相關係數';
@@ -2818,6 +2983,9 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   DV.recommend = function (cols) {
     const N = cols.filter(c => c.type === 'number').length, C = cols.filter(c => c.type === 'category').length, D = cols.filter(c => c.type === 'date').length;
     if (!cols.length) return [];
+    if (D >= 2 && C >= 1 && !N) return ['gantt', 'table'];
+    if (N === 0 && C === 1 && !D && cols[0].long) return ['wordcloud', 'hbar', 'table'];
+    if (N === 0 && C === 2 && !D && cols.every(c => c.card > 8)) return ['network', 'heatmap', 'pivot', 'sankey'];
     if (D >= 1) {
       if (N >= 1 && C >= 1) return ['line', 'bump', 'slope', 'facet', 'stackedArea', 'grouped'];
       if (N >= 1) return ['line', 'area', 'calendar', 'bar'];
@@ -2835,6 +3003,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   /** 這張圖背後的資料。圖上有算好的數字時回傳那些數字（kind: 'shown'）；每一筆各畫一個點的圖回傳用到的資料列（'rows'）；數字卡沒有表格，回傳 null。 */
   DV.dataKind = t => /^(scatter|bubble|strip|violin|table)$/.test(t) ? 'rows' : /^(kpi|gauge)$/.test(t) || !DV.CHARTS[t] || DV.CHARTS[t].layout ? null : 'shown';
   DV.chartTable = function (spec, rows, ctx) {
+    rows = DV.whereRows(spec, rows, spec.where && ctx.columns());
     const kind = DV.dataKind(spec.type); if (!kind) return null;
     if (kind === 'rows') { const f = (spec.type === 'table' ? (spec.fields && spec.fields.length ? spec.fields : ctx.columns().slice(0, 12).map(c => c.name)) : ['x', 'y', 'size', 'group'].filter(k => DV.CHARTS[spec.type].slots.some(s => s.key === k)).map(k => spec[k])).filter((x, i, a) => x && a.indexOf(x) === i && ctx.type(x)); return f.length ? { kind, head: f, rows: rows.map(r => f.map(k => r[k])) } : null; }
     const s = spec.type === 'twmap' ? Object.assign({}, spec, { type: 'hbar', topN: 0, sort: '', o: Object.assign({}, spec.o, { focus: null }) }) : spec, res = DV.buildChart(s, rows, ctx), o = res.option, X = spec.x || '類別', G = spec.group || '分組', M = /^(corr|radar|histogram)$/.test(s.type) ? '' : DV.measureLabel(/^(sunburst|sankey)$/.test(s.type) && spec.y ? Object.assign({}, spec, { agg: 'sum' }) : spec); // 旭日圖與桑基圖一律畫總和
@@ -2957,6 +3126,9 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     if (spec.x && spec.group && spec.x !== spec.group && tooMany(rows, spec.x, 300) && tooMany(rows, spec.group, 300)) return null;
     const t = spec.type, o = spec.o || {}, dec = o.decimals;
     if (!rows.length) return null;
+    if (t === 'wordcloud') { const w = words(rows, spec.x, o), a = w.list[0], b = w.list.filter(x => a && x.n === a.n); if (!a) return null; if (a.n < 2) return { head: '沒有重複出現的詞', stats: '', text: w.n + ' 筆填答裡，每個詞都只有 1 筆提到。' }; return { head: b.length > 1 ? '「' + b.slice(0, 2).map(x => x.w).join('」和「') + '」最常被提到' : '最常提到「' + a.w + '」', stats: '', text: fmt(w.n) + ' 筆有填寫，最常提到的是「' + b.slice(0, 3).map(x => x.w).join('」「') + '」（' + (b.length > 1 ? '各 ' : '') + fmt(a.n) + ' 筆，' + fmt(a.n / w.n * 100, 0) + '%）' + (b.length === 1 && w.list[1] ? '，其次是「' + w.list[1].w + '」（' + fmt(w.list[1].n) + ' 筆）' : '') + '。同一個詞可能是稱讚也可能是抱怨，要回去讀原文。' }; }
+    if (t === 'gantt') { const G = ganttData(spec, rows), m = G.T.slice().sort((a, b) => b.d - a.d)[0]; if (!m) return null; const end = G.T.reduce((a, x) => x.b > a ? x.b : a, ''); return { head: '「' + m.w + '」歷時最久，' + fmt(m.d) + ' 天', stats: '', text: fmt(G.names.length) + ' 項工作，從 ' + G.T[0].a + ' 到 ' + end + '。歷時最久的是「' + m.w + '」，' + fmt(m.d) + ' 天。' }; }
+    if (t === 'network') { const Q = netData(spec, rows), a = Q.nodes[0]; if (!a) return null; const tie = Q.nodes.filter(x => x.deg === a.deg).length; return { head: tie > 1 ? '有 ' + tie + ' 個對象的連結一樣多' : '「' + a.name + '」的連結最多', stats: '', text: fmt(Q.nodes.length) + ' 個對象之間有 ' + fmt(Q.E.size) + ' 條連結。' + (tie > 1 ? '連結最多的有 ' + tie + ' 個，各和 ' : '「' + a.name + '」最多，和 ') + fmt(a.deg) + ' 個對象有連結。連結多不等於比較重要，也要看資料是怎麼蒐集的。' }; }
     if (calcOf(spec)) return { head: '', stats: '', text: '這張圖顯示的是「' + DV.CALCS[calcOf(spec)] + '」：先算出各' + (spec.x || '類別') + '的' + measure0(spec) + '，再' + ({ cumsum: '依序一路加總', pct: '除以全部的合計', diff: '減去前一項', pctChange: '和前一項相比，算出變化的百分比', ma3: '和前兩項一起取平均，讓起伏比較平滑', rank: '由高到低排名' })[calcOf(spec)] + '。' + (/diff|pctChange|cumsum|ma3/.test(calcOf(spec)) ? '結果和橫軸的排列順序有關。' : '') };
     if (o.multi && spec.x && !spec.y && ctx.type(spec.x) === 'category' && t !== 'twmap') {
       const sr = seriesOf(spec, rows, ctx).filter(x => x.key !== BLANK).sort((a, b) => b.val - a.val), n = rows.filter(r => r[spec.x] !== null && r[spec.x] !== undefined && String(r[spec.x]).trim() !== '').length;
@@ -3036,8 +3208,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   /** 右側「比較哪兩個」的選項與目前的選擇。 */
   DV.pairKeys = function (spec, rows, ctx) { try { const s = spec.type === 'slope' ? slopeData(spec, rows, ctx) : dumbbellData(spec, rows, ctx); return { keys: spec.type === 'slope' ? s.cats : s.gs, a: s.a, b: s.b }; } catch (e) { return { keys: [] }; } };
   /** 結論式標題：把重點濃縮成一句，可直接當圖表標題。 */
-  DV.headline = function (spec, rows, ctx) { try { const st = story(spec, rows, ctx); return st ? st.head : ''; } catch (e) { return ''; } };
-  DV.hasInsight = t => ['boxplot', 'violin', 'strip', 'histogram', 'scatter', 'bubble', 'corr', 'pivot', 'pie', 'donut', 'funnel', 'treemap', 'line', 'area', 'step', 'bar', 'hbar', 'lollipop', 'slope', 'bump', 'dumbbell', 'calendar'].includes(t);
+  DV.headline = function (spec, rows, ctx) { rows = DV.whereRows(spec, rows, spec.where && ctx.columns()); try { const st = story(spec, rows, ctx); return st ? st.head : ''; } catch (e) { return ''; } };
+  DV.hasInsight = t => ['boxplot', 'violin', 'strip', 'histogram', 'scatter', 'bubble', 'corr', 'pivot', 'pie', 'donut', 'funnel', 'treemap', 'line', 'area', 'step', 'bar', 'hbar', 'lollipop', 'slope', 'bump', 'dumbbell', 'calendar', 'wordcloud', 'gantt', 'network'].includes(t);
   DV.canFocus = t => ['bar', 'hbar', 'lollipop', 'pie', 'donut', 'funnel', 'treemap', 'boxplot', 'violin', 'strip'].includes(t);
   /** 強調焦點：只有被選中的類別保留顏色，其餘變灰，讓讀者一眼看到重點。 */
   /** 這張圖能強調什麼：cat＝一個類別、series＝多條線裡的一條、point＝單一條線上的一個時間點。 */
@@ -3197,18 +3369,19 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       const at = t.indexOf(it.a); if (at < 0) return;
       found.push({ c: it.c, at }); t = t.slice(0, at) + '\u0000'.repeat(it.a.length) + t.slice(at + it.a.length);
     });
+    const W = DV.askWhere(t, found, columns, rows || []); if (W.why) return { spec: null, say: '', why: W.why, full: true }; t = W.t; const where = W.where;
     // 句子裡同時提到同一欄的兩個以上類別（「男女」「男生女生」「北區和南區」）→ 用那一欄分組
     const multi = new Set();
     for (const c of columns) {
       if (c.type !== 'category' || c.card > 12 || found.some(f => f.c === c)) continue;
       const vals = new Set(); for (const r of rows) { const v = r[c.name]; if (v !== null && v !== undefined) vals.add(String(v)); if (vals.size > 12) break; }
-      let hit = 0, at = -1; vals.forEach(v => { const i = v.length >= 1 ? t.indexOf(v) : -1; if (i >= 0) { hit++; if (at < 0 || i < at) at = i; } });
-      if (hit >= 2) { found.push({ c, at }); multi.add(c); }
+      const hits = []; let at = -1; vals.forEach(v => { const i = v.length >= 1 ? t.indexOf(v) : -1; if (i >= 0) { hits.push(v); if (at < 0 || i < at) at = i; } });
+      if (hits.length >= 2) { found.push({ c, at }); multi.add(c); if (hits.length < vals.size && hits.every(v => [...v].length >= 2) && !hits.some(v => hits.some(u => u !== v && u.includes(v)))) where.push({ f: c.name, op: 'in', vs: hits }); }
     }
     // 數值條件（超過 80、低於 20 歲…）目前無法處理：直接說明，不畫一張忽略條件的圖
-    const cond = t.match(/(超過|大於|高於|多於|以上|小於|低於|少於|以下|不到|介於)/), num = /\d|[一二兩三四五六七八九十百千萬億兆半]\s*(?:[個元人次分歲筆天年月%％]|以上|以下)?/.test(String(text).replace(/前\s*\d+/g, '').replace(/\d+\s*公尺/g, '').replace(/(超過|大於|高於|多於|以上|小於|低於|少於|以下|不到|介於)\s*(平均|中位數|一半)/g, '$1'));
+    const cond = t.match(/(超過|大於|高於|多於|以上|小於|低於|少於|以下|不到|介於)/), num = /\d|[一二兩三四五六七八九十百千萬億兆半]\s*(?:[個元人次分歲筆天年月%％]|以上|以下)?/.test(t.replace(/\u0000/g, '　').replace(/前\s*\d+/g, '').replace(/\d+\s*公尺/g, '').replace(/(超過|大於|高於|多於|以上|小於|低於|少於|以下|不到|介於)\s*(平均|中位數|一半)/g, '$1'));
     if (cond && num) return { spec: null, say: '', why: '目前還不能處理「' + cond[1] + '某個數字」這類條件。可以先畫出整體的圖，再用上方的篩選器或在資料清理裡分組' };
-    const neg = String(text).match(/不是|不含|不包括|不包含|排除|除了|扣掉|扣除|不算|以外/);
+    const neg = t.match(/不是|不含|不包括|不包含|排除|除了|扣掉|扣除|不算|以外/);
     if (neg) return { spec: null, say: '', why: '目前還不能處理「' + neg[0] + '…」這類排除條件。可以先畫出整體的圖，再把那個欄位設成上方的篩選器，取消不要的類別', full: true };
     // 句子裡提到某個類別的值（例如「籃球」）→ 當作要強調的重點
     let focus = null;
@@ -3216,7 +3389,11 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     if (!focus) for (const c of columns) { if (focus || c.type !== 'category' || c.card > 12 || multi.has(c)) continue; const seen = new Set(); for (const r of rows) { const v = r[c.name]; if (v === null || v === undefined || seen.has(v)) continue; seen.add(v); const s = String(v); if ([...s].length === 1 && ['生', '性', '的', '同學', '選手', '組', '隊'].some(x => /^[A-Za-z0-9]$/.test(s) ? new RegExp('(^|[^A-Za-z0-9])' + s + '\\s*' + x).test(t) : t.includes(s + x))) { focus = { c, v: s }; break; } if (seen.size > 12) break; } }
     found.sort((a, b) => a.at - b.at);
     const cs = found.map(f => f.c), C = cs.filter(c => c.type === 'category'), Nn = cs.filter(c => c.type === 'number'), D = cs.filter(c => c.type === 'date');
+    // 「體育系各年級的平均」：提到某一類，又指定了別的分類 → 只看那一類，再依指定的分類比較
+    if (focus && !C.includes(focus.c) && C.length) { where.push({ f: focus.c.name, op: 'in', vs: [focus.v] }); focus = null; }
     if (focus && !C.includes(focus.c)) C.unshift(focus.c);
+    // 只拿來當條件的數值欄，不再當成要畫的數值
+    if (W.used.size && (Nn.some(c => !W.used.has(c)) || /人數|筆數|幾個|幾人|多少人|有多少|幾筆|幾位/.test(t))) for (let i = Nn.length - 1; i >= 0; i--) if (W.used.has(Nn[i])) Nn.splice(i, 1);
     const has = re => re.test(text);
     const hasCmd = re => re.test(t.replace(/\u0000/g, '　'));
     const ADDUP = /營業額|營收|銷售|銷量|人次|來客|收入|支出|^(?!.*每).*金額/;
@@ -3228,12 +3405,17 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     const anyDate = columns.find(c => c.type === 'date'), isT = c => c.type === 'category' && /年|月|季|期|次|階段|測|週|周|梯/.test(c.name) && c.card >= 2 && c.card <= 40, timeCol = D[0] || C.find(isT) || (C.length >= 2 ? C[1] : null) || columns.find(isT) || anyDate;
     const A = DV.AGG_NAME, nm = c => q(c.name);
     let s = null, say = '', lowSay = '';
+    if (where.length && !C.length && !D.length && !Nn.length && (agg === 'count' || W.used.size || /幾|多少/.test(t))) { s = { type: 'kpi', y: null, agg: 'count', o: {} }; say = '指標卡：符合條件的筆數'; }
+    else if (has(/文字雲|常出現的詞|常用詞|關鍵詞|關鍵字/) && C.length) { s = { type: 'wordcloud', x: C[0].name, o: {} }; say = '文字雲：' + nm(C[0]) + '裡常出現的詞'; }
+    else if (has(/甘特圖|時程/) && columns.filter(c => c.type === 'date').length >= 2 && (C.length || columns.some(c => c.type === 'category'))) { const ds = D.concat(columns.filter(c => c.type === 'date' && !D.includes(c))), endC = ds.find(c => /結束|完成|截止|迄|end|due/i.test(c.name)), st = ds.find(c => c !== endC && /開始|起|start/i.test(c.name)) || ds.find(c => c !== endC), en = endC || ds.find(c => c !== st), w = C[0] || columns.find(c => c.type === 'category'); s = { type: 'gantt', x: w.name, start: st.name, end: en.name, group: C[1] ? C[1].name : null, o: {} }; say = '甘特圖：各' + nm(w) + '從' + nm(st) + '到' + nm(en); }
+    else if (has(/網路圖|關係圖|人際|誰和誰|誰跟誰/) && C.length >= 2) { s = { type: 'network', x: C[0].name, group: C[1].name, y: Nn[0] ? Nn[0].name : null, o: {} }; say = '關係網路圖：' + nm(C[0]) + '和' + nm(C[1]) + '的連結'; }
     const when = t.match(/(?:19|20)\d{2}\s*年(?!資|級|齡|紀)|\d{1,2}\s*月(?:份)?(?!經)|上半年|下半年|第[一二三四1-4]季|去年|今年|上個月/);
     if (when && want !== 'trend') return { spec: null, say: '', why: '目前還不能只取「' + when[0].trim() + '」這段時間的資料。可以先畫出整體的圖，再把日期欄位設成上方的篩選器來選時間', full: true };
-    if (want === 'relate' && cs.length === 1) return { spec: null, say: '', why: '看關係需要兩個欄位，但句子裡只認得「' + cs[0].name + '」，另一個名稱在這份資料裡找不到', full: true };
+    if (!s && want === 'relate' && cs.length === 1) return { spec: null, say: '', why: '看關係需要兩個欄位，但句子裡只認得「' + cs[0].name + '」，另一個名稱在這份資料裡找不到', full: true };
     // 要算平均、總和，但句子裡提到的都是文字欄位：明說，不要改畫列聯表
-    if (has(/平均|總和|合計|加總|中位數|標準差/) && !Nn.length && C.length >= 2) { const bad = C[C.length - 1]; return { spec: null, say: '', why: '「' + bad.name + '」目前是文字欄位，沒辦法算' + (has(/總和|合計|加總/) ? '總和' : has(/中位數/) ? '中位數' : has(/標準差/) ? '標準差' : '平均') + '。如果它的內容其實是數字（例如帶了單位），點左側欄位旁的「文」標籤可以轉成數值', full: true }; }
-    if (has(/地圖/)) { const tc = C.find(c => DV.twLike(rows || [], c.name)); if (!tc) return { spec: null, say: '', why: '畫台灣縣市地圖需要一欄縣市名稱（例如「台北市」「高雄市」），句子裡沒有提到這樣的欄位。' }; s = { type: 'twmap', x: tc.name, y: Nn.length ? Nn[0].name : null, agg: Nn.length ? (has(/總和|合計|加總|總共/) ? 'sum' : 'mean') : 'count', o: {} }; say = '台灣縣市地圖：各' + nm(tc) + '的' + (Nn.length ? nm(Nn[0]) : '筆數'); }
+    if (!s && has(/平均|總和|合計|加總|中位數|標準差/) && !Nn.length && C.length >= 2) { const bad = C[C.length - 1]; return { spec: null, say: '', why: '「' + bad.name + '」目前是文字欄位，沒辦法算' + (has(/總和|合計|加總/) ? '總和' : has(/中位數/) ? '中位數' : has(/標準差/) ? '標準差' : '平均') + '。如果它的內容其實是數字（例如帶了單位），點左側欄位旁的「文」標籤可以轉成數值', full: true }; }
+    if (s) { /* 上面已經決定要畫什麼 */ }
+    else if (has(/地圖/)) { const tc = C.find(c => DV.twLike(rows || [], c.name)); if (!tc) return { spec: null, say: '', why: '畫台灣縣市地圖需要一欄縣市名稱（例如「台北市」「高雄市」），句子裡沒有提到這樣的欄位。' }; s = { type: 'twmap', x: tc.name, y: Nn.length ? Nn[0].name : null, agg: Nn.length ? (has(/總和|合計|加總|總共/) ? 'sum' : 'mean') : 'count', o: {} }; say = '台灣縣市地圖：各' + nm(tc) + '的' + (Nn.length ? nm(Nn[0]) : '筆數'); }
     // 問未來：畫折線圖並打開往後預測
     else if (has(/預測|預估|推估/) && Nn.length && (D[0] || anyDate || columns.some(c => DV.yearCol(rows, c.name)))) { const d = D[0] || anyDate || columns.find(c => DV.yearCol(rows, c.name)), a2 = agg === 'mean' && !has(/平均/) && ADDUP.test(Nn[0].name) ? 'sum' : agg; s = { type: 'line', x: d.name, y: Nn[0].name, agg: a2, o: { forecast: d.type === 'date' ? 6 : 2 } }; say = '折線圖：' + nm(Nn[0]) + '的' + (A[a2] || '') + '隨' + nm(d) + '的變化，並往後預測 ' + s.o.forecast + ' 期'; }
     else if (has(/行事曆|日曆|哪一?天|哪幾天/) && (D[0] || anyDate)) { const d = D[0] || anyDate, y = agg === 'count' || !Nn[0] ? null : Nn[0].name; s = { type: 'calendar', x: d.name, y, agg, o: {} }; say = '行事曆熱力圖：每天的' + (y ? nm(Nn[0]) + (A[agg] || '') : '筆數'); }
@@ -3261,6 +3443,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     else if (Nn.length) { s = agg !== 'mean' || has(/平均/) ? { type: 'kpi', y: Nn[0].name, agg, o: {} } : { type: 'histogram', x: Nn[0].name, o: {} }; say = s.type === 'kpi' ? '指標卡：' + nm(Nn[0]) + '的' + (A[agg] || '') : '直方圖：' + nm(Nn[0]) + '的分布'; }
     if (!s) return { spec: null, say: '', why: cs.length ? '看得出欄位，但不確定要怎麼畫' : '句子裡沒有找到任何欄位名稱' };
     say += lowSay;
+    if (where.length) { s.where = where; say += '，只看「' + DV.whereText(s, columns) + '」'; }
     if (s.o && s.o.focus) say += '，強調「' + s.o.focus + '」';
     return { spec: s, say };
   };
@@ -3269,6 +3452,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   DV.buildChart = function (spec, rows, ctx) {
     const def = DV.CHARTS[spec.type];
     if (!def) return empty('不支援的圖表類型');
+    const cut0 = spec.where && spec.where.length && !def.layout ? DV.cleanWhere(spec.where, ctx.columns()) : []; if (cut0.length) rows = DV.whereRows(spec, rows, spec.where && ctx.columns());
     for (const s of def.slots) {
       if (s.multi) continue;
       const f = spec[s.key];
@@ -3277,7 +3461,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       if (f && !s.types.includes(ctx.type(f))) return empty('「' + f + '」目前不是' + (s.types.length === 1 ? '數值' : '可用的') + '欄位，請在右側換一個欄位，或在左側切換它的型態');
     }
     useTheme(ctx.theme || DV.THEMES.classic); ST = ctx.style || DV.STYLES.clean; FONT = ST.font;
-    try { const res = def.build(spec, rows, focusCtx(spec, ctx)); if (res) { try { res.insight = res.html && /class="dv-empty"/.test(res.html) ? '' : DV.insight(spec, rows, ctx); callout(spec, res); if (res.err) res.note = errNote(spec, res.err, rows, ctx) + (res.note || ''); if (res.insight && spec.y && spec.x && /^(mean|median)$/.test(spec.agg || 'mean') && /^(bar|hbar|lollipop|grouped|boxplot|violin|strip|dumbbell)$/.test(spec.type) && !DV.isPerson(spec.x, ctx.rows())) { const rp = DV.repeatOf(rows, ctx.columns()); if (rp) res.note = '這 ' + fmt(rp.n) + ' 筆只來自 ' + fmt(rp.k) + ' 個不同的「' + rp.name + '」：同一個人的資料彼此相似，各組的差距沒有筆數看起來那麼可靠。' + (res.note || ''); } } catch (e) { res.insight = ''; } try { addBand(spec, res, rows); if (DV.addForecast) DV.addForecast(spec, res, rows, ctx); } catch (e) { if (g.console) console.error(e); } } return res; }
+    try { const res = def.build(spec, rows, focusCtx(spec, ctx)); if (res) { if (cut0.length) { const w = '這張圖只看「' + DV.whereText(spec, ctx.columns()) + '」的 ' + fmt(rows.length) + ' 筆。'; if (res.html && /class="dv-empty"/.test(res.html)) return empty(w + '沒有可以畫的資料'); res.where = w; } try { res.insight = res.html && /class="dv-empty"/.test(res.html) ? '' : DV.insight(spec, rows, ctx); callout(spec, res); if (res.err) res.note = errNote(spec, res.err, rows, ctx) + (res.note || ''); if (res.insight && spec.y && spec.x && /^(mean|median)$/.test(spec.agg || 'mean') && /^(bar|hbar|lollipop|grouped|boxplot|violin|strip|dumbbell)$/.test(spec.type) && !DV.isPerson(spec.x, ctx.rows())) { const rp = DV.repeatOf(rows, ctx.columns()); if (rp) res.note = '這 ' + fmt(rp.n) + ' 筆只來自 ' + fmt(rp.k) + ' 個不同的「' + rp.name + '」：同一個人的資料彼此相似，各組的差距沒有筆數看起來那麼可靠。' + (res.note || ''); } } catch (e) { res.insight = ''; } try { addBand(spec, res, rows); if (DV.addForecast) DV.addForecast(spec, res, rows, ctx); } catch (e) { if (g.console) console.error(e); } if (res.where) res.note = res.where + (res.note || ''); } return res; }
     catch (e) { if (g.console) console.error(e); return empty('這張圖畫不出來：' + e.message); }
   };
   const assign0 = DV.autoAssign;
@@ -3314,6 +3498,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     if (b === 'year') return String(n); if (b === 'quarter') return Math.floor(n / 4) + '-Q' + (n % 4 + 1); if (b === 'month') return Math.floor(n / 12) + '-' + p2(n % 12 + 1);
     return new Date(n * DAY).toISOString().slice(0, 10);
   };
+  DV.longText = (rows, f) => { let n = 0, len = 0; for (const r of rows) { const v = r[f]; if (typeof v !== 'string') continue; n++; len += v.length; if (n >= 500) break; } return n >= 5 && len / n >= 8; };
   const periodEnd = (key, b) => { const n = DV.periodNo(key, b); if (b === 'day') return n; const k = DV.periodKey(n + 1, b), d = b === 'year' ? k + '-01-01' : b === 'quarter' ? k.slice(0, 4) + '-' + p2((+k.slice(6) - 1) * 3 + 1) + '-01' : k + '-01'; return Date.parse(d + 'T00:00:00Z') / DAY - 1; };
   const UNIT = { year: '年', quarter: '季', month: '個月', day: '天' };
 
@@ -3576,7 +3761,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     const playPick = q => { const ks = playKeys(q); return q.mode === 'upto' ? ks.slice(0, pi) : ks.slice(pi - 1, pi); };
     const playSkips = (spec, q) => ['x', 'group'].some(k => spec[k] === q.field);
     function playLock(spec, q) {
-      const k = 'pl|' + q.field + q.b + q.mode + '|' + JSON.stringify([spec.type, spec.x, spec.y, spec.group, spec.size, spec.agg, spec.sort, spec.topN, spec.bucket, spec.calc, spec.o, state.style]) + JSON.stringify(packFilters());
+      const k = 'pl|' + q.field + q.b + q.mode + '|' + JSON.stringify([spec.type, spec.x, spec.y, spec.group, spec.size, spec.agg, spec.sort, spec.topN, spec.bucket, spec.calc, spec.o, spec.where, state.style]) + JSON.stringify(packFilters());
       if (!cache[k]) { const all = filterFor(spec), ks = playKeys(q), at = new Map(ks.map((x, i) => [x, i])), parts = ks.map(() => []); for (const r of all) { const i = at.get(DV.dimKey(r[q.field], q.b)); if (i !== undefined) parts[i].push(r); } if (q.mode === 'upto') for (let i = 1; i < parts.length; i++) parts[i] = parts[i - 1].concat(parts[i]); const was = muted; muted = true; try { cache[k] = DV.playLock(spec, all, parts, ctx); } catch (e) { cache[k] = {}; } muted = was; }
       return cache[k];
     }
@@ -3586,8 +3771,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     const isOwn = (spec, f) => { const def = DV.CHARTS[spec.type], own = (def && def.own) || []; return f.range ? isBoxOf(spec, f) || (!f.manual && spec.type === 'histogram' && f.field === spec.x) : own.some(k => spec[k] === f.field && (f.bucket || null) === (ctx.bucket(f.field, ownBucket(spec, k)) || null)); };
     function filterFor(spec) {
       if (AG()) return aggRows(spec);
-      if (!listens(spec)) return state.rows;
-      return DV.filterRows(state.rows, filters, f => isOwn(spec, f));
+      return DV.whereRows(spec, !listens(spec) ? state.rows : DV.filterRows(state.rows, filters, f => isOwn(spec, f)), state.columns);
     }
 
     let locked = false;
@@ -4965,7 +5149,7 @@ window.__restoreNatives();
   const DV = g.DV = g.DV || {}, fmt = DV.fmt, num = v => typeof v === 'number' && Number.isFinite(v);
 
   // ========== 只含彙總數字的匯出 ==========
-  const NO = { scatter: '每個點就是一筆資料', bubble: '每個點就是一筆資料', strip: '每個點就是一筆資料', violin: '形狀要用逐筆資料畫', boxplot: '會露出個別的最大值與最小值', table: '內容就是逐列資料', corr: '要用逐筆資料計算' };
+  const NO = { scatter: '每個點就是一筆資料', bubble: '每個點就是一筆資料', strip: '每個點就是一筆資料', violin: '形狀要用逐筆資料畫', boxplot: '會露出個別的最大值與最小值', table: '內容就是逐列資料', corr: '要用逐筆資料計算', wordcloud: '會露出個別填答的文字', gantt: '每一條就是一筆資料', network: '會露出誰和誰有連結' };
   DV.aggWhyNot = spec => NO[spec.type] || '';
   /** 可以拿來篩選的欄位：類別欄，2 到 30 種。 */
   /** 同一個人有很多筆時，用來計算人數的欄位：看起來是編號或姓名，而且會重複。 */
@@ -5092,7 +5276,7 @@ window.__restoreNatives();
     for (const spec0 of state.charts) {
       const def = DV.CHARTS[spec0.type]; if (!def) continue; let spec = JSON.parse(JSON.stringify(spec0)); if (def.layout) { charts.push(spec); continue; }
       const name = spec0.title || DV.autoTitle(spec0); spec.o = spec.o || {};
-      if (NO[spec.type]) { out.push([name, NO[spec.type]]); continue; } if (spec.y && /^(min|max)$/.test(spec.agg || '')) { out.push([name, '最大值與最小值就是某一筆資料的數字']); continue; } if (spec.advanced) delete spec.advanced; if (spec.o.err) { if (DV.canErr(spec)) noErr.push(name); delete spec.o.err; } // 誤差線等於公開每一組的標準差，不放
+      if (NO[spec.type]) { out.push([name, NO[spec.type]]); continue; } if (DV.cleanWhere(spec.where, state.columns).length) { out.push([name, '這張圖只看部分資料，和其他圖相減可能推回個別的人']); continue; } if (spec.y && /^(min|max)$/.test(spec.agg || '')) { out.push([name, '最大值與最小值就是某一筆資料的數字']); continue; } if (spec.advanced) delete spec.advanced; if (spec.o.err) { if (DV.canErr(spec)) noErr.push(name); delete spec.o.err; } // 誤差線等於公開每一組的標準差，不放
       const multi = !!spec.o.multi && !!spec.x && ctx.type(spec.x) === 'category', live0 = JSON.parse(JSON.stringify(spec)); ['drill', 'drill2', 'drill3', 'dateDrill', 'tip', 'multi'].forEach(k => delete spec.o[k]); ['drill', 'drill2', 'drill3', 'dateDrill', 'tip'].forEach(k => delete live0.o[k]);
       if (spec.type === 'kpi' && spec.x && /^(median|sd|distinct)$/.test(spec.agg)) { delete spec.x; delete live0.x; }
       // 中位數、標準差、相異數不能由各組的數字合併出來，合計只好拿掉
@@ -5436,6 +5620,9 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
   const Ci = (x, y, r, c) => '<circle class="' + c + '" cx="' + x + '" cy="' + y + '" r="' + r + '"/>';
   const P = (d, c) => '<path class="' + c + '" d="' + d + '"/>';
   const PICS = {
+    wordcloud: R(12, 14, 28, 9, 'b') + R(6, 6, 16, 5, 'a') + R(26, 6, 20, 5, 'a') + R(4, 27, 22, 5, 'a') + R(30, 27, 14, 5, 'a'),
+    gantt: R(5, 5, 18, 5, 'a') + R(14, 13, 20, 5, 'b') + R(24, 21, 14, 5, 'a') + R(34, 29, 13, 5, 'a'),
+    network: P('M12 10L27 19M27 19L42 8M27 19L40 31M27 19L11 30', 'd') + Ci(27, 19, 6, 'b') + Ci(12, 10, 4, 'a') + Ci(42, 8, 4, 'a') + Ci(40, 31, 4, 'a') + Ci(11, 30, 4, 'a'),
     bar: R(6, 20, 8, 14, 'a') + R(17, 10, 8, 24, 'b') + R(28, 16, 8, 18, 'a') + R(39, 24, 8, 10, 'a'),
     hbar: R(6, 5, 38, 6, 'b') + R(6, 13, 28, 6, 'a') + R(6, 21, 20, 6, 'a') + R(6, 29, 12, 6, 'a'),
     grouped: R(5, 16, 6, 18, 'a') + R(12, 22, 6, 12, 'b') + R(22, 8, 6, 26, 'a') + R(29, 14, 6, 20, 'b') + R(39, 20, 6, 14, 'a') + R(46, 12, 5, 22, 'b'),
@@ -5532,7 +5719,7 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
     }
     h += '</div><div class="rail-foot">';
     const cols = picked.map(col).filter(Boolean);
-    if (cols.length) h += '<div class="reco"><p>依勾選的 ' + cols.length + ' 個欄位推薦，第一個最適合：</p><div class="tiles">' + DV.recommend(cols).slice(0, 4).map((t, i) => tile(t, i === 0)).join('') + '</div></div>';
+    if (cols.length) h += '<div class="reco"><p>依勾選的 ' + cols.length + ' 個欄位推薦，第一個最適合：</p><div class="tiles">' + DV.recommend(cols.map(c => c.type === 'category' && c.card > 12 && DV.longText(state.rows, c.name) ? Object.assign({ long: true }, c) : c)).slice(0, 4).map((t, i) => tile(t, i === 0)).join('') + '</div></div>';
     h += '<button class="btn all-btn" data-act="picker">瀏覽全部 ' + Object.keys(DV.CHARTS).filter(k => !DV.CHARTS[k].layout).length + ' 種圖表與版面元素</button></div>';
     rail.innerHTML = h;
     const nb = rail.querySelector('.rail-body'); nb.scrollTop = added ? nb.scrollHeight : was === railTab ? top : 0;
@@ -5619,6 +5806,7 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
     if (has('rank')) h += sel('誰排第 1 名', 'data-o="rankLow" data-struct="1"', o.rankLow ? '1' : '', [['', '數值最大的'], ['1', '數值最小的（例如秒數）']]);
     if (def.sortable) h += '<div class="f2">' + sel('排序', 'data-k="sort"', spec.sort || 'auto', (spec.type === 'dumbbell' ? [['gap', '差距由大到小']] : []).concat([['auto', '原始順序'], ['value', '數值由大到小'], ['valueAsc', '數值由小到大'], ['name', '名稱']])) + txt('只顯示前幾項', 'data-k="topN" data-t="num" min="0"', spec.topN || '', '全部', 'number') + '</div>';
 
+    if (!def.layout) h += whereHtml(spec);
     h += '<div class="insp-sec"><h2 class="sec-title">' + (def.layout ? '內容' : '外觀') + '</h2>' + txt(def.layout && spec.type === 'note' ? '小標題（可留空）' : '標題', 'data-k="title"', spec.title, DV.autoTitle(spec));
     if (has('text')) h += '<label class="f"><span>' + (spec.type === 'heading' ? '標題下方的說明（可留空）' : '說明文字') + '</span><textarea data-k="text" style="min-height:120px;font-family:inherit">' + esc(spec.text || '') + '</textarea></label>';
     const WS = [[3, '四分之一'], [4, '三分之一'], [6, '一半'], [8, '三分之二'], [9, '四分之三'], [12, '整列']], HS = [[2, '最矮'], [4, '很矮'], [6, '矮'], [9, '中'], [12, '高'], [16, '很高']];
@@ -5669,6 +5857,7 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
     if (DV.canErr(spec)) h += sel('誤差線', 'data-o="err" data-struct="1"', o.err || '', [['', '不顯示']].concat(Object.keys(DV.ERR_NAME).map(k => [k, DV.ERR_NAME[k] + ({ ci: '（比較平均用，建議）', se: '', sd: '（看資料多分散）' })[k]])));
     if (DV.BAND_TYPES.includes(spec.type)) h += '<div class="f"><span class="band-t">參考區間（例如 BMI 正常範圍 18.5 到 24）</span></div><div class="f2">' + txt('從', 'data-o="bandLo" data-t="num"', o.bandLo, '不填就是沒有下限', 'number') + txt('到', 'data-o="bandHi" data-t="num"', o.bandHi, '不填就是沒有上限', 'number') + '</div>' + ((o.bandLo !== undefined && o.bandLo !== '' && o.bandLo !== null) || (o.bandHi !== undefined && o.bandHi !== '' && o.bandHi !== null) ? txt('區間的名稱', 'data-o="bandName" maxlength="20"', o.bandName, '參考區間') : '');
     if (has('decimals')) h += txt('小數位數', 'data-o="decimals" data-t="num" min="0" max="6"', o.decimals, '自動', 'number');
+    if (has('words')) h += txt('不要的詞（用逗號分開）', 'data-o="stop" maxlength="300"', o.stop, '例如：老師, 學校') + txt('不要拆開的詞（用逗號分開）', 'data-o="keep" maxlength="300"', o.keep, '例如：重量訓練, 運動中心');
     if (has('unit')) h += txt('單位', 'data-o="unit"', o.unit, '例如 公分');
     if (DV.canForecast(spec, spec.x && col(spec.x) ? col(spec.x).type : '', state.rows)) h += sel('往後預測', 'data-o="forecast" data-t="num" data-struct="1"', o.forecast || 0, [[0, '不預測'], [1, '1 期'], [2, '2 期'], [3, '3 期'], [6, '6 期'], [12, '12 期']]) + (o.forecast ? '<p class="help">用直線趨勢往後推，畫成虛線加上陰影範圍。它假設以後和過去一樣，不是一定會發生的結果；圖下方會寫出這個方法在這份資料上準不準。</p>' : '');
     if (spec.type === 'twmap') h += sel('地圖樣式', 'data-o="map" data-struct="1"', o.map === 'real' ? 'real' : '', [['real', '真實形狀'], ['', '方格（每個縣市一樣大）']]) + '<p class="help">真實形狀好認位置，但面積大的縣市會顯得比較重要；要公平比較，改用方格。</p>';
@@ -5876,7 +6065,7 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
       if (askBusy) return; askBusy = true; msg('AI 正在看你的問題…'); const was = state.rows;
       try { r = await DV.ai.ask(String(text).trim().slice(0, 200), state.columns, state.rows); } catch (e) { extra = '（' + (e.say || 'AI 沒有回應') + '，改用關鍵字比對）'; } finally { askBusy = false; }
       if (state.rows !== was) return msg('');
-      if (r && !r.spec) return msg('沒有畫圖：' + r.why, true);
+      if (r && !r.spec) { const k = DV.ask(text, state.columns, state.rows); if (k && k.spec && k.spec.where) r = k; else return msg('沒有畫圖：' + r.why, true); } // AI 只會選欄位，帶條件的問句改用關鍵字比對
     }
     if (!r) r = DV.ask(text, state.columns, state.rows); if (!r) return;
     if (!r.spec) { const eg = state.columns.filter(c => c.type !== 'date' && !DV.idLike(c, state.rows)).slice(0, 3).map(c => '「' + c.name + '」'); return msg(extra + '沒有畫圖：' + r.why + (r.full ? '。' : '。請直接寫出欄位名稱' + (eg.length ? '，例如' + eg.join('、') : '') + '。'), true); }
@@ -5906,6 +6095,26 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
   function removeChart(id) { state.charts = state.charts.filter(c => c.id !== id); if (selId === id) selId = null; commit(); renderAll(); }
   function select(id) { if (selId === id) return; selId = id; dash.refresh(); renderInspector(); }
 
+  // ---------- 只看部分資料（這一張圖自己的條件） ----------
+  const whereVals = f => { const m = new Map(); for (const r of state.rows) { const v = r[f]; if (v !== null && v !== undefined) m.set(String(v), (m.get(String(v)) || 0) + 1); } return DV.orderKeys([...m.keys()], false).map(k => [k, m.get(k)]); };
+  function whereHtml(spec) {
+    const ws = DV.cleanWhere(spec.where, state.columns, true), at = (i, k) => 'data-wh="' + i + '" data-wk="' + k + '"', cs = state.columns;
+    return '<div class="f"><span>只看部分資料</span></div>' + ws.map((w, i) => {
+      const c = col(w.f), num = c.type === 'number', inp = (k, label) => '<input ' + at(i, k) + ' type="' + (num ? 'number' : 'date') + '" step="any" aria-label="' + label + '" value="' + esc(w[k] === undefined ? '' : w[k]) + '">';
+      let h = '<div class="wh"><div class="wh-top"><select ' + at(i, 'f') + ' data-struct="1" aria-label="條件的欄位">' + cs.map(x => '<option' + (x.name === w.f ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select><button type="button" class="btn icon ghost" data-act="whereDel" data-i="' + i + '" aria-label="刪除這個條件" title="刪除這個條件">✕</button></div>';
+      if (c.type === 'category') { const vs = whereVals(w.f), S = new Set(w.vs), show = vs.filter(v => S.has(v[0])).concat(vs.filter(v => !S.has(v[0]))).slice(0, Math.max(60, S.size)); h += '<select ' + at(i, 'op') + ' aria-label="條件"><option value="in"' + (w.op === 'in' ? ' selected' : '') + '>是勾選的這些</option><option value="not"' + (w.op === 'not' ? ' selected' : '') + '>不是勾選的這些</option></select><div class="multi">' + show.map(v => '<label><input type="checkbox" ' + at(i, 'vs') + ' value="' + esc(v[0]) + '"' + (S.has(v[0]) ? ' checked' : '') + '>' + esc(v[0]) + '<span class="wh-n">' + fmt(v[1]) + '</span></label>').join('') + '</div>' + (vs.length > show.length ? '<p class="help">類別太多，只列出 ' + show.length + ' 個。</p>' : ''); }
+      else if (num) h += '<div class="wh-row"><select ' + at(i, 'op') + ' data-struct="1" aria-label="條件">' + Object.keys(DV.WHERE_NUM).map(k => '<option value="' + k + '"' + (w.op === k ? ' selected' : '') + '>' + DV.WHERE_NUM[k] + '</option>').join('') + '</select>' + inp('v', '數值') + (w.op === 'between' ? '<span>到</span>' + inp('v2', '到') : '') + '</div>';
+      else h += '<div class="wh-row">' + inp('v', '從哪一天') + '<span>到</span>' + inp('v2', '到哪一天') + '</div>';
+      return h + '</div>';
+    }).join('') + (ws.length < 4 ? '<button type="button" class="btn" data-act="whereAdd">＋ 加一個條件</button>' : '') + '<p class="help">只影響這一張圖。要讓整份儀表板一起改變，請用上方的篩選器。</p>';
+  }
+  const whereNew = f => { const t = col(f).type; return t === 'category' ? { f, op: 'in', vs: [] } : { f, op: t === 'date' ? 'between' : 'ge' }; };
+  function whereEdit(spec, el) {
+    const ws = spec.where = DV.cleanWhere(spec.where, state.columns, true), i = +el.dataset.wh, w = ws[i], k = el.dataset.wk; if (!w) return false;
+    if (k === 'f') { ws[i] = whereNew(el.value); return true; } if (k === 'op') { w.op = el.value; return true; }
+    if (k === 'vs') { const s = new Set(w.vs); if (el.checked) s.add(el.value); else s.delete(el.value); w.vs = [...s]; return true; }
+    if (el.value === '') delete w[k]; else w[k] = el.type === 'number' ? +el.value : el.value; return true;
+  }
   function applyEdit(el) {
     const spec = cur(); if (!spec) return false;
     if (el.dataset.adv) {
@@ -5914,6 +6123,7 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
       try { const v = JSON.parse(s); if (!v || typeof v !== 'object' || Array.isArray(v)) throw new Error('最外層必須是 {…}'); spec.advanced = v; st.textContent = '已套用'; st.className = 'status'; return true; }
       catch (e) { st.textContent = '格式有誤，尚未套用：' + e.message; st.className = 'status err'; return false; }
     }
+    if (el.dataset.wh !== undefined) return whereEdit(spec, el);
     if (el.dataset.multi) { const fs = new Set(spec.fields || []); if (el.checked) fs.add(el.dataset.multi); else fs.delete(el.dataset.multi); spec.fields = state.columns.map(c => c.name).filter(n => fs.has(n)); return true; }
     let v = el.type === 'checkbox' ? el.checked : el.value;
     if (el.dataset.t === 'num') v = v === '' || isNaN(+v) ? '' : +v;
@@ -5953,6 +6163,8 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
     if (act && act.dataset.act === 'headline') { const sp = cur(); if (sp) { sp.title = DV.headline(sp, state.rows, dash.ctx) || sp.title; commit(); renderAll(); } return; }
     if (act && act.dataset.act === 'addNote') { const sp = cur(); if (sp) { sp.o = sp.o || {}; const ns = sp.o.notes = sp.o.notes || []; if (ns.length < 6) { ns.push({ text: '在這裡寫註解', x: 50, y: 20 + ns.length * 10, arrow: false }); commit(); dash.refresh(); renderInspector(); const inp = insp.querySelector('[data-note="' + (ns.length - 1) + '"][data-nk="text"]'); if (inp) { inp.focus(); inp.select(); } } } return; }
     if (act && act.dataset.act === 'delNote') { const sp = cur(), ns = sp && sp.o && sp.o.notes; if (ns) { ns.splice(+act.dataset.i, 1); if (!ns.length) delete sp.o.notes; commit(); dash.refresh(); renderInspector(); } return; }
+    if (act && act.dataset.act === 'whereAdd') { const sp = cur(); if (sp) { const ws = sp.where = DV.cleanWhere(sp.where, state.columns, true), d = state.columns.find(c => c.type === 'category' && c.card >= 2 && c.card <= 30 && !ws.some(w => w.f === c.name)) || state.columns[0]; ws.push(whereNew(d.name)); commit(); dash.refresh(); renderInspector(); } return; }
+    if (act && act.dataset.act === 'whereDel') { const sp = cur(); if (sp && sp.where) { sp.where.splice(+act.dataset.i, 1); if (!sp.where.length) delete sp.where; commit(); dash.refresh(); renderInspector(); } return; }
     const lk = e.target.closest('[data-look]'); if (lk) { lookClick(lk); return; }
     if (act && act.dataset.act === 'logo') { pickLogo(); return; }
     const pt = e.target.closest('[data-ptab]'); if (pt) { pageTab = pt.dataset.ptab; renderInspector(); return; }
@@ -6083,7 +6295,7 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
   });
   let sumKey = null, sumVal = null;
   function cleanSummary() { const k = state.rows; if (sumKey !== k) { sumKey = k; sumVal = DV.clean.summary(state.rows, state.columns); } return sumVal; }
-  const APP_VERSION = '1.18.0', APP_DATE = '2026-12-25';
+  const APP_VERSION = '1.19.0', APP_DATE = '2026-12-25';
   /** 使用說明、限制、版本與第三方授權。 */
   function about() {
     dlg.classList.add('wide');
@@ -6189,7 +6401,7 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
   // ---------- 欄位管理：改名、刪除、計算欄位（都記在清理紀錄裡，可以逐步復原） ----------
   const dataChanged = () => { sumKey = null; picked = picked.filter(n => col(n)); state.filterFields = state.filterFields.filter(f => col(f)); if (state.play && !col(state.play.field)) state.play = null; dash.dataChanged(); dirty = true; autosave(); renderAll(); };
   const refs = fn => { if (state.play) { const n = fn(state.play.field); state.play = n ? Object.assign({}, state.play, { field: n }) : null; } refs0(fn); };
-  const refs0 = fn => state.charts.forEach(c => { ['x', 'y', 'group', 'size'].forEach(k => { if (c[k]) c[k] = fn(c[k]); }); if (c.o) ['drill', 'drill2', 'drill3', 'tip', 'row2', 'row3', 'col2'].forEach(k => { if (c.o[k]) c.o[k] = fn(c.o[k]) || ''; }); if (Array.isArray(c.fields)) c.fields = c.fields.map(fn).filter(Boolean); }) || (state.marks = (state.marks || []).map(m => Object.assign({}, m, { filters: m.filters.map(f => { const n = fn(f.field); return n ? Object.assign({}, f, { field: n }) : null; }).filter(Boolean) })).filter(m => m.filters.length));
+  const refs0 = fn => state.charts.forEach(c => { ['x', 'y', 'group', 'size', 'start', 'end'].forEach(k => { if (c[k]) c[k] = fn(c[k]); }); if (Array.isArray(c.where)) { c.where = c.where.map(w => { const n = fn(w.f); return n ? Object.assign({}, w, { f: n }) : null; }).filter(Boolean); if (!c.where.length) delete c.where; } if (c.o) ['drill', 'drill2', 'drill3', 'tip', 'row2', 'row3', 'col2'].forEach(k => { if (c.o[k]) c.o[k] = fn(c.o[k]) || ''; }); if (Array.isArray(c.fields)) c.fields = c.fields.map(fn).filter(Boolean); }) || (state.marks = (state.marks || []).map(m => Object.assign({}, m, { filters: m.filters.map(f => { const n = fn(f.field); return n ? Object.assign({}, f, { field: n }) : null; }).filter(Boolean) })).filter(m => m.filters.length));
   // 文字欄位的「整理內容」：列出每一種寫法，直接改成想要的值；改成一樣的值就是合併，清空就是設為遺漏值
   function recodeHtml(c) {
     if (c.type !== 'category') return '';
@@ -6715,7 +6927,7 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
   }
   function chartFields() {
     const s = new Set(state.filterFields);
-    state.charts.forEach(c => { ['x', 'y', 'group', 'size'].forEach(k => { if (c[k]) s.add(c[k]); }); const co = c.o || {}; (c.type === 'pivot' ? ['row2', 'row3', 'col2'] : /^(bar|hbar|lollipop|pie|donut|treemap|funnel|twmap)$/.test(c.type) ? ['drill', 'drill2', 'drill3'] : []).concat(DV.TIP_TYPES.includes(c.type) ? ['tip'] : []).forEach(k => { if (co[k] && col(co[k])) s.add(co[k]); }); const def = DV.CHARTS[c.type]; if (def && def.slots.some(x => x.multi)) (c.fields && c.fields.length ? c.fields : (c.type === 'table' ? state.columns.slice(0, 12).map(x => x.name) : [])).forEach(f => s.add(f)); });
+    state.charts.forEach(c => { ['x', 'y', 'group', 'size', 'start', 'end'].forEach(k => { if (c[k]) s.add(c[k]); }); DV.cleanWhere(c.where, state.columns).forEach(w => s.add(w.f)); const co = c.o || {}; (c.type === 'pivot' ? ['row2', 'row3', 'col2'] : /^(bar|hbar|lollipop|pie|donut|treemap|funnel|twmap)$/.test(c.type) ? ['drill', 'drill2', 'drill3'] : []).concat(DV.TIP_TYPES.includes(c.type) ? ['tip'] : []).forEach(k => { if (co[k] && col(co[k])) s.add(co[k]); }); const def = DV.CHARTS[c.type]; if (def && def.slots.some(x => x.multi)) (c.fields && c.fields.length ? c.fields : (c.type === 'table' ? state.columns.slice(0, 12).map(x => x.name) : [])).forEach(f => s.add(f)); });
     return [...s];
   }
   $('#fileData').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) loadFile(f); });
@@ -6820,8 +7032,8 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
     out.charts = o.charts.filter(c => isObj(c) && typeof c.type === 'string' && Object.prototype.hasOwnProperty.call(DV.CHARTS, c.type)).slice(0, 200).map(c => {
       const s = Object.assign({}, c);
       s.id = String(c.id || uid()).replace(/[^\w-]/g, '').slice(0, 40) || uid();
-      if (isObj(s.o)) ['pa', 'pb', 'bandName', 'rankLow'].forEach(k => { if (s.o[k] !== undefined && typeof s.o[k] !== 'string') delete s.o[k]; }); delete s.dvCats;
-      ['x', 'y', 'group', 'size', 'title', 'text', 'bucket', 'sort'].forEach(k => { if (s[k] !== undefined && s[k] !== null && typeof s[k] !== 'string') delete s[k]; });
+      if (isObj(s.o)) ['pa', 'pb', 'bandName', 'rankLow', 'stop', 'keep'].forEach(k => { if (s.o[k] !== undefined && typeof s.o[k] !== 'string') delete s.o[k]; }); delete s.dvCats;
+      s.where = DV.cleanWhere(s.where, o.columns.filter(c => isObj(c) && typeof c.name === 'string')); if (!s.where.length) delete s.where; ['x', 'y', 'group', 'size', 'start', 'end', 'title', 'text', 'bucket', 'sort'].forEach(k => { if (s[k] !== undefined && s[k] !== null && typeof s[k] !== 'string') delete s[k]; });
       if (s.agg !== undefined && !DV.AGG[s.agg]) delete s.agg;
       if (s.fields !== undefined) s.fields = Array.isArray(s.fields) ? s.fields.filter(f => typeof f === 'string') : [];
       s.o = isObj(s.o) ? s.o : {}; ['drill', 'drill2', 'drill3', 'tip', 'map', 'row2', 'row3', 'col2'].forEach(k => { if (s.o[k] !== undefined && typeof s.o[k] !== 'string') delete s.o[k]; }); delete s.dvBins; delete s.o.dvPartial; if (s.o.forecast !== undefined) { const fc = Math.round(+s.o.forecast); if (fc > 0) s.o.forecast = Math.min(24, fc); else delete s.o.forecast; }
@@ -6945,7 +7157,7 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
     const json = JSON.stringify(packed).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
     const S = '<' + 'script>', E = '<' + '/script>';
     const html = '<!doctype html>\n<html lang="zh-Hant"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(state.title) + '</title><style>' + src('src-css') + '</style></head><body><div id="app"></div>' +
-      S + src('src-echarts') + E + S + src('src-data') + E + S + src('src-charts') + E + (packed.charts.some(c => c.type === 'twmap' && c.o && c.o.map === 'real') ? S + src('src-geo') + E : '') + S + src('src-extra') + E + S + src('src-runtime') + E +
+      S + src('src-echarts') + E + S + src('src-data') + E + S + src('src-where') + E + S + src('src-charts') + E + (packed.charts.some(c => c.type === 'twmap' && c.o && c.o.map === 'real') ? S + src('src-geo') + E : '') + S + src('src-extra') + E + S + src('src-runtime') + E +
       '<' + 'script type="application/json" id="dv-state">' + json + E +
       S + 'DV.mount(document.getElementById("app"),JSON.parse(document.getElementById("dv-state").textContent));' + E + '</body></html>';
     const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
