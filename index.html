@@ -1890,6 +1890,12 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   }
 
   // ---------- 關聯 ----------
+  /** 迴歸線（平均位置）的 95% 信賴範圍；兩端比中間寬。回傳 [x, 下限, 上限] 的陣列。 */
+  function lineBand(xs, ys, lr, x0, x1) {
+    const n = xs.length; if (n < 4 || !(x1 > x0)) return null; let mx = 0; for (const x of xs) mx += x / n; let sxx = 0, sse = 0; for (let i = 0; i < n; i++) { sxx += (xs[i] - mx) ** 2; sse += (ys[i] - lr.intercept - lr.slope * xs[i]) ** 2; }
+    const s = Math.sqrt(sse / (n - 2)), t = t975(n - 2); if (!(lr.r2 < 1 - 1e-12)) return null;
+    return Array.from({ length: 41 }, (_, i) => { const x = x0 + (x1 - x0) * i / 40, y = lr.intercept + lr.slope * x, w = t * s * Math.sqrt(1 / n + (x - mx) ** 2 / sxx); return [x, y - w, y + w]; });
+  }
   function scatter(bubble) {
     return function (spec, rows, ctx) {
       const o = spec.o || {};
@@ -1936,8 +1942,11 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         const lr = DV.linreg(rx, ry);
         if (lr) {
           let x0 = Infinity, x1 = -Infinity; for (const x of rx) { if (x < x0) x0 = x; if (x > x1) x1 = x; }
+          const band = o.regCI ? lineBand(rx, ry, lr, x0, x1) : null;
+          if (band) option.series.push({ type: 'custom', name: '95% 信賴範圍', dvErr: true, silent: true, z: 1, animation: false, clip: true, tooltip: { show: false }, itemStyle: { color: INK }, encode: { x: 0, y: [1, 2] }, data: band,
+            renderItem: (params, api) => params.dataIndexInside ? null : { type: 'polygon', shape: { points: band.map(b => api.coord([b[0], b[2]])).concat(band.slice().reverse().map(b => api.coord([b[0], b[1]]))) }, style: { fill: INK, opacity: 0.13 } } });
           option.series.push({ type: 'line', name: '迴歸線', data: [[x0, lr.intercept + lr.slope * x0], [x1, lr.intercept + lr.slope * x1]], symbol: 'none', silent: true, tooltip: { show: false }, lineStyle: { color: INK, width: 1.5, type: [6, 4] }, itemStyle: { color: INK }, z: 5 });
-          note = '線性迴歸：' + spec.y + ' = ' + fmt(lr.slope, 3) + ' × ' + spec.x + (lr.intercept < 0 ? ' − ' : ' + ') + fmt(Math.abs(lr.intercept), 3) + '；r = ' + lr.r.toFixed(2) + '，R² = ' + lr.r2.toFixed(2) + '，' + DV.fmtP(lr.p) + '，n = ' + lr.n + '。' + (gsel ? '只計算目前選取的分組。' : '');
+          note = '線性迴歸：' + spec.y + ' = ' + fmt(lr.slope, 3) + ' × ' + spec.x + (lr.intercept < 0 ? ' − ' : ' + ') + fmt(Math.abs(lr.intercept), 3) + '；r = ' + lr.r.toFixed(2) + '，R² = ' + lr.r2.toFixed(2) + '，' + DV.fmtP(lr.p) + '，n = ' + lr.n + '。' + (gsel ? '只計算目前選取的分組。' : ''); const rp = band && DV.repeatOf(rows, ctx.columns()); if (band) note += '陰影是這條線的 95% 信賴範圍，表示線的位置有多確定；個別資料會散得更開，不會都落在裡面。' + (rp ? '這 ' + fmt(rp.n) + ' 筆只來自 ' + fmt(rp.k) + ' 個不同的「' + rp.name + '」，陰影會比實際窄。' : ''); else if (o.regCI) note += '資料不到 4 筆，或所有的點剛好在一直線上，所以沒有畫信賴範圍。';
         } else note = '資料不足，無法計算迴歸線。';
       }
       if (lit) note = '深色是選到的 ' + fmt(litN) + ' 筆（共 ' + fmt(xs.length) + ' 筆）。' + note;
@@ -5312,12 +5321,12 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
 (function (g) {
   const DV = g.DV, own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const bool = v => typeof v === 'boolean', KEYS = {
-    color: v => /^#[0-9a-f]{6}$/i.test(v), legend: v => ['top', 'bottom', 'none'].includes(v), showLabel: bool, markExt: bool, smooth: bool, totals: bool, shade: bool,
+    color: v => /^#[0-9a-f]{6}$/i.test(v), legend: v => ['top', 'bottom', 'none'].includes(v), showLabel: bool, markExt: bool, smooth: bool, totals: bool, shade: bool, regression: bool, regCI: bool,
     decimals: v => Number.isInteger(v) && v >= 0 && v <= 6, err: v => own(DV.ERR_NAME, v)
   };
   const L = DV.look = { MAX: 20 };
   L.BUILTIN = [
-    { id: 'paper', name: '論文圖', desc: '黑色座標軸、沒有格線；比較平均的圖加上 95% 信賴區間', style: 'academic', byType: Object.fromEntries(['bar', 'hbar', 'grouped', 'lollipop', 'line'].map(t => [t, { err: 'ci' }])) },
+    { id: 'paper', name: '論文圖', desc: '黑色座標軸、沒有格線；比較平均的圖和迴歸線加上 95% 信賴區間', style: 'academic', byType: Object.assign(Object.fromEntries(['bar', 'hbar', 'grouped', 'lollipop', 'line'].map(t => [t, { err: 'ci' }])), { scatter: { regCI: true } }) },
     { id: 'talk', name: '投影片', desc: '字大線粗，長條上直接標數字，不必看座標軸', style: 'slides', byType: Object.fromEntries(['bar', 'hbar', 'lollipop'].map(t => [t, { err: '', showLabel: true }])) }
   ];
   /** 從目前的儀表板取出樣式；同一種圖有好幾張時，以第一張為準。 */
@@ -5646,7 +5655,7 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
     if (has('ext')) h += chk('標出最大值與最小值', 'data-o="markExt"', !!o.markExt);
     if (has('label')) h += chk('顯示數值標籤', 'data-o="showLabel"', ['pie', 'donut', 'heatmap'].includes(spec.type) ? o.showLabel !== false : !!o.showLabel);
     if (has('smooth')) h += chk('平滑曲線', 'data-o="smooth"', !!o.smooth);
-    if (has('regression')) h += chk('顯示迴歸線與相關係數', 'data-o="regression"', !!o.regression);
+    if (has('regression')) h += chk('顯示迴歸線與相關係數', 'data-o="regression" data-struct="1"', !!o.regression) + (o.regression ? chk('加上這條線的 95% 信賴範圍', 'data-o="regCI"', !!o.regCI) : '');
     if (has('legend')) h += sel('圖例位置', 'data-o="legend"', o.legend || 'bottom', [['bottom', '下方'], ['top', '上方'], ['none', '隱藏']]);
     if (has('color') && !(canCat && DV.colorByOf(spec) !== 'single' && dash.ctx.keyCount(spec.x, null) <= dash.ctx.palette.length)) h += '<label class="f"><span>顏色' + (def.slots.some(x => x.key === 'group') ? '（只有一個系列時使用）' : '') + '</span><input type="color" data-o="color" value="' + esc(o.color || dash.ctx.palette[0]) + '" style="width:60px;height:30px;padding:2px;border:1px solid var(--line);border-radius:6px;background:#fff"></label>';
     if (has('axes') || has('names')) h += '<div class="f2">' + txt('橫軸名稱', 'data-o="xName"', o.xName) + txt('縱軸名稱', 'data-o="yName"', o.yName) + '</div>';
@@ -6074,7 +6083,7 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
   });
   let sumKey = null, sumVal = null;
   function cleanSummary() { const k = state.rows; if (sumKey !== k) { sumKey = k; sumVal = DV.clean.summary(state.rows, state.columns); } return sumVal; }
-  const APP_VERSION = '1.17.0', APP_DATE = '2026-12-25';
+  const APP_VERSION = '1.18.0', APP_DATE = '2026-12-25';
   /** 使用說明、限制、版本與第三方授權。 */
   function about() {
     dlg.classList.add('wide');
