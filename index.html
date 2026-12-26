@@ -22,7 +22,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 .dv-marks{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;padding-right:10px;border-right:1px solid var(--line)}.dv-mark{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden}.dv-mark button,.dv-markadd{border:0;background:none;color:var(--ink);font:inherit;font-size:13px;font-weight:600;padding:5px 11px;min-height:28px;cursor:pointer}.dv-mark .x{padding:5px 8px 5px 2px;color:var(--ink2);font-weight:400}.dv-mark button:hover,.dv-markadd:hover{text-decoration:underline;text-underline-offset:3px}.dv-mark.on{background:var(--ink);border-color:var(--ink)}.dv-mark.on button{color:var(--card)}.dv-markadd{border:1px dashed var(--line);border-radius:8px;color:var(--ink2)}.dv-tool[hidden]{display:none}.dv-printing .dv-marks{display:none!important}@media print{.dv-marks{display:none}}
 .dv-count,.dv-hint{font-size:13px;color:var(--ink2)}
 .dv-count{font-variant-numeric:tabular-nums}
-.dv-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:28px;gap:14px}
+.dv-grid{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));grid-auto-rows:7px;gap:14px}
 .dv-card{display:flex;flex-direction:column;overflow:hidden;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:18px 20px 14px;min-width:0;box-shadow:0 1px 2px rgba(16,24,40,.04)}
 .dv-card.unlinked .dv-card-title::after{content:"不受篩選影響";margin-left:8px;padding:1px 7px;border:1px solid var(--line);border-radius:999px;font-size:11px;font-weight:400;color:var(--ink2);vertical-align:2px;white-space:nowrap}
 .dv-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px;flex:none}
@@ -443,7 +443,7 @@ body.dragging .drop{color:var(--u-ink);font-weight:600}body.dragging .canvas{out
 .dv-card{cursor:pointer;position:relative}
 .dv-card.is-selected{border-color:var(--u-ink);box-shadow:0 0 0 1.5px var(--u-ink),0 10px 30px rgba(18,22,29,.12)}
 
-.dv-card-head{cursor:grab;touch-action:none}
+.dv-card,.dv-card-head{cursor:grab}.dv-card-head{touch-action:none}.dv-card table{cursor:default}
 .dv-card-title{cursor:grab}
 .dv-resize{position:absolute;right:2px;bottom:2px;width:18px;height:18px;cursor:nwse-resize;touch-action:none;opacity:0;background:linear-gradient(135deg,transparent 0 50%,var(--ink2) 50% 58%,transparent 58% 68%,var(--ink2) 68% 76%,transparent 76%);transition:opacity .2s}
 .dv-card:hover .dv-resize,.dv-card.is-selected .dv-resize,.dv-card.dragging .dv-resize{opacity:.8}
@@ -705,7 +705,7 @@ input,textarea{caret-color:var(--u-blue)}
 .gloss{border-bottom:1px dotted var(--u-ink3);cursor:help}
 .preview:hover{border-color:var(--u-line2)}.preview:focus-visible{outline:2px solid var(--u-blue);outline-offset:3px}
 .inspector.closed{display:none}.app:has(.inspector.closed){grid-template-columns:296px minmax(0,1fr)}
-.inspector{position:relative}.insp-x{display:grid}.insp-head{padding-right:34px}
+@media (min-width:1181px){.inspector{position:relative}}.insp-x{display:grid}.insp-head{padding-right:34px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .gloss-h{cursor:help;text-decoration:underline dotted var(--u-ink3);text-underline-offset:3px}
 dialog.xwide:not(:has(.grade-wrap)):not(:has(.rows-wrap)){width:min(760px,94vw)}#dlg [data-grade="csv"]:disabled{display:none}
@@ -776,6 +776,19 @@ dialog:has(#exAgg:not([hidden])) .ex-card>svg{display:none}
 .look-row{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--u-line)}.look-row svg{width:40px;height:auto}.look-row~.sec-title,.look-row~.btn+.sec-title,.help~.btn+.sec-title{margin-top:24px}.look-row~.btn,.look-row~.help+.btn{margin-top:12px}.look-row .sw{display:grid;justify-content:center;grid-template-columns:repeat(2,10px);gap:2px}.look-row .sw i{width:10px;height:10px;border-radius:3px}.look-row b{display:block;font-size:13.5px}.look-row div>span{display:block;font-size:12.5px;line-height:1.5;color:var(--u-ink2,#5b6672)}.look-act{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px 10px;max-width:92px}.look-act .linkbtn{min-height:24px}
 .wh{border:1px solid var(--u-line);border-radius:10px;padding:10px;margin-bottom:10px;display:grid;gap:8px}.wh select,.wh input[type=number],.wh input[type=date]{width:100%;min-width:0;height:34px;border:1px solid var(--u-line2);border-radius:8px;background:var(--u-surface);padding:0 8px;font:inherit;font-size:13px;color:var(--u-ink)}.wh-top{display:grid;grid-template-columns:1fr auto;gap:6px}.wh-row{display:flex;gap:6px;align-items:center;font-size:13px}.wh .multi{max-height:170px;margin:0}.wh-n{margin-left:auto;color:var(--u-ink2);font-size:12px}
 [data-act=whereAdd]{margin-bottom:8px}
+/* 四邊與四角都能調整大小；拖曳時不讓瀏覽器自動改捲動位置，否則圖會跳開 */
+.canvas{overflow-anchor:none}
+.dv-card{-webkit-user-select:none;user-select:none}.dv-card table,.dv-card [contenteditable=true]{-webkit-user-select:text;user-select:text}
+.dv-edge{position:absolute;z-index:4;touch-action:none}
+.dv-edge.e-n,.dv-edge.e-s{left:14px;right:14px;height:9px;cursor:ns-resize}.dv-edge.e-n{top:0}.dv-edge.e-s{bottom:0}
+.dv-edge.e-e,.dv-edge.e-w{top:14px;bottom:14px;width:9px;cursor:ew-resize}.dv-edge.e-e{right:0}.dv-edge.e-w{left:0}
+.dv-edge.e-ne,.dv-edge.e-nw,.dv-edge.e-sw{width:16px;height:16px}.dv-edge.e-ne{top:0;right:0;cursor:nesw-resize}.dv-edge.e-nw{top:0;left:0;cursor:nwse-resize}.dv-edge.e-sw{bottom:0;left:0;cursor:nesw-resize}
+.dv-card.is-selected>.dv-edge::after{content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:var(--u-surface);border:1.5px solid var(--u-ink);left:50%;top:50%;transform:translate(-50%,-50%)}
+.dv-resize{z-index:5}
+.dv-pages:not(:has(.dv-page)):has([data-pact=tidy])+.dv-filters:not(:empty){padding-right:205px}
+@media (max-width:760px){.dv-edge,.dv-resize{display:none}}
+/* 視窗很窄時，設定面板浮在畫布上而不擠壓它；拖曳圖表時先讓開 */
+@media (max-width:1000px){.app:has(.inspector:not(.closed):not(:empty)) .canvas{margin-right:0}body.dv-dragging .inspector{opacity:0;pointer-events:none}}
 
 </style>
 </head>
@@ -3622,13 +3635,22 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   'use strict';
   const DV = g.DV;
   const { esc, fmt } = DV;
-  /** 版面：12 欄格線，每張圖表記錄位置（gx, gy）與大小（gw, gh），單位是格。 */
+  /** 版面：12 欄格線，每張圖表記錄位置（gx, gy）與大小（gw, gh），單位是格，最小半格。
+      free：使用者親手排過的頁面，圖表留在放下的位置，不自動往上靠攏；sized：親手調過高度，不自動長高。 */
+  const half = v => Math.round(v * 2) / 2;
   const L = DV.layout = {
-    COLS: 12, ROW: 28, GAP: 14,
+    COLS: 12, ROW: 28, GAP: 14, SPARE: 30,
     hit: (a, b) => a !== b && a.gx < b.gx + b.gw && b.gx < a.gx + a.gw && a.gy < b.gy + b.gh && b.gy < a.gy + a.gh,
     /** 還沒有位置的圖表，放進第一個放得下的空位。 */
     ensure(charts) { L.byPage(charts).forEach(g => L.ensure0(g)); return charts; },
     place(charts, moved) { L.byPage(charts).forEach(g => L.place0(g, g.includes(moved) ? moved : undefined)); return charts; },
+    /** 整理版面：拿掉手動位置，往上補滿空隙。 */
+    tidy(charts) { charts.forEach(c => { delete c.free; }); return L.place(charts); },
+    /** 把 c 移到別張圖上時，如果那張圖放得進 c 原本的位置就互換。from 是 c 原本的 {gx, gy, gw, gh}。 */
+    swap(charts, c, from) {
+      const same = charts.filter(q => q !== c && (q.page | 0) === (c.page | 0)), hits = same.filter(q => L.hit(c, q)); if (hits.length !== 1) return;
+      const q = hits[0], t = { gx: from.gx, gy: from.gy, gw: q.gw, gh: q.gh }; if (q.gw > from.gw || L.hit(t, c) || same.some(o => o !== q && L.hit(t, o))) return; q.gx = t.gx; q.gy = t.gy;
+    },
     byPage(charts) { const m = new Map(); for (const c of charts) { const p = Math.max(0, c.page | 0); let a = m.get(p); if (!a) m.set(p, a = []); a.push(c); } return [...m.values()]; },
     ensure0(charts) {
       const placed = charts.filter(c => Number.isFinite(c.gx) && Number.isFinite(c.gy) && c.gw > 0 && c.gh > 0);
@@ -3642,15 +3664,16 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       }
       return charts;
     },
-    /** 解決重疊並往上靠攏；moved 是剛被移動的圖表，位置優先保留。 */
+    /** 解決重疊。沒有手動排過的頁面會往上靠攏；moved 是剛被移動的圖表，它留在原位，被壓到的往下讓。 */
     place0(charts, moved) {
-      const order = charts.slice().sort((a, b) => ((a === moved ? a.gy - 0.5 : a.gy) - (b === moved ? b.gy - 0.5 : b.gy)) || a.gx - b.gx), done = [];
+      if (moved) charts.forEach(c => { c.free = true; });
+      const order = charts.slice().sort((a, b) => (b === moved) - (a === moved) || a.gy - b.gy || a.gx - b.gx), done = [];
       for (const c of order) {
-        c.gw = Math.max(1, Math.min(L.COLS, Math.round(+c.gw) || 6)); c.gh = Math.max(1, Math.min(60, Math.round(+c.gh) || 9)); c.gx = Math.round(+c.gx) || 0; c.gy = Math.max(0, Math.round(+c.gy) || 0);
+        c.gw = Math.max(1, Math.min(L.COLS, half(+c.gw) || 6)); c.gh = Math.max(1, Math.min(60, half(+c.gh) || 9)); c.gx = half(+c.gx) || 0; c.gy = Math.max(0, half(+c.gy) || 0);
         c.gx = Math.max(0, Math.min(L.COLS - c.gw, c.gx));
         // 不會比目前排好的最底端更低：位置再離譜也只要往上找有限的幾格
-        const bottom = done.reduce((m, q) => Math.max(m, q.gy + q.gh), 0); if (c.gy > bottom) c.gy = bottom;
-        while (c.gy > 0) { c.gy--; if (done.some(q => L.hit(c, q))) { c.gy++; break; } }
+        const bottom = (c === moved ? charts.filter(q => q !== c) : done).reduce((m, q) => Math.max(m, q.gy + q.gh), 0), most = bottom + (c.free ? L.SPARE : 0); if (c.gy > most) c.gy = most;
+        if (!c.free) while (c.gy > 0) { c.gy = Math.max(0, c.gy - 0.5); if (done.some(q => L.hit(c, q))) { c.gy += 0.5; break; } }
         for (let q; (q = done.find(q => L.hit(c, q)));) c.gy = q.gy + q.gh;
         done.push(c);
       }
@@ -3699,7 +3722,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       if (!names && !(edit && state.charts.length)) { tabs.hidden = true; tabs.innerHTML = ''; return; }
       tabs.hidden = false;
       tabs.innerHTML = (names || []).map((n, i) => '<button type="button" role="tab" class="dv-page' + (i === page ? ' on' : '') + '" aria-selected="' + (i === page) + '" data-page="' + i + '"' + (edit ? ' title="點兩下可以改名"' : '') + '>' + esc(n) + '<span class="dv-page-n">' + state.charts.filter(c => (c.page | 0) === i && !(DV.CHARTS[c.type] || {}).layout).length + '</span></button>').join('') +
-        (edit ? (names && names.length > 1 ? '<button type="button" class="dv-page-act" data-pact="del" title="刪除目前這個分頁，上面的圖表會移到前一頁">刪除這一頁</button>' : '') + ((names || []).length < 12 ? '<button type="button" class="dv-page-act" data-pact="add">＋ 新增分頁</button>' : '') : '');
+        (edit ? (state.charts.some(c => c.free && (c.page | 0) === page) ? '<button type="button" class="dv-page-act" data-pact="tidy" title="把這一頁的圖表往上靠攏，補滿空隙">整理版面</button>' : '') + (names && names.length > 1 ? '<button type="button" class="dv-page-act" data-pact="del" title="刪除目前這個分頁，上面的圖表會移到前一頁">刪除這一頁</button>' : '') + ((names || []).length < 12 ? '<button type="button" class="dv-page-act" data-pact="add">＋ 新增分頁</button>' : '') : '');
     }
     tabs.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.page !== undefined) { const i = +b.dataset.page; if (i !== page) { page = i; refresh(); if (hooks.onPage) hooks.onPage(page); } } else if (b.dataset.pact && hooks.pageEdit) hooks.pageEdit(b.dataset.pact, page); });
     tabs.addEventListener('dblclick', e => { const b = e.target.closest('[data-page]'); if (b && hooks.pageEdit) hooks.pageEdit('rename', +b.dataset.page); });
@@ -3935,8 +3958,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     }
 
     function place(card, spec) {
-      card.style.gridColumn = (spec.gx + 1) + ' / span ' + spec.gw;
-      card.style.gridRow = (spec.gy + 1) + ' / span ' + spec.gh;
+      card.style.gridColumn = (spec.gx * 2 + 1) + ' / span ' + spec.gw * 2;
+      card.style.gridRow = (spec.gy * 2 + 1) + ' / span ' + spec.gh * 2;
       card.style.setProperty('--h', (spec.gh * L.ROW + (spec.gh - 1) * L.GAP) + 'px');
     }
     /** 只更新位置與大小（拖曳時使用）。 */
@@ -4048,14 +4071,15 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     let fitTimer = 0;
     const RO = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(list => { for (const en of list) { const card = en.target.closest('.dv-card'), e = card && inst.get(card.dataset.id); if (e && (Math.abs(e.chart.getWidth() - en.contentRect.width) > 1 || Math.abs(e.chart.getHeight() - en.contentRect.height) > 1)) fit(e); } queueFit(); }) : null;
     /** 自動長高前的高度。換圖表風格時先還原，再依新風格重新量，否則大字風格撐高的卡片會一直那麼高。 */
-    const fitFrom = new Map();
+    const fitFrom = new Map(), fitPos = new Map();
     const grew = (id, from, to) => { const o = fitFrom.get(id); fitFrom.set(id, { from: o && o.to === from ? o.from : from, to }); };
-    function unfit() { for (const s of state.charts) { const o = fitFrom.get(s.id); if (o && o.to === s.gh) s.gh = o.from; } fitFrom.clear(); L.place(state.charts); applyLayout(); }
+    function unfit() { for (const s of state.charts) { const o = fitFrom.get(s.id); if (o && o.to === s.gh) s.gh = o.from; } fitFrom.clear(); for (const s of state.charts) { const q = fitPos.get(s.id); if (q && s.free && q.to === s.gy) s.gy = q.from; } fitPos.clear(); L.place(state.charts); applyLayout(); }
     function autoFit() {
       const de = document.documentElement.classList; if (de.contains('dv-story') || de.contains('dv-scroll') || de.contains('dv-printing') || !grid.offsetParent) return;
       const unit = L.ROW + L.GAP, MINPLOT = 190, grown = []; let changed = false;
       for (const spec of state.charts) {
         const card = grid.querySelector('.dv-card[data-id="' + spec.id + '"]'); if (!card) continue;
+        const sized = spec.sized && g.innerWidth > 760; if (sized && !(DV.CHARTS[spec.type] || {}).layout) { const it = card.querySelector('.dv-card-body').firstElementChild; card.querySelector('.dv-card-body').classList.toggle('more-x', !inst.has(spec.id) && !!it && it.scrollWidth - it.clientWidth > 6); continue; }
         // 不在目前分頁、或任何原因沒有顯示出來的卡片量不到高度，不能據此調整大小
         if (card.offsetParent === null || !card.offsetHeight) continue;
         const def = DV.CHARTS[spec.type] || {}, body = card.querySelector('.dv-card-body'); let gh = spec.gh;
@@ -4063,7 +4087,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
           const cs = getComputedStyle(card), head = card.querySelector('.dv-card-head'); let need = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
           if (head && head.offsetHeight) need += head.offsetHeight + 6;
           [...body.children].forEach(ch => { const m = getComputedStyle(ch); need += ch.offsetHeight + parseFloat(m.marginTop) + parseFloat(m.marginBottom); });
-          gh = Math.max(1, Math.ceil((need + L.GAP - 2) / unit));
+          gh = Math.max(1, Math.ceil((need + L.GAP - 2) / unit)); if (sized) gh = Math.max(gh, spec.gh);
         } else if (inst.has(spec.id)) {
           const h = body.clientHeight, e = inst.get(spec.id), min = Math.max(MINPLOT, Math.min(420, (e && e.minH) || 0)); if (h < min) gh += Math.ceil((min - h) / unit);
         } else {
@@ -4075,8 +4099,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
         }
         if (gh !== spec.gh) { if (!def.layout && gh > spec.gh) { grown.push({ gy: spec.gy, from: spec.gh, to: gh, id: spec.id }); grew(spec.id, spec.gh, gh); } spec.gh = gh; changed = true; }
       }
-      for (const g of grown) for (const s of state.charts) { const d = DV.CHARTS[s.type] || {}; if (s.id !== g.id && !d.layout && s.gy === g.gy && s.gh === g.from) { grew(s.id, g.from, g.to); s.gh = g.to; } }
-      if (changed) { L.place(state.charts); applyLayout(); if (hooks.onAutoFit) hooks.onAutoFit(); }
+      for (const g of grown) for (const s of state.charts) { const d = DV.CHARTS[s.type] || {}; if (s.id !== g.id && !d.layout && !s.sized && s.gy === g.gy && s.gh === g.from) { grew(s.id, g.from, g.to); s.gh = g.to; } }
+      if (changed) { const was = new Map(state.charts.map(s => [s.id, s.gy])); L.place(state.charts); for (const s of state.charts) if (s.gy !== was.get(s.id)) { const q = fitPos.get(s.id); fitPos.set(s.id, { from: q && q.to === was.get(s.id) ? q.from : was.get(s.id), to: s.gy }); } applyLayout(); if (hooks.onAutoFit) hooks.onAutoFit(); }
     }
     function queueFit() { clearTimeout(fitTimer); fitTimer = setTimeout(() => { autoFit(); setTimeout(autoFit, 60); }, 30); }
     function refresh() { applyTheme(); normPages(); renderTabs(); renderBar(); state.charts.forEach(draw); if (hooks.onFilter) hooks.onFilter(filters); queueFit(); }
@@ -4168,6 +4192,9 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     return {
       render, refresh, unfit, png, plain, snapshot, ctx, applyLayout, grid,
       hasImage: id => inst.has(id),
+      /** 從圖的中間按住能不能搬動整張圖：散佈圖留給框選，註解、縮放軸有自己的拖曳。 */
+      canGrab(id, x, y) { const e = inst.get(id); if (!e) return true; if (e.spec && /^(scatter|bubble)$/.test(e.spec.type)) return false; const r = e.chart.getDom().getBoundingClientRect(); let h = null; try { h = e.chart.getZr().handler.findHover(x - r.left, y - r.top).target; } catch (er) { return false; } for (; h; h = h.parent) if (h.draggable) return false; return true; },
+      hideTips() { inst.forEach(e => e.chart.dispatchAction({ type: 'hideTip' })); },
       resizeAll() { inst.forEach(e => { fit(e); e.chart.getZr().flush(); }); },
       setStage(v) { if (stage === !!v) return; stage = !!v; state.charts.forEach(draw); },
       setLocked(v) { locked = !!v; },
@@ -5613,7 +5640,7 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
     renderAsk(has);
     renderCover();
     renderRail(); dash.render(); renderInspector(); buttons();
-    dashEl.querySelectorAll('.dv-card').forEach(c => { if (!c.querySelector('.dv-resize')) c.insertAdjacentHTML('beforeend', '<span class="dv-resize" title="拖曳調整大小"></span>'); });
+    dashEl.querySelectorAll('.dv-card').forEach(c => { if (!c.querySelector('.dv-resize')) c.insertAdjacentHTML('beforeend', ['n', 's', 'e', 'w', 'ne', 'nw', 'sw'].map(d => '<span class="dv-edge e-' + d + '" data-edge="' + d + '"></span>').join('') + '<span class="dv-resize" data-edge="se" title="拖曳調整大小"></span>'); });
   }
 
   const R = (x, y, w, h, c, r) => '<rect class="' + c + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (r === undefined ? 1.5 : r) + '"/>';
@@ -5811,7 +5838,7 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
     if (has('text')) h += '<label class="f"><span>' + (spec.type === 'heading' ? '標題下方的說明（可留空）' : '說明文字') + '</span><textarea data-k="text" style="min-height:120px;font-family:inherit">' + esc(spec.text || '') + '</textarea></label>';
     const WS = [[3, '四分之一'], [4, '三分之一'], [6, '一半'], [8, '三分之二'], [9, '四分之三'], [12, '整列']], HS = [[2, '最矮'], [4, '很矮'], [6, '矮'], [9, '中'], [12, '高'], [16, '很高']];
     const withCur = (list, v) => list.some(x => x[0] === v) ? list : list.concat([[v, '自訂（' + v + ' 格）']]);
-    h += '<div class="f2">' + sel('寬度', 'data-k="gw" data-t="num" data-lay="1"', spec.gw, withCur(WS, spec.gw)) + sel('高度', 'data-k="gh" data-t="num" data-lay="1"', spec.gh, withCur(HS, spec.gh)) + '</div><p class="help">也可以直接在畫面上拖曳：拖標題列移動位置，拖右下角調整大小。</p>';
+    h += '<div class="f2">' + sel('寬度', 'data-k="gw" data-t="num" data-lay="1"', spec.gw, withCur(WS, spec.gw)) + sel('高度', 'data-k="gh" data-t="num" data-lay="1"', spec.gh, withCur(HS, spec.gh)) + '</div><p class="help">也可以直接在畫面上拖曳：按住圖表移動位置，拖四邊或四角調整大小。散佈圖要按住標題移動，圖的中間留給框選。</p>';
     const canCat = def.byCat && spec.x && col(spec.x) && col(spec.x).type === 'category';
     if (canCat) h += sel('上色方式', 'data-o="colorBy" data-struct="1"', DV.colorByOf(spec), [['single', ['pie', 'donut'].includes(spec.type) ? '同一色系深淺（建議）' : '單一顏色（建議）'], ['category', '每個類別一個顏色']]) + (dash.ctx.keyCount(spec.x, null) > dash.ctx.palette.length ? '<p class="help">「' + esc(spec.x) + '」超過 ' + dash.ctx.palette.length + ' 個類別，顏色會難以分辨，所以維持單一顏色。</p>' : '');
     if (has('facet')) h += sel('每一格的圖形', 'data-o="facetKind"', o.facetKind || '', [['', '自動'], ['bar', '長條'], ['line', '折線']]);
@@ -6128,11 +6155,11 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
     let v = el.type === 'checkbox' ? el.checked : el.value;
     if (el.dataset.t === 'num') v = v === '' || isNaN(+v) ? '' : +v;
     if (el.dataset.link) { spec.link = spec.link || {}; if (el.checked) delete spec.link[el.dataset.link]; else spec.link[el.dataset.link] = false; return true; }
-    if (el.dataset.lay) { spec[el.dataset.k] = +el.value; DV.layout.place(state.charts, spec); DV.layout.sort(state.charts); dash.render(); renderAll(); return true; }
+    if (el.dataset.lay) { spec[el.dataset.k] = +el.value; if (el.dataset.k === 'gh') spec.sized = true; DV.layout.place(state.charts, spec); DV.layout.sort(state.charts); dash.render(); renderAll(); return true; }
     if (el.dataset.k) {
       const k = el.dataset.k;
       if (k === 'type') { spec.type = v; const init = DV.CHARTS[v].init || {}; Object.keys(init).forEach(i => { if (spec[i] === undefined || spec[i] === null) spec[i] = init[i]; }); DV.autoAssign(v, spec, [], state.columns); }
-      else if (k === 'page') { spec.page = +v || 0; spec.gy = 9999; DV.layout.place(state.charts); dash.setPage(spec.page); }
+      else if (k === 'page') { spec.page = +v || 0; spec.gy = 9999; delete spec.free; DV.layout.place(state.charts); dash.setPage(spec.page); }
       else spec[k] = v === '' ? (k === 'title' ? '' : null) : v;
       return true;
     }
@@ -6177,7 +6204,7 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
     const b = e.target.closest('[data-act]'); if (!b || !selId) return;
     const a = b.dataset.act;
     if (a === 'del') removeChart(selId);
-    else if (a === 'dup') { const c = JSON.parse(JSON.stringify(cur())); c.id = uid(); delete c.gx; delete c.gy; state.charts.splice(state.charts.findIndex(x => x.id === selId) + 1, 0, c); selId = c.id; commit(); renderAll(); }
+    else if (a === 'dup') { const c = JSON.parse(JSON.stringify(cur())); c.id = uid(); delete c.gx; delete c.gy; delete c.free; state.charts.splice(state.charts.findIndex(x => x.id === selId) + 1, 0, c); selId = c.id; commit(); renderAll(); }
   });
 
   // ---------- 儀表板上的操作 ----------
@@ -6202,7 +6229,7 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
     if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); removeChart(id); toast('已刪除圖表，按 Ctrl+Z 可以復原'); return; }
     const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d) return;
     e.preventDefault();
-    if (e.shiftKey) { sp.gw = Math.max(minW(sp), Math.min(DV.layout.COLS - sp.gx, sp.gw + d[0])); sp.gh = Math.max(2, sp.gh + d[1]); }
+    if (e.shiftKey) { sp.gw = Math.max(minW(sp), Math.min(DV.layout.COLS - sp.gx, sp.gw + d[0])); sp.gh = Math.max(minH(sp), sp.gh + d[1]); if (d[1]) sp.sized = true; }
     else { sp.gx = Math.max(0, Math.min(DV.layout.COLS - sp.gw, sp.gx + d[0])); sp.gy = Math.max(0, sp.gy + d[1] * 2); }
     DV.layout.place(state.charts, sp); dash.applyLayout(); commit(); refocus();
   });
@@ -6214,38 +6241,49 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
     spec.title = v === DV.autoTitle(spec) ? '' : v;
     commit(); dash.refresh(); renderInspector();
   });
-  // 自由拖拉：拖標題列移動位置，拖右下角調整大小（對齊 12 欄格線，其他圖表會自動讓位）
+  // 自由拖拉：按住卡片任何地方移動位置，拖四邊或四角調整大小。圖表留在放下的地方，壓到別張圖時那張圖會讓位
   let drag = null;
+  dashEl.addEventListener('dragstart', e => e.preventDefault()); // 選取過的文字會被瀏覽器當成要拖走，中斷我們的拖曳
   const canvasEl = document.querySelector('.canvas'), LY = DV.layout;
   dashEl.addEventListener('pointerdown', e => {
     if (e.button !== 0) return;
     const card = e.target.closest('.dv-card'); if (!card) return;
-    const size = !!e.target.closest('.dv-resize');
-    if (!size && (!e.target.closest('.dv-card-head') || e.target.closest('button') || e.target.isContentEditable)) return;
+    const edge = e.target.closest('[data-edge]'), size = edge ? edge.dataset.edge : '', head = e.target.closest('.dv-card-head');
+    if (!size && (e.target.closest('button,a,input,select,textarea,label,summary,table') || e.target.isContentEditable)) return;
+    if (!size && !head && (e.pointerType === 'touch' || (e.target.closest('.dv-card-body') && !dash.canGrab(card.dataset.id, e.clientX, e.clientY)))) return;
     const spec = state.charts.find(c => c.id === card.dataset.id); if (!spec) return;
-    const w = dash.grid.getBoundingClientRect().width;
+    const w = dash.grid.getBoundingClientRect().width, picked0 = getSelection(); if (picked0 && !picked0.isCollapsed && !e.target.closest('table')) picked0.removeAllRanges();
     drag = { spec, card, size, x: e.clientX, y: e.clientY, top: canvasEl.scrollTop, cw: (w - (LY.COLS - 1) * LY.GAP) / LY.COLS + LY.GAP, rh: LY.ROW + LY.GAP, on: false, last: '',
-      before: state.charts.map(c => [c, c.gx, c.gy, c.gw, c.gh]) };
+      before: state.charts.map(c => [c, c.gx, c.gy, c.gw, c.gh, c.free]) };
   });
   window.addEventListener('pointermove', e => {
     if (!drag) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y + (canvasEl.scrollTop - drag.top);
-    if (!drag.on) { if (Math.hypot(dx, dy) < 5) return; drag.on = true; drag.card.classList.add('dragging'); document.body.classList.add('dv-dragging'); }
-    const b = drag.before.find(x => x[0] === drag.spec), cx = Math.round(dx / drag.cw), cy = Math.round(dy / drag.rh), key = cx + ',' + cy;
+    if (!drag.on) { if (Math.hypot(dx, dy) < 6) return; drag.on = true; dash.hideTips(); drag.card.classList.add('dragging'); document.body.classList.add('dv-dragging'); }
+    const b = drag.before.find(x => x[0] === drag.spec), cx = Math.round(dx / drag.cw * 2) / 2, cy = Math.round(dy / drag.rh * 2) / 2, key = cx + ',' + cy;
     const r = canvasEl.getBoundingClientRect();
     if (e.clientY > r.bottom - 36) canvasEl.scrollTop += 16; else if (e.clientY < r.top + 36) canvasEl.scrollTop -= 16;
     if (key === drag.last) return; drag.last = key;
     drag.before.forEach(x => { x[0].gx = x[1]; x[0].gy = x[2]; x[0].gw = x[3]; x[0].gh = x[4]; });
     const sp = drag.spec;
-    if (drag.size) { sp.gw = Math.max(minW(sp), Math.min(LY.COLS - b[1], b[3] + cx)); sp.gh = Math.max(2, b[4] + cy); }
-    else { sp.gx = Math.max(0, Math.min(LY.COLS - b[3], b[1] + cx)); sp.gy = Math.max(0, b[2] + cy); }
+    if (drag.size) {
+      const d = drag.size, mw = Math.min(minW(sp), b[3]), mh = Math.min(minH(sp), b[4]);
+      if (d.includes('e')) sp.gw = Math.max(mw, Math.min(LY.COLS - b[1], b[3] + cx));
+      if (d.includes('w')) { sp.gx = Math.max(0, Math.min(b[1] + b[3] - mw, b[1] + cx)); sp.gw = b[1] + b[3] - sp.gx; }
+      if (d.includes('s')) sp.gh = Math.max(mh, Math.min(60, b[4] + cy));
+      if (d.includes('n')) { sp.gy = Math.max(0, Math.min(b[2] + b[4] - mh, b[2] + cy)); sp.gh = b[2] + b[4] - sp.gy; }
+    } else {
+      sp.gx = Math.max(0, Math.min(LY.COLS - b[3], b[1] + cx)); sp.gy = Math.max(0, b[2] + cy);
+      LY.swap(state.charts, sp, { gx: b[1], gy: b[2], gw: b[3], gh: b[4] });
+    }
     LY.place(state.charts, sp); dash.applyLayout();
   });
   const endDrag = () => {
     if (!drag) return; const d = drag; drag = null;
     if (!d.on) return;
     d.card.classList.remove('dragging'); document.body.classList.remove('dv-dragging');
-    if (!d.before.some(x => x[0].gx !== x[1] || x[0].gy !== x[2] || x[0].gw !== x[3] || x[0].gh !== x[4])) return;
+    if (!d.before.some(x => x[0].gx !== x[1] || x[0].gy !== x[2] || x[0].gw !== x[3] || x[0].gh !== x[4])) { d.before.forEach(x => { if (!x[5]) delete x[0].free; }); return; }
+    if (/[ns]/.test(d.size)) d.spec.sized = true;
     LY.sort(state.charts); commit(); renderAll();
   };
   window.addEventListener('pointerup', endDrag); window.addEventListener('pointercancel', endDrag);
@@ -6295,7 +6333,7 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
   });
   let sumKey = null, sumVal = null;
   function cleanSummary() { const k = state.rows; if (sumKey !== k) { sumKey = k; sumVal = DV.clean.summary(state.rows, state.columns); } return sumVal; }
-  const APP_VERSION = '1.19.0', APP_DATE = '2026-12-25';
+  const APP_VERSION = '1.19.1', APP_DATE = '2026-12-25';
   /** 使用說明、限制、版本與第三方授權。 */
   function about() {
     dlg.classList.add('wide');
@@ -6388,10 +6426,11 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
   function packPages() { const cs = DV.layout.sort(state.charts.map(c => Object.assign({}, c))); if (!Array.isArray(state.pages) || state.pages.length < 2) return { charts: cs, pages: null, map: [0] }; const used = state.pages.map((n, i) => cs.some(c => (c.page | 0) === i)), map = []; let k = 0; used.forEach((u, i) => { map[i] = u ? k++ : -1; }); cs.forEach(c => { const p = map[c.page | 0]; if (p > 0) c.page = p; else delete c.page; }); const names = state.pages.filter((n, i) => used[i]); return { charts: cs, pages: names.length > 1 ? names : null, map }; }
   // ---------- 分頁：新增、改名、刪除 ----------
   function pageEdit(act, i) {
+    if (act === 'tidy') { DV.layout.tidy(state.charts.filter(c => (c.page | 0) === i)); DV.layout.sort(state.charts); commit(); renderAll(); toast('已往上靠攏。想回到剛才的排法，按「復原」'); return; }
     if (act === 'add') { if (!Array.isArray(state.pages) || state.pages.length < 2) state.pages = ['第 1 頁', '第 2 頁']; else if (state.pages.length < 12) state.pages = state.pages.concat('第 ' + (state.pages.length + 1) + ' 頁'); selId = null; commit(); dash.setPage(state.pages.length - 1); renderAll(); toast('已新增分頁。之後新增的圖表會放在目前這一頁；點兩下分頁名稱可以改名'); }
     else if (act === 'rename' && Array.isArray(state.pages) && state.pages[i] !== undefined) { const n = prompt('分頁名稱', state.pages[i]); if (n === null) return; const t = n.trim().slice(0, 30); if (!t) return; state.pages = state.pages.map((x, k) => k === i ? t : x); commit(); dash.setPage(i); renderAll(); }
     else if (act === 'del' && Array.isArray(state.pages) && state.pages.length > 1) { const n = state.charts.filter(c => (c.page | 0) === i).length, to = Math.max(0, i - 1); if (n && !confirm('刪除「' + state.pages[i] + '」？上面的 ' + n + ' 個圖表與版面元素會移到「' + state.pages[i === 0 ? 1 : to] + '」，不會被刪掉。')) return;
-      state.charts.forEach(c => { const p = c.page | 0; if (p === i) { c.page = i === 0 ? 0 : to; c.gy = 9999; } else if (p > i) c.page = p - 1; if (!c.page) delete c.page; });
+      state.charts.forEach(c => { const p = c.page | 0; if (p === i) { c.page = i === 0 ? 0 : to; c.gy = 9999; delete c.free; } else if (p > i) c.page = p - 1; if (!c.page) delete c.page; });
       state.pages = state.pages.filter((x, k) => k !== i); if (state.pages.length < 2) state.pages = null; DV.layout.place(state.charts); selId = null; commit(); dash.setPage(Math.min(to, (state.pages || [1]).length - 1)); renderAll(); }
   }
   function sampleMenu() {
@@ -6666,7 +6705,7 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
     dlg.onclose = () => { dlg.onclose = null; const v = dlg.returnValue; if (v !== 'ok' && v !== 'drop') return; if (v === 'ok' && !calc()) return; state.play = v === 'drop' ? null : val(); dash.playTo(0); commit(); renderAll(); toast(v === 'drop' ? '已拿掉時間播放' : '已加入。按儀表板上方的「播放」看看'); };
     dlg.returnValue = ''; dlg.showModal(); calc();
   }
-  const minW = sp => /^(heading|note|kpi)$/.test(sp.type) ? 2 : 3;
+  const minW = sp => /^(heading|note|kpi)$/.test(sp.type) ? 1.5 : 2, minH = sp => /^(heading|note)$/.test(sp.type) ? 1 : sp.type === 'kpi' ? 2 : 4;
   /** 左側欄的整理：專案與教師工具放到最下面，推薦圖表出現時捲進視線，起始卡的主按鈕依資料狀況決定。 */
   function railTidy() {
     const sum = state.rows.length ? cleanSummary() : { missing: 0, issues: 0 }, n = sum.missing + sum.issues, hint = $('#canvasHint');
@@ -7043,7 +7082,7 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
       if (s.advanced !== undefined && !isObj(s.advanced)) delete s.advanced;
       ['gx', 'gy', 'gw', 'gh', 'topN'].forEach(k => { if (s[k] !== undefined && !Number.isFinite(+s[k])) delete s[k]; else if (s[k] !== undefined) s[k] = +s[k]; });
       const clamp = (obj, k, lo, hi) => { if (obj[k] === undefined || obj[k] === null || obj[k] === '') return; const v = Math.round(+obj[k]); if (!Number.isFinite(v)) delete obj[k]; else obj[k] = Math.max(lo, Math.min(hi, v)); };
-      clamp(s, 'gw', 1, 12); clamp(s, 'gh', 1, 60); clamp(s, 'gx', 0, 11); clamp(s, 'gy', 0, 5000); clamp(s, 'topN', 1, 1000); clamp(s.o, 'bins', 2, 200); clamp(s.o, 'decimals', 0, 6);
+      [['gw', 1, 12], ['gh', 1, 60], ['gx', 0, 11], ['gy', 0, 5000]].forEach(([k, lo, hi]) => { if (s[k] !== undefined) s[k] = Math.max(lo, Math.min(hi, Math.round(s[k] * 2) / 2)); }); ['free', 'sized'].forEach(k => { if (s[k] === true) return; delete s[k]; }); clamp(s, 'topN', 1, 1000); clamp(s.o, 'bins', 2, 200); clamp(s.o, 'decimals', 0, 6);
       return s;
     });
     // 儲存格只能是該欄型態的值：數值欄放數字、日期欄放 YYYY-MM-DD、文字欄放字串，其餘一律當成遺漏。物件一律重建，只留欄位清單上的鍵。
@@ -7141,7 +7180,7 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
   function closeGaps(all, kept) {
     const ids = new Set(kept.map(c => c.id)), rows = new Map(); all.forEach(c => { const k = (c.page | 0) + '|' + c.gy; if (!rows.has(k)) rows.set(k, []); rows.get(k).push(c); }); const by = new Map(kept.map(c => [c.id, c])); let shift = 0, page = -1;
     [...rows.entries()].sort((a, b) => (a[1][0].page | 0) - (b[1][0].page | 0) || a[1][0].gy - b[1][0].gy).forEach(([, cs]) => { if ((cs[0].page | 0) !== page) { page = cs[0].page | 0; shift = 0; } const on = cs.filter(c => ids.has(c.id)).sort((a, b) => a.gx - b.gx).map(c => by.get(c.id)), full = cs.reduce((t, c) => t + c.gw, 0) <= 12; on.forEach(c => { c.gy = Math.max(0, c.gy - shift); }); if (!on.length) shift += Math.max(...cs.map(c => c.gh)); else if (full && on.length < cs.length && 12 % on.length === 0) on.forEach((c, i) => { c.gw = 12 / on.length; c.gx = i * c.gw; }); });
-    return kept;
+    return kept.some(c => c.free) ? DV.layout.place(kept) : kept;
   }
   function doExport(only, used, mode, ag) {
     const print = mode === true || mode === 'print', play = mode === 'story', scrolly = mode === 'scroll';
